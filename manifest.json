@@ -1,0 +1,25 @@
+{
+  "name": "Itapetinga num Click",
+  "short_name": "Itapetinga Click",
+  "description": "O Super App de Itapetinga: vagas de emprego, farmácia de plantão, guia comercial, ferramentas grátis e mural da cidade.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
