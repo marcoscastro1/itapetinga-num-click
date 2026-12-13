@@ -3,30 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Itapetinga num Click — Vagas, Plantão, Guia Comercial e Ferramentas Grátis</title>
-  <meta name="description" content="Tudo o que Itapetinga precisa em um só lugar: vagas de emprego atualizadas, farmácia de plantão, guia comercial, mural de parabéns, mapa e ferramentas gratuitas." />
+  <title>Itapetinga num Click — Vagas, Guia, Agenda, Mural e Ferramentas</title>
+  <meta name="description" content="O Super App de Itapetinga: vagas de emprego, farmácia de plantão, guia comercial ao vivo, agenda do fim de semana, mural da galera e 7 ferramentas grátis." />
   <meta name="theme-color" content="#0f172a" />
 
-  <!-- Open Graph / WhatsApp Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://itapetinganumclick.com.br/" />
   <meta property="og:title" content="Itapetinga num Click — O Super App da Cidade" />
-  <meta property="og:description" content="Vagas de emprego, farmácia de plantão hoje, guia comercial, mural de parabéns e gerador de currículo grátis." />
+  <meta property="og:description" content="Vagas, farmácia de plantão, agenda do fim de semana, mural de fotos, guia comercial e currículo PDF grátis." />
   <meta property="og:image" content="https://itapetinganumclick.com.br/og-cover.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- PWA & Icons -->
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 
-  <!-- Fonts & Libraries -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -37,9 +33,7 @@
       theme: {
         extend: {
           fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: { 400: '#34d399', 500: '#10b981', 600: '#059669' }
-          }
+          colors: { brand: { 400: '#34d399', 500: '#10b981', 600: '#059669' } }
         }
       }
     };
@@ -47,217 +41,295 @@
 
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-    html:not(.dark) .glass { background: rgba(255, 255, 255, 0.85); }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    html:not(.dark) .glass { background: rgba(255, 255, 255, 0.88); }
     .hide-scroll::-webkit-scrollbar { display: none; }
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-    .tab-section { display: none; animation: fadeIn 0.22s ease-out; }
+    .snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .snap-card { scroll-snap-align: start; }
+    .tab-section { display: none; animation: fadeIn 0.24s ease-out; }
     .tab-section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.55; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.5; } }
     .pulse-dot { animation: pulseDot 1.6s infinite; }
-
-    /* Print Styles for Resume / Sign / Receipt */
+    @keyframes sheetUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .sheet-anim { animation: sheetUp 0.22s ease-out; }
+    .skeleton { background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.24) 50%, rgba(148,163,184,0.12) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    button:active, a:active { transform: scale(0.98); }
     @media print {
       body * { visibility: hidden !important; }
       #print-area, #print-area * { visibility: visible !important; }
-      #print-area {
-        position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 100% !important; min-height: 100% !important;
-        background: #ffffff !important; color: #0f172a !important;
-        padding: 28px !important; box-shadow: none !important; border: none !important;
-      }
+      #print-area { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; min-height: 100% !important; background: #fff !important; color: #0f172a !important; padding: 28px !important; }
     }
   </style>
   <script src="config.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 md:pb-12 transition-colors duration-200">
 
-  <!-- Confetti Canvas -->
-  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[100] hidden"></canvas>
-
-  <!-- Hidden Print Container -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
   <div id="print-area" class="hidden"></div>
 
-  <!-- Top Navigation Header -->
+  <!-- HEADER -->
   <header class="sticky top-0 z-40 glass border-b border-slate-200/80 dark:border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left group">
-        <img src="icon-192.png" alt="Logo Itapetinga num Click" class="w-9 h-9 rounded-xl shadow-sm group-hover:scale-105 transition" />
+        <img src="icon-192.png" alt="Itapetinga num Click" class="w-9 h-9 rounded-xl shadow-sm group-hover:scale-105 transition" />
         <div>
           <div class="font-extrabold text-base leading-tight tracking-tight">
             Itapetinga <span class="text-emerald-500">num Click</span>
           </div>
           <div id="sync-status" class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
-            <span>Sincronizando dados...</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span>
+            <span>Sincronizando...</span>
           </div>
         </div>
       </button>
 
-      <!-- Desktop Menu -->
-      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-800">
-        <button data-nav="inicio" onclick="switchTab('inicio')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Início</button>
-        <button data-nav="vagas" onclick="switchTab('vagas')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Vagas</button>
-        <button data-nav="guia" onclick="switchTab('guia')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Guia & Cupons</button>
-        <button data-nav="ferramentas" onclick="switchTab('ferramentas')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Ferramentas</button>
-        <button data-nav="parabens" onclick="switchTab('parabens')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Parabéns</button>
-        <button data-nav="cidade" onclick="switchTab('cidade')" class="nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition">Fotos & Mapa</button>
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-800">
+        <button data-nav="inicio" onclick="switchTab('inicio')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Início</button>
+        <button data-nav="vagas" onclick="switchTab('vagas')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Vagas</button>
+        <button data-nav="guia" onclick="switchTab('guia')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Guia & Cupons</button>
+        <button data-nav="agenda" onclick="switchTab('agenda')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Agenda</button>
+        <button data-nav="ferramentas" onclick="switchTab('ferramentas')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Ferramentas</button>
+        <button data-nav="parabens" onclick="switchTab('parabens')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Parabéns</button>
+        <button data-nav="cidade" onclick="switchTab('cidade')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Cidade</button>
       </nav>
 
-      <!-- Header Actions -->
-      <div class="flex items-center gap-2">
-        <button id="install-pwa-btn" onclick="installPWA()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-sm transition">
-          <span>📲</span><span class="hidden sm:inline">Instalar App</span>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSubmission('comercio')" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Divulgar</span>
         </button>
-        <button onclick="loadAllSheets(true)" title="Atualizar dados da planilha" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-sm transition">
-          🔄
+        <button id="install-pwa-btn" onclick="installPWA()" class="hidden items-center gap-1 px-2.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs transition">
+          <i data-lucide="download" class="w-4 h-4"></i><span class="hidden sm:inline">App</span>
         </button>
-        <button onclick="toggleTheme()" id="theme-btn" title="Alternar Claro/Escuro" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-sm transition">
-          ☀️
+        <button onclick="loadAllSheets(true)" title="Atualizar dados" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleTheme()" id="theme-btn" title="Alternar tema" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition">
+          <i data-lucide="sun" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
 
     <!-- ==================== ABA 1: INÍCIO ==================== -->
     <section id="tab-inicio" class="tab-section active space-y-6">
-      <!-- Hero Banner -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-6 md:p-8 shadow-xl border border-slate-800">
-        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
-        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+      <!-- Hero + Clima + Busca Global -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-5 sm:p-7 shadow-xl border border-slate-800 space-y-5">
+        <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-2.5 max-w-xl">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2 max-w-xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-              <span>📍 ITAPETINGA - BA</span>
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span>ITAPETINGA - BA</span>
               <span>•</span>
               <span id="today-date-label">Hoje</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-              A cidade inteira na <span class="text-emerald-400">palma da sua mão.</span>
+            <h1 id="greeting-title" class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+              Olá, Itapetinga! <span class="text-emerald-400">Tudo num click.</span>
             </h1>
-            <p id="aviso-dia-text" class="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Vagas atualizadas, farmácia de plantão, guia comercial com status em tempo real e ferramentas gratuitas.
+            <p id="aviso-dia-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Pesquise vagas, lojas, serviços ou eventos de uma vez. Tudo atualizado pela comunidade.
             </p>
           </div>
 
-          <!-- Painel Clima Ao Vivo -->
           <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[230px] flex flex-col justify-between gap-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Clima Agora</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Clima Agora</span>
               <span id="weather-icon" class="text-2xl">🌤️</span>
             </div>
             <div class="flex items-baseline gap-2">
-              <span id="weather-temp" class="text-4xl font-extrabold">--°C</span>
-              <span id="weather-desc" class="text-xs text-slate-300">Carregando...</span>
+              <span id="weather-temp" class="text-3xl font-extrabold">--°C</span>
+              <span id="weather-desc" class="text-xs text-slate-300">Consultando...</span>
             </div>
-            <div class="text-xs text-slate-300 flex items-center justify-between border-t border-white/10 pt-2">
+            <div class="text-[11px] text-slate-300 flex items-center justify-between border-t border-white/10 pt-2">
               <span id="weather-rain">💧 Chuva: --%</span>
-              <a id="clima-sponsor-link" href="#" target="_blank" class="text-emerald-300 hover:underline font-semibold truncate max-w-[130px]">
+              <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openSubmission('comercio');}" target="_blank" class="text-emerald-300 hover:underline font-bold truncate max-w-[130px]">
                 <span id="clima-sponsor-name">Anuncie aqui</span>
               </a>
             </div>
           </div>
         </div>
+
+        <!-- Busca Global Instantânea -->
+        <div class="relative z-10">
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
+            <input id="global-search" oninput="renderGlobalSearch()" type="text" placeholder="O que você procura? Ex: eletricista, pizza, vendedor, show..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-slate-900/95 border border-white/20 focus:border-emerald-400 text-sm text-white placeholder-slate-300 outline-none transition" />
+            <button id="global-search-clear" onclick="clearGlobalSearch()" class="hidden absolute right-3 p-1 rounded-lg text-slate-300 hover:text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="global-search-results" class="hidden mt-2 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl p-3 space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
       </div>
 
-      <!-- Bento Cards: Farmácia de Plantão + Resumo Vivo -->
+      <!-- Banner Patrocinador Master (Invisível se vazio) -->
+      <div id="banner-master-wrap" class="hidden"></div>
+
+      <!-- Farmácia de Plantão + Resumo -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="md:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-2xl shrink-0">💊</div>
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+              <i data-lucide="pill" class="w-6 h-6"></i>
+            </div>
             <div>
-              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-500 uppercase tracking-wider">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-500 uppercase tracking-wider">
                 <span class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></span> Farmácia de Plantão Hoje
               </div>
               <h2 id="farmacia-nome" class="text-lg font-extrabold mt-0.5">Carregando escala...</h2>
-              <p id="farmacia-end" class="text-sm text-slate-500 dark:text-slate-400">Consultando planilha oficial</p>
+              <p id="farmacia-end" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Consultando planilha oficial</p>
             </div>
           </div>
-          <a id="farmacia-tel-btn" href="#" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition">
-            📞 <span id="farmacia-tel">Ligar</span>
-          </a>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="farmacia-rota-btn" href="#" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition">
+              <i data-lucide="navigation" class="w-4 h-4 text-emerald-500"></i><span>Rota</span>
+            </a>
+            <a id="farmacia-tel-btn" href="#" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition shadow-sm">
+              <i data-lucide="phone" class="w-4 h-4"></i><span id="farmacia-tel">Ligar</span>
+            </a>
+          </div>
         </div>
 
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">No Ar Agora</div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">No Ar Agora</span>
+            <button onclick="openHowItWorks()" class="text-[11px] font-bold text-emerald-500 hover:underline flex items-center gap-1">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Como funciona
+            </button>
+          </div>
           <div class="grid grid-cols-3 gap-2 text-center">
-            <button onclick="switchTab('vagas')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
+            <button onclick="switchTab('vagas')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
               <div id="stat-vagas" class="text-xl font-extrabold text-emerald-500">-</div>
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Vagas</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Vagas</div>
             </button>
-            <button onclick="switchTab('guia')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
+            <button onclick="switchTab('guia')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-sky-500/15 transition">
               <div id="stat-comercios" class="text-xl font-extrabold text-sky-500">-</div>
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Lojas</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lojas</div>
             </button>
-            <button onclick="switchTab('parabens')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
-              <div id="stat-parabens" class="text-xl font-extrabold text-amber-500">-</div>
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Parabéns</div>
+            <button onclick="switchTab('agenda')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/15 transition">
+              <div id="stat-eventos" class="text-xl font-extrabold text-amber-500">-</div>
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Eventos</div>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Atalhos estilo Super App -->
+      <!-- Acesso Rápido -->
       <div>
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Acesso Rápido</h3>
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Acesso Rápido</h3>
+          <button onclick="openSubmission('comercio')" class="text-xs font-bold text-emerald-500 sm:hidden">+ Divulgar grátis</button>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
           <button onclick="switchTab('vagas')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">💼</span><span class="text-xs font-bold">Vagas</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="briefcase" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Vagas</span>
           </button>
           <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">📄</span><span class="text-xs font-bold">Currículo PDF</span>
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Currículo PDF</span>
           </button>
           <button onclick="switchTab('guia')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">🏪</span><span class="text-xs font-bold">Comércios</span>
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i data-lucide="store" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Comércios</span>
+          </button>
+          <button onclick="switchTab('agenda')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Agenda</span>
           </button>
           <button onclick="switchTab('parabens')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">🎉</span><span class="text-xs font-bold">Parabéns</span>
-          </button>
-          <button onclick="switchTab('ferramentas')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">🛠️</span><span class="text-xs font-bold">7 Ferramentas</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="party-popper" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Parabéns</span>
           </button>
           <button onclick="switchTab('cidade')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <span class="text-2xl">🗺️</span><span class="text-xs font-bold">Fotos & Mapa</span>
+            <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center"><i data-lucide="phone-call" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Telefones</span>
           </button>
         </div>
       </div>
 
-      <!-- Destaques Rápidos + Enquete -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base">🔥 Últimas Vagas em Itapetinga</h3>
-            <button onclick="switchTab('vagas')" class="text-xs font-bold text-emerald-500 hover:underline">Ver todas →</button>
+      <!-- Vitrine Destaques da Cidade (Oculta automaticamente se 0 destaques ativos) -->
+      <div id="home-destaques-section" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Destaques de Itapetinga
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Parceiros verificados. Arraste para o lado e chame direto no WhatsApp.</p>
           </div>
-          <div id="home-vagas-list" class="space-y-3"></div>
+          <button onclick="openDestaqueInfo()" class="text-xs font-bold text-amber-500 hover:underline shrink-0">Quero destaque →</button>
+        </div>
+        <div id="home-destaques-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
+      </div>
+
+      <!-- MURAL DA GALERA NA TELA INICIAL -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <i data-lucide="camera" class="w-4 h-4 text-emerald-500"></i> Mural da Galera
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Rolês, festas e cliques de Itapetinga. Toque na foto para ampliar, curtir ou seguir o @.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openSubmission('foto')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Mandar minha foto
+            </button>
+          </div>
+        </div>
+        <div id="home-mural-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
+      </div>
+
+      <!-- Agenda do Fim de Semana + Últimas Vagas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-base flex items-center gap-2">
+                <i data-lucide="music" class="w-4 h-4 text-purple-500"></i> Agenda do Fim de Semana
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Shows, bares e eventos chegando na cidade.</p>
+            </div>
+            <button onclick="switchTab('agenda')" class="text-xs font-bold text-emerald-500 hover:underline shrink-0">Ver tudo →</button>
+          </div>
+          <div id="home-agenda-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- Enquete da Semana -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
-          <div>
-            <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-bold mb-2">🏆 Enquete da Cidade</span>
-            <h3 class="font-extrabold text-base">O que você mais quer ver por aqui?</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Seu voto ajuda a priorizar as novidades do portal.</p>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-base flex items-center gap-2">
+                <i data-lucide="flame" class="w-4 h-4 text-emerald-500"></i> Últimas Vagas Abertas
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Toque em uma vaga para se candidatar direto no Zap.</p>
+            </div>
+            <button onclick="switchTab('vagas')" class="text-xs font-bold text-emerald-500 hover:underline shrink-0">Ver todas →</button>
           </div>
-          <div id="poll-options" class="space-y-2.5"></div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center" id="poll-total">Clique para votar</div>
+          <div id="home-vagas-list" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- Banner Anuncie / Participe -->
-      <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+      <!-- CTA Anuncie / Destaque -->
+      <div class="rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
         <div>
-          <h3 class="text-lg font-extrabold">Tem um comércio, vaga ou quer enviar uma homenagem?</h3>
-          <p class="text-sm text-emerald-50 mt-0.5">Divulgue grátis no Itapetinga num Click ou conheça nossos planos de Destaque.</p>
+          <h3 class="text-lg font-extrabold">Quer divulgar sua loja, vaga ou evento em Itapetinga?</h3>
+          <p class="text-xs sm:text-sm text-emerald-50 mt-0.5">O cadastro simples é 100% gratuito direto pelo site. Para aparecer na vitrine da Home, conheça o plano Destaque.</p>
         </div>
-        <button onclick="openSubmission('comercio')" class="shrink-0 px-5 py-2.5 rounded-xl bg-white text-emerald-700 font-extrabold text-sm hover:bg-emerald-50 transition shadow">
-          💬 Falar no WhatsApp
-        </button>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-extrabold text-xs hover:bg-emerald-50 transition shadow">
+            Divulgar Grátis
+          </button>
+          <button onclick="openDestaqueInfo()" class="px-4 py-2.5 rounded-xl bg-slate-950/30 hover:bg-slate-950/45 border border-white/25 text-white font-extrabold text-xs transition">
+            ★ Ser Destaque
+          </button>
+        </div>
       </div>
     </section>
 
@@ -265,28 +337,30 @@
     <section id="tab-vagas" class="tab-section space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold">💼 Radar de Empregos</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Vagas verificadas em Itapetinga. Expiram automaticamente após o prazo.</p>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="briefcase" class="w-6 h-6 text-emerald-500"></i> Radar de Empregos</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Filtre por área ou turno e toque em "Candidatar no Zap" para falar direto com a empresa. Vagas expiram automaticamente.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs hover:opacity-90 transition">
-            📄 Criar Currículo
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs transition">
+            Criar Currículo
           </button>
-          <button onclick="openSubmission('vaga')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">
-            + Divulgar Vaga Grátis
+          <button onclick="openSubmission('vaga')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">
+            + Divulgar Vaga
           </button>
         </div>
       </div>
 
-      <!-- Filtros -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <input id="vaga-search" oninput="renderVagas()" type="text" placeholder="Buscar cargo ou empresa..." class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-        <select id="vaga-area" onchange="renderVagas()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <input id="vaga-search" oninput="renderVagas()" type="text" placeholder="Buscar cargo ou empresa..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="vaga-area" onchange="renderVagas()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
           <option value="">Todas as Áreas</option>
         </select>
-        <select id="vaga-turno" onchange="renderVagas()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="">Todos os Turnos</option>
-        </select>
+        <div class="flex gap-2">
+          <select id="vaga-turno" onchange="renderVagas()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option value="">Turnos</option>
+          </select>
+          <button id="vaga-fav-filter" onclick="toggleFavFilter('vaga')" title="Ver só favoritos" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition">❤️</button>
+        </div>
       </div>
 
       <div id="vagas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -296,104 +370,114 @@
     <section id="tab-guia" class="tab-section space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold">🏪 Guia Comercial & Serviços</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Encontre lojas abertas agora, prestadores autônomos e cupons locais.</p>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="store" class="w-6 h-6 text-emerald-500"></i> Guia Comercial & Serviços</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ative "Aberto Agora" para ver quem atende hoje, trace a rota no GPS ou toque no cupom para copiar o código.</p>
         </div>
-        <button onclick="openSubmission('comercio')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          + Cadastrar Comércio / Serviço
+        <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
+          + Cadastrar Comércio
         </button>
       </div>
 
-      <!-- Sub-abas -->
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
-        <button onclick="switchGuiaSub('comercios')" id="sub-btn-comercios" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-sm bg-emerald-500 text-slate-950 shrink-0">🏪 Comércios</button>
-        <button onclick="switchGuiaSub('profissionais')" id="sub-btn-profissionais" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">🔧 Profissionais (Zap)</button>
-        <button onclick="switchGuiaSub('cupons')" id="sub-btn-cupons" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">🎟️ Clube de Cupons</button>
+        <button onclick="switchGuiaSub('comercios')" id="sub-btn-comercios" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0">Comércios</button>
+        <button onclick="switchGuiaSub('profissionais')" id="sub-btn-profissionais" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Profissionais (Zap)</button>
+        <button onclick="switchGuiaSub('cupons')" id="sub-btn-cupons" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Clube de Cupons</button>
       </div>
 
-      <!-- Sub: Comércios -->
       <div id="guia-sub-comercios" class="space-y-4">
-        <div class="flex flex-wrap items-center gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <input id="comercio-search" oninput="renderComercios()" type="text" placeholder="Buscar loja, padaria, farmácia..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-          <select id="comercio-cat" onchange="renderComercios()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+        <div class="flex flex-wrap items-center gap-2.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <input id="comercio-search" oninput="renderComercios()" type="text" placeholder="Buscar loja, padaria, farmácia..." class="flex-1 min-w-[180px] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="comercio-cat" onchange="renderComercios()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
             <option value="">Todas Categorias</option>
           </select>
-          <label class="inline-flex items-center gap-2 text-sm font-semibold cursor-pointer select-none px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none px-3 py-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
             <input id="comercio-aberto" onchange="renderComercios()" type="checkbox" class="accent-emerald-500 w-4 h-4" />
             <span>Aberto Agora</span>
           </label>
+          <button id="comercio-fav-filter" onclick="toggleFavFilter('comercio')" title="Ver só favoritos" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">❤️</button>
         </div>
         <div id="comercios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- Sub: Profissionais -->
       <div id="guia-sub-profissionais" class="hidden space-y-4">
-        <div class="flex flex-wrap gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <input id="prof-search" oninput="renderProfissionais()" type="text" placeholder="Buscar eletricista, diarista, freteiro, pedreiro..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-          <button onclick="openSubmission('profissional')" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-bold text-xs">+ Sou Profissional</button>
+        <div class="flex flex-wrap gap-2.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <input id="prof-search" oninput="renderProfissionais()" type="text" placeholder="Buscar eletricista, diarista, freteiro, pedreiro..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button onclick="openSubmission('profissional')" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-extrabold text-xs">+ Sou Profissional</button>
         </div>
         <div id="prof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- Sub: Cupons -->
       <div id="guia-sub-cupons" class="hidden space-y-4">
         <div id="cupons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
     </section>
 
-    <!-- ==================== ABA 4: FERRAMENTAS GRÁTIS ==================== -->
+    <!-- ==================== ABA 4: AGENDA DO FIM DE SEMANA ==================== -->
+    <section id="tab-agenda" class="tab-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="calendar-days" class="w-6 h-6 text-purple-500"></i> Agenda do Fim de Semana</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Shows, música ao vivo, feiras e rolês em Itapetinga. Tem evento? Divulgue grátis — sai do ar automaticamente após a data.</p>
+        </div>
+        <button onclick="openSubmission('evento')" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs transition self-start sm:self-auto shadow-sm">
+          + Divulgar Evento Grátis
+        </button>
+      </div>
+      <div id="agenda-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== ABA 5: 7 FERRAMENTAS GRÁTIS ==================== -->
     <section id="tab-ferramentas" class="tab-section space-y-5">
       <div>
-        <h2 class="text-2xl font-extrabold">🛠️ Ferramentas Grátis do Morador</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Utilidades 100% automáticas no seu celular — sem cadastro e sem pagar nada.</p>
+        <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="wrench" class="w-6 h-6 text-emerald-500"></i> 7 Ferramentas Grátis</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Funciona direto no celular sem cadastro. Para salvar Currículo, Recibo ou Placa, escolha "Salvar como PDF" na tela de impressão.</p>
       </div>
 
-      <!-- Seletor de Ferramentas -->
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
-        <button onclick="openTool('curriculo')" data-tool="curriculo" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">📄 Currículo PDF</button>
-        <button onclick="openTool('msgvaga')" data-tool="msgvaga" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">💬 Msg p/ Vaga</button>
-        <button onclick="openTool('recibo')" data-tool="recibo" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">🧾 Recibo/Orçamento</button>
-        <button onclick="openTool('churrasco')" data-tool="churrasco" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">🥩 Calc. Churrasco</button>
-        <button onclick="openTool('placa')" data-tool="placa" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">🪧 Placa Vende-se</button>
-        <button onclick="openTool('qrcode')" data-tool="qrcode" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">📱 QR Pix/Zap</button>
-        <button onclick="openTool('calculadoras')" data-tool="calculadoras" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">⛽ Flex & Trabalhista</button>
+        <button onclick="openTool('curriculo')" data-tool="curriculo" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Currículo PDF</button>
+        <button onclick="openTool('msgvaga')" data-tool="msgvaga" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Msg p/ Vaga</button>
+        <button onclick="openTool('recibo')" data-tool="recibo" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Recibo/Orçamento</button>
+        <button onclick="openTool('churrasco')" data-tool="churrasco" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Calc. Churrasco</button>
+        <button onclick="openTool('placa')" data-tool="placa" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Placa Vende-se</button>
+        <button onclick="openTool('qrcode')" data-tool="qrcode" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">QR Pix/Zap</button>
+        <button onclick="openTool('calculadoras')" data-tool="calculadoras" class="tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0">Flex & Férias</button>
       </div>
 
-      <!-- Tool 1: Currículo PDF -->
       <div id="tool-curriculo" class="tool-panel rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <h3 class="font-extrabold text-lg">📄 Gerador de Currículo Profissional (PDF)</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Preencha seus dados e clique em "Gerar PDF / Imprimir" para salvar no celular.</p>
+            <h3 class="font-extrabold text-lg">Gerador de Currículo Profissional</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Dica no celular: ao clicar em "Salvar PDF", troque a impressora no topo para <strong>Salvar como PDF</strong>.</p>
           </div>
-          <button onclick="printCurriculo()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow">🖨️ Gerar PDF / Imprimir</button>
+          <div class="flex gap-2">
+            <button onclick="copyCurriculoZap()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">Copiar p/ Zap</button>
+            <button onclick="printCurriculo()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow">Salvar PDF / Imprimir</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input id="cv-nome" type="text" placeholder="Seu Nome Completo" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input id="cv-objetivo" type="text" placeholder="Cargo Desejado (ex: Auxiliar Administrativo)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-          <input id="cv-tel" type="text" placeholder="WhatsApp / Telefone (ex: 77 99999-0000)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <input id="cv-tel" oninput="formatPhoneMask(this)" type="tel" placeholder="WhatsApp (77) 99999-0000" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input id="cv-email" type="email" placeholder="E-mail (opcional)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input id="cv-bairro" type="text" placeholder="Bairro - Itapetinga, BA" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input id="cv-formacao" type="text" placeholder="Escolaridade (ex: Ensino Médio Completo)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <textarea id="cv-exp" rows="3" placeholder="Experiências anteriores (Empresa, cargo e período)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-          <textarea id="cv-cursos" rows="2" placeholder="Cursos, CNH ou habilidades (ex: Informática, CNH AB, Atendimento)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+          <textarea id="cv-cursos" rows="2" placeholder="Cursos, CNH ou habilidades (ex: Informática, CNH AB)" class="md:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
         </div>
       </div>
 
-      <!-- Tool 2: Mensagem para Vaga -->
       <div id="tool-msgvaga" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">💬 Criador de Mensagem para Mandar Currículo</h3>
+        <h3 class="font-extrabold text-lg">Mensagem Pronta para Mandar Currículo</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="mv-nome" oninput="updateMsgVaga()" type="text" placeholder="Seu nome" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
           <input id="mv-cargo" oninput="updateMsgVaga()" type="text" placeholder="Vaga desejada (ex: Operador de Caixa)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         </div>
         <textarea id="mv-result" rows="5" readonly class="w-full px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-        <button onclick="copyText('mv-result')" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">📋 Copiar Mensagem</button>
+        <button onclick="copyText('mv-result')" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Copiar Mensagem</button>
       </div>
 
-      <!-- Tool 3: Recibo / Orçamento -->
       <div id="tool-recibo" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">🧾 Gerador de Recibo ou Orçamento</h3>
+        <h3 class="font-extrabold text-lg">Gerador de Recibo ou Orçamento</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <select id="rec-tipo" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
             <option value="ORÇAMENTO DE SERVIÇO">Orçamento de Serviço</option>
@@ -405,35 +489,24 @@
           <textarea id="rec-desc" rows="3" placeholder="Descrição detalhada do serviço ou produto..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="sendReciboWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">💬 Enviar no WhatsApp</button>
-          <button onclick="printRecibo()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">🖨️ Salvar em PDF</button>
+          <button onclick="sendReciboWhatsApp()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Enviar no WhatsApp</button>
+          <button onclick="printRecibo()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Salvar em PDF</button>
         </div>
       </div>
 
-      <!-- Tool 4: Calculadora de Churrasco -->
       <div id="tool-churrasco" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">🥩 Calculadora de Churrasco</h3>
+        <h3 class="font-extrabold text-lg">Calculadora de Churrasco</h3>
         <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="text-xs font-bold text-slate-500">Homens</label>
-            <input id="ch-h" oninput="calcChurrasco()" type="number" min="0" value="6" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-500">Mulheres</label>
-            <input id="ch-m" oninput="calcChurrasco()" type="number" min="0" value="6" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-500">Crianças</label>
-            <input id="ch-c" oninput="calcChurrasco()" type="number" min="0" value="3" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" />
-          </div>
+          <div><label class="text-xs font-bold text-slate-500">Homens</label><input id="ch-h" oninput="calcChurrasco()" type="number" min="0" value="6" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" /></div>
+          <div><label class="text-xs font-bold text-slate-500">Mulheres</label><input id="ch-m" oninput="calcChurrasco()" type="number" min="0" value="6" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" /></div>
+          <div><label class="text-xs font-bold text-slate-500">Crianças</label><input id="ch-c" oninput="calcChurrasco()" type="number" min="0" value="3" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" /></div>
         </div>
         <div id="ch-result" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-        <button onclick="shareChurrasco()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">💬 Mandar Lista no WhatsApp</button>
+        <button onclick="shareChurrasco()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Mandar Lista no WhatsApp</button>
       </div>
 
-      <!-- Tool 5: Placa Vende-se / Aluga-se -->
       <div id="tool-placa" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">🪧 Gerador de Placa para Imprimir (Folha A4)</h3>
+        <h3 class="font-extrabold text-lg">Gerador de Placa A4 (Vende-se / Aluga-se)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <select id="pl-tipo" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">
             <option value="VENDE-SE">VENDE-SE</option>
@@ -441,21 +514,20 @@
             <option value="PASSA-SE O PONTO">PASSA-SE O PONTO</option>
           </select>
           <input id="pl-item" type="text" placeholder="Ex: Casa 3 quartos / Moto CG 160" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-          <input id="pl-tel" type="text" placeholder="Seu Telefone / WhatsApp" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          <input id="pl-tel" oninput="formatPhoneMask(this)" type="tel" placeholder="(77) 99999-0000" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
         </div>
-        <button onclick="printPlaca()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">🖨️ Gerar Placa A4 / PDF</button>
+        <button onclick="printPlaca()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Gerar Placa A4 / PDF</button>
       </div>
 
-      <!-- Tool 6: QR Code Pix/WhatsApp -->
       <div id="tool-qrcode" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">📱 Gerador de QR Code para Comerciantes</h3>
+        <h3 class="font-extrabold text-lg">Gerador de QR Code (Pix, WhatsApp ou Insta)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="qr-titulo" type="text" placeholder="Nome da Loja (ex: Lanchonete do Zé)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
           <input id="qr-texto" type="text" placeholder="Link do WhatsApp, Instagram ou Chave Pix" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="generateQR()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">⚡ Gerar QR Code</button>
-          <button onclick="printQR()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">🖨️ Imprimir Plaquinha</button>
+          <button onclick="generateQR()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Gerar QR Code</button>
+          <button onclick="printQR()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Imprimir Plaquinha</button>
         </div>
         <div id="qr-preview" class="hidden flex-col items-center p-5 rounded-2xl bg-white text-slate-900 border border-slate-200 max-w-xs mx-auto text-center gap-3">
           <div id="qr-title-out" class="font-extrabold text-base"></div>
@@ -464,10 +536,9 @@
         </div>
       </div>
 
-      <!-- Tool 7: Flex & Trabalhista -->
       <div id="tool-calculadoras" class="tool-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <h3 class="font-extrabold text-base">⛽ Álcool ou Gasolina?</h3>
+          <h3 class="font-extrabold text-base">Álcool ou Gasolina?</h3>
           <div class="grid grid-cols-2 gap-3">
             <input id="calc-etanol" oninput="calcFlex()" type="number" step="0.01" placeholder="Etanol (ex: 4.19)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
             <input id="calc-gas" oninput="calcFlex()" type="number" step="0.01" placeholder="Gasolina (ex: 6.19)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
@@ -475,220 +546,254 @@
           <div id="flex-out" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-center">Digite os preços do posto</div>
         </div>
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
-          <h3 class="font-extrabold text-base">💰 Estimativa Rápida de Férias + 1/3</h3>
+          <h3 class="font-extrabold text-base">Estimativa de Férias + 1/3</h3>
           <input id="calc-sal" oninput="calcFerias()" type="number" placeholder="Salário Bruto (ex: 1800)" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
           <div id="ferias-out" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-center">Digite seu salário bruto</div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== ABA 5: MURAL DE PARABÉNS ==================== -->
+    <!-- ==================== ABA 6: MURAL DE PARABÉNS ==================== -->
     <section id="tab-parabens" class="tab-section space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold">🎉 Mural de Parabéns</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Homenageie familiares e amigos de Itapetinga! Clique num cartão para soltar confetes.</p>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="party-popper" class="w-6 h-6 text-amber-500"></i> Mural de Parabéns</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque em qualquer cartão para soltar confetes ou envie sua homenagem grátis com foto da galeria.</p>
         </div>
         <button onclick="openSubmission('parabens')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          🎂 Enviar Homenagem Grátis
+          + Enviar Homenagem Grátis
         </button>
       </div>
       <div id="parabens-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== ABA 6: FOTOS, MAPA & UTILIDADE ==================== -->
+    <!-- ==================== ABA 7: CIDADE (MURAL, ACHADOS, MAPA & TELEFONES) ==================== -->
     <section id="tab-cidade" class="tab-section space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold">📸 Fotos, Mapa & Utilidade Pública</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Registros de Itapetinga, achados e perdidos, mapa interativo e telefones úteis.</p>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="compass" class="w-6 h-6 text-emerald-500"></i> Cidade, Fotos & Utilidade</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque nos telefones para ligar na hora, veja o Mural da Galera ou publique avisos de pets e achados.</p>
         </div>
-        <button onclick="openSubmission('foto')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          📷 Enviar Foto / Aviso de Pet
+        <button onclick="openSubmission('foto')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
+          + Enviar Foto / Aviso
         </button>
       </div>
 
-      <!-- Galeria & Achados (Planilha) -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-extrabold text-base">🖼️ Mural de Fotos, Achados & Pets</h3>
-          <select id="fotos-filter" onchange="renderFotos()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">
-            <option value="">Todos</option>
-            <option value="Foto da Cidade">Fotos da Cidade</option>
-            <option value="Pet Perdido">Pets Perdidos</option>
-            <option value="Achados e Perdidos">Achados e Perdidos</option>
-          </select>
-        </div>
-        <div id="fotos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <!-- Sub-abas Cidade -->
+      <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
+        <button onclick="switchCidadeSub('mural')" id="csub-btn-mural" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0">Mural da Galera</button>
+        <button onclick="switchCidadeSub('achados')" id="csub-btn-achados" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Pets & Achados</button>
+        <button onclick="switchCidadeSub('telefones')" id="csub-btn-telefones" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Telefones Úteis</button>
+        <button onclick="switchCidadeSub('mapa')" id="csub-btn-mapa" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Mapa da Cidade</button>
       </div>
 
-      <!-- Mapa Interativo Real de Itapetinga -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+      <div id="cidade-sub-mural" class="space-y-4">
+        <div id="mural-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+        <div class="text-center">
+          <button id="mural-load-more" onclick="muralLimit += 12; renderMuralGalera();" class="hidden px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Carregar mais fotos</button>
+        </div>
+      </div>
+
+      <div id="cidade-sub-achados" class="hidden space-y-4">
+        <div id="achados-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div id="cidade-sub-telefones" class="hidden space-y-4">
+        <div id="telefones-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div id="cidade-sub-mapa" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-extrabold text-base">🗺️ Mapa Interativo de Itapetinga</h3>
+          <h3 class="font-extrabold text-base">Mapa Interativo de Itapetinga</h3>
           <div class="flex gap-1.5 flex-wrap">
             <button onclick="filterMap('all')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold">Todos</button>
-            <button onclick="filterMap('lazer')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">🌳 Lazer</button>
-            <button onclick="filterMap('saude')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">🏥 Saúde</button>
-            <button onclick="filterMap('servicos')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">🏛️ Serviços</button>
+            <button onclick="filterMap('lazer')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">Lazer</button>
+            <button onclick="filterMap('saude')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">Saúde</button>
+            <button onclick="filterMap('servicos')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-bold">Serviços</button>
           </div>
         </div>
         <div id="map-itapetinga" class="w-full h-80 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 z-10"></div>
-      </div>
-
-      <!-- Utilidade Pública: Telefones de Emergência -->
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-base">🚨 Telefones Úteis e Emergência (Toque para Ligar)</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <a href="tel:190" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border border-transparent transition">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Polícia Militar</div>
-            <div class="text-xl font-extrabold text-rose-500">190</div>
-          </a>
-          <a href="tel:192" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border border-transparent transition">
-            <div class="text-xs text-slate-500 dark:text-slate-400">SAMU</div>
-            <div class="text-xl font-extrabold text-rose-500">192</div>
-          </a>
-          <a href="tel:193" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border border-transparent transition">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Bombeiros</div>
-            <div class="text-xl font-extrabold text-amber-500">193</div>
-          </a>
-          <a href="tel:180" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:border-emerald-500 border border-transparent transition">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Atend. à Mulher</div>
-            <div class="text-xl font-extrabold text-purple-500">180</div>
-          </a>
-        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Rodapé Desktop -->
-  <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-    <div>© 2026 <strong>Itapetinga num Click</strong> — Feito para conectar nossa cidade.</div>
-    <div class="flex items-center gap-4">
-      <a id="footer-insta" href="https://instagram.com/itapetinganumclick" target="_blank" class="hover:text-emerald-500 font-semibold">📸 @itapetinganumclick</a>
-      <button onclick="openSubmission('comercio')" class="hover:text-emerald-500 font-semibold">💬 Anuncie Conosco</button>
+  <!-- RODAPÉ INSTITUCIONAL -->
+  <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4 text-xs text-slate-500 dark:text-slate-400">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="font-extrabold text-sm text-slate-900 dark:text-slate-100">Itapetinga <span class="text-emerald-500">num Click</span></div>
+        <div>Portal comunitário de utilidade pública, vagas e guia local de Itapetinga - BA.</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a id="footer-insta" href="https://instagram.com/itapetinganumclick" target="_blank" class="hover:text-emerald-500">@itapetinganumclick</a>
+        <a id="footer-email" href="mailto:contato@itapetinganumclick.com.br" class="hover:text-emerald-500">contato@itapetinganumclick.com.br</a>
+        <button onclick="openLegalModal()" class="hover:text-emerald-500">Termos & Privacidade (LGPD)</button>
+        <button onclick="reportIssue('Solicitação de Remoção / Contato')" class="hover:text-rose-500">Solicitar Remoção</button>
+      </div>
+    </div>
+    <div class="text-[11px] text-slate-400 dark:text-slate-500">
+      © 2026 Itapetinga num Click. Classificados e murais comunitários: as informações publicadas são de responsabilidade dos respectivos anunciantes e autores.
     </div>
   </footer>
 
-  <!-- Mobile Bottom Navigation (App-Style) -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-200/80 dark:border-slate-800/80 px-2 py-1.5">
-    <div class="grid grid-cols-6 gap-1 text-center">
-      <button data-mnav="inicio" onclick="switchTab('inicio')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">🏠</span><span>Início</span>
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-200/80 dark:border-slate-800/80 px-1.5 py-1.5">
+    <div class="grid grid-cols-6 gap-0.5 text-center">
+      <button data-mnav="inicio" onclick="switchTab('inicio')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="home" class="w-5 h-5"></i><span>Início</span>
       </button>
-      <button data-mnav="vagas" onclick="switchTab('vagas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">💼</span><span>Vagas</span>
+      <button data-mnav="vagas" onclick="switchTab('vagas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="briefcase" class="w-5 h-5"></i><span>Vagas</span>
       </button>
-      <button data-mnav="guia" onclick="switchTab('guia')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">🏪</span><span>Guia</span>
+      <button data-mnav="guia" onclick="switchTab('guia')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="store" class="w-5 h-5"></i><span>Guia</span>
       </button>
-      <button data-mnav="ferramentas" onclick="switchTab('ferramentas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">🛠️</span><span>Úteis</span>
+      <button data-mnav="agenda" onclick="switchTab('agenda')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Agenda</span>
       </button>
-      <button data-mnav="parabens" onclick="switchTab('parabens')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">🎉</span><span>Parabéns</span>
+      <button data-mnav="ferramentas" onclick="switchTab('ferramentas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="wrench" class="w-5 h-5"></i><span>Úteis</span>
       </button>
-      <button data-mnav="cidade" onclick="switchTab('cidade')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold">
-        <span class="text-lg">🗺️</span><span>Cidade</span>
+      <button data-mnav="cidade" onclick="switchTab('cidade')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
+        <i data-lucide="compass" class="w-5 h-5"></i><span>Cidade</span>
       </button>
     </div>
   </nav>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold text-xs shadow-xl"></div>
+  <!-- ==================== MODAL DE DIVULGAÇÃO (BOTTOM SHEET NO CELULAR) ==================== -->
+  <div id="submit-modal" onclick="if(event.target===this) closeSubmissionModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4 overflow-y-auto">
+    <div class="sheet-anim w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">Envio Rápido e Gratuito</span>
+          <h3 id="modal-title" class="text-xl font-extrabold mt-1">Divulgar no Portal</h3>
+        </div>
+        <button onclick="closeSubmissionModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto hide-scroll pb-1">
+        <button type="button" onclick="openSubmission('vaga')" data-mtype="vaga" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Vaga</button>
+        <button type="button" onclick="openSubmission('comercio')" data-mtype="comercio" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Comércio</button>
+        <button type="button" onclick="openSubmission('profissional')" data-mtype="profissional" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Profissional</button>
+        <button type="button" onclick="openSubmission('evento')" data-mtype="evento" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Evento</button>
+        <button type="button" onclick="openSubmission('parabens')" data-mtype="parabens" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Parabéns</button>
+        <button type="button" onclick="openSubmission('foto')" data-mtype="foto" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Foto / Pet</button>
+      </div>
+
+      <form id="submission-form" onsubmit="handleSubmissionSubmit(event)" class="space-y-3">
+        <input type="hidden" id="sub-type" value="comercio" />
+        <div id="modal-fields" class="space-y-3"></div>
+
+        <!-- Checkbox obrigatório LGPD / Imagem -->
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="sub-termos" name="termos" type="checkbox" required class="mt-0.5 accent-emerald-500 w-4 h-4 shrink-0" />
+          <span>Declaro que as informações são verdadeiras, tenho autorização de imagem das pessoas na foto (se houver) e concordo com os <button type="button" onclick="openLegalModal()" class="text-emerald-500 font-bold underline">Termos de Uso e Privacidade</button>.</span>
+        </label>
+
+        <div class="pt-1 flex flex-col sm:flex-row gap-2">
+          <button id="sub-submit-btn" type="submit" class="flex-1 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm transition shadow">
+            Enviar para Aprovação
+          </button>
+          <button type="button" onclick="openHowItWorks()" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+            ? Como funciona
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX (FOTO EM TELA CHEIA) ==================== -->
+  <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/92 backdrop-blur-md p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl text-white">
+      <div class="relative bg-black flex items-center justify-center max-h-[60vh]">
+        <img id="lb-img" src="" alt="" class="max-h-[60vh] w-full object-contain" />
+        <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="lb-local" class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold"></span>
+            <h4 id="lb-title" class="text-lg font-extrabold mt-1"></h4>
+          </div>
+          <button id="lb-like-btn" onclick="likeCurrentPhoto()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-extrabold text-xs shrink-0 transition">
+            <span>❤️</span><span id="lb-likes">0</span>
+          </button>
+        </div>
+        <p id="lb-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div id="lb-author" class="text-xs font-bold text-emerald-400"></div>
+          <div class="flex items-center gap-2">
+            <button onclick="shareCurrentPhoto()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Compartilhar</button>
+            <button onclick="reportIssue('Foto no Mural: ' + (CURRENT_LB_ITEM?.Titulo || ''))" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-rose-400 text-[11px] font-bold">Solicitar remoção</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TERMOS & LGPD / COMO FUNCIONA ==================== -->
+  <div id="info-modal" onclick="if(event.target===this) closeInfoModal()" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="sheet-anim w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="info-modal-title" class="text-lg font-extrabold">Informações</h3>
+        <button onclick="closeInfoModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="info-modal-body" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 z-[80] hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-extrabold text-xs shadow-xl"></div>
 
 <script>
 const CFG = window.PORTAL_CONFIG || {};
-const STATE = {
-  vagas: [],
-  comercios: [],
-  profissionais: [],
-  parabens: [],
-  fotos: [],
-  painel: [],
-  cupons: []
-};
+const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect fill='%231e293b' width='600' height='400'/><text fill='%2394a3b8' font-family='sans-serif' font-size='22' font-weight='bold' x='50%25' y='50%25' text-anchor='middle'>Itapetinga num Click</text></svg>";
 
+const DEFAULT_TELEFONES = [
+  { Nome: "Polícia Militar", Categoria: "Emergência", Telefone: "190" },
+  { Nome: "SAMU (Ambulância)", Categoria: "Emergência", Telefone: "192" },
+  { Nome: "Corpo de Bombeiros", Categoria: "Emergência", Telefone: "193" },
+  { Nome: "Atendimento à Mulher", Categoria: "Emergência", Telefone: "180" },
+  { Nome: "UPA 24h Itapetinga", Categoria: "Saúde", Telefone: "(77) 3261-8300" },
+  { Nome: "Hospital Cristo Redentor", Categoria: "Saúde", Telefone: "(77) 3261-8200" },
+  { Nome: "SAAE Itapetinga (Água)", Categoria: "Serviços", Telefone: "(77) 3261-8400" },
+  { Nome: "Neoenergia Coelba (Energia)", Categoria: "Serviços", Telefone: "116" },
+  { Nome: "Prefeitura de Itapetinga", Categoria: "Serviços", Telefone: "(77) 3261-8300" }
+];
+
+const STATE = {
+  vagas: [], comercios: [], profissionais: [], eventos: [],
+  parabens: [], fotos: [], painel: [], cupons: [], telefones: []
+};
+let FAVS = JSON.parse(localStorage.getItem('inc_favs_v1') || '[]');
+let LIKED_PHOTOS = JSON.parse(localStorage.getItem('inc_likes_v1') || '[]');
+let FAV_FILTER = { vaga: false, comercio: false };
+let CURRENT_LB_ITEM = null;
+let muralLimit = 12;
+let attachedPhoto = null;
 let deferredPrompt = null;
 let leafletMap = null;
 let mapMarkers = [];
 
-// ==================== THEME & PWA ====================
-function initTheme() {
-  const saved = localStorage.getItem('inc_theme');
-  if (saved === 'light') {
-    document.documentElement.classList.remove('dark');
-    document.getElementById('theme-btn').textContent = '🌙';
-  } else {
-    document.documentElement.classList.add('dark');
-    document.getElementById('theme-btn').textContent = '☀️';
-  }
+// ==================== HELPERS & SEGURANÇA ====================
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-function toggleTheme() {
-  const isDark = document.documentElement.classList.toggle('dark');
-  localStorage.setItem('inc_theme', isDark ? 'dark' : 'light');
-  document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
+function cleanPhone(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  return d.startsWith('55') ? d : '55' + d;
 }
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const btn = document.getElementById('install-pwa-btn');
-  if (btn) { btn.classList.remove('hidden'); btn.classList.add('inline-flex'); }
-});
-async function installPWA() {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById('install-pwa-btn').classList.add('hidden');
+function formatPhoneMask(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  input.value = v;
 }
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
-
-// ==================== NAVIGATION ====================
-function switchTab(name) {
-  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-  const target = document.getElementById('tab-' + name);
-  if (target) target.classList.add('active');
-
-  document.querySelectorAll('.nav-btn').forEach(b => {
-    const active = b.dataset.nav === name;
-    b.className = active
-      ? 'nav-btn px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-500 text-slate-950 transition'
-      : 'nav-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition';
-  });
-  document.querySelectorAll('.mnav-btn').forEach(b => {
-    const active = b.dataset.mnav === name;
-    b.className = active
-      ? 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-extrabold text-emerald-500'
-      : 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400';
-  });
-
-  if (name === 'cidade') setTimeout(initMap, 120);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function switchGuiaSub(sub) {
-  ['comercios', 'profissionais', 'cupons'].forEach(k => {
-    document.getElementById('guia-sub-' + k).classList.toggle('hidden', k !== sub);
-    const btn = document.getElementById('sub-btn-' + k);
-    btn.className = k === sub
-      ? 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-sm bg-emerald-500 text-slate-950 shrink-0'
-      : 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
-  });
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 2600);
-}
-
-// ==================== GOOGLE SHEETS LIVE CONNECTOR ====================
 function normalizeDriveImage(url) {
   if (!url) return '';
   const s = String(url).trim();
@@ -698,95 +803,243 @@ function normalizeDriveImage(url) {
   if (id && s.includes('drive.google.com')) return `https://lh3.googleusercontent.com/d/${id}=w1000`;
   return s;
 }
-
 function parseBrDate(val) {
   if (!val) return null;
   const s = String(val).trim();
-  // Format DD/MM/YYYY
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59);
-  // Format YYYY-MM-DD
   const m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]), 23, 59, 59);
-  // Google gviz Date(2026,11,25)
   const m3 = s.match(/Date\((\d+),(\d+),(\d+)\)/);
   if (m3) return new Date(Number(m3[1]), Number(m3[2]), Number(m3[3]), 23, 59, 59);
   return null;
 }
-
 function isNotExpired(dateStr) {
   if (!dateStr) return true;
   const dt = parseBrDate(dateStr);
-  if (!dt) return true;
-  return dt.getTime() >= Date.now();
+  return !dt || dt.getTime() >= Date.now();
 }
-
 function isApproved(row) {
   return String(row.Status || '').trim().toLowerCase() === 'aprovado';
 }
+function isDestaqueAtivo(c) {
+  if (String(c.Plano || '').trim().toLowerCase() !== 'destaque') return false;
+  return isNotExpired(c.Destaque_Ate);
+}
+function isStoreOpenNow(openStr, closeStr, diasStr) {
+  if (!openStr || !closeStr) return false;
+  const day = new Date().getDay(); // 0=Dom, 6=Sab
+  const d = String(diasStr || 'Seg a Sáb').toLowerCase();
+  if (d.includes('seg a sex') && (day === 0 || day === 6)) return false;
+  if ((d.includes('seg a sáb') || d.includes('seg a sab')) && day === 0) return false;
+  if ((d.includes('sáb e dom') || d.includes('sab e dom')) && day >= 1 && day <= 5) return false;
 
-function cleanPhone(raw) {
-  const digits = String(raw || '').replace(/\D/g, '');
-  if (!digits) return '';
-  return digits.startsWith('55') ? digits : '55' + digits;
+  const parseMin = (s) => {
+    const m = String(s).match(/(\d{1,2}):(\d{2})/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  };
+  const start = parseMin(openStr), end = parseMin(closeStr);
+  if (start === null || end === null) return false;
+  const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+  return end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
+}
+function mapsUrl(endereco) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((endereco || '') + ', Itapetinga - BA')}`;
+}
+function trackAction(payload) {
+  const endpoint = (CFG.APPS_SCRIPT_URL || '').trim();
+  if (!endpoint) return;
+  fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).catch(() => {});
+}
+function refreshIcons() {
+  if (window.lucide) lucide.createIcons();
+}
+
+// ==================== THEME, PWA & GREETING ====================
+function initGreeting() {
+  const h = new Date().getHours();
+  const saud = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
+  document.getElementById('greeting-title').innerHTML = `${saud}, Itapetinga! <span class="text-emerald-400">Tudo num click.</span>`;
+}
+function initTheme() {
+  const saved = localStorage.getItem('inc_theme');
+  const isLight = saved === 'light';
+  document.documentElement.classList.toggle('dark', !isLight);
+  document.getElementById('theme-btn').innerHTML = isLight ? '<i data-lucide="moon" class="w-4 h-4"></i>' : '<i data-lucide="sun" class="w-4 h-4"></i>';
+}
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('inc_theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-btn').innerHTML = isDark ? '<i data-lucide="sun" class="w-4 h-4"></i>' : '<i data-lucide="moon" class="w-4 h-4"></i>';
+  refreshIcons();
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredPrompt = e;
+  const btn = document.getElementById('install-pwa-btn');
+  if (btn) { btn.classList.remove('hidden'); btn.classList.add('inline-flex'); }
+});
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+  document.getElementById('install-pwa-btn').classList.add('hidden');
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+// ==================== NAVIGATION & DEEP LINKS ====================
+function switchTab(name, updateHash = true) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('tab-' + name);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    const active = b.dataset.nav === name;
+    b.className = active
+      ? 'nav-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
+      : 'nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition';
+  });
+  document.querySelectorAll('.mnav-btn').forEach(b => {
+    const active = b.dataset.mnav === name;
+    b.className = active
+      ? 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-extrabold gap-0.5 text-emerald-500'
+      : 'mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-semibold gap-0.5 text-slate-500 dark:text-slate-400';
+  });
+  if (updateHash && history.replaceState) history.replaceState(null, '', '#' + name);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function handleHashRoute() {
+  const hash = (location.hash || '').replace('#', '').toLowerCase();
+  if (!hash) return;
+  if (['curriculo', 'msgvaga', 'recibo', 'churrasco', 'placa', 'qrcode', 'calculadoras'].includes(hash)) {
+    switchTab('ferramentas', false); openTool(hash);
+  } else if (hash === 'mural') {
+    switchTab('cidade', false); switchCidadeSub('mural');
+  } else if (hash === 'telefones') {
+    switchTab('cidade', false); switchCidadeSub('telefones');
+  } else if (document.getElementById('tab-' + hash)) {
+    switchTab(hash, false);
+  }
+}
+
+function switchGuiaSub(sub) {
+  ['comercios', 'profissionais', 'cupons'].forEach(k => {
+    document.getElementById('guia-sub-' + k).classList.toggle('hidden', k !== sub);
+    const btn = document.getElementById('sub-btn-' + k);
+    btn.className = k === sub
+      ? 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0'
+      : 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
+  });
+}
+
+function switchCidadeSub(sub) {
+  ['mural', 'achados', 'telefones', 'mapa'].forEach(k => {
+    document.getElementById('cidade-sub-' + k).classList.toggle('hidden', k !== sub);
+    const btn = document.getElementById('csub-btn-' + k);
+    btn.className = k === sub
+      ? 'csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0'
+      : 'csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
+  });
+  if (sub === 'mapa') setTimeout(initMap, 120);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+// ==================== FAVORITOS ====================
+function toggleFav(key) {
+  const idx = FAVS.indexOf(key);
+  if (idx >= 0) { FAVS.splice(idx, 1); showToast('Removido dos favoritos'); }
+  else { FAVS.push(key); showToast('Salvo nos seus favoritos!'); }
+  localStorage.setItem('inc_favs_v1', JSON.stringify(FAVS));
+  renderVagas(); renderComercios();
+}
+function isFav(key) { return FAVS.includes(key); }
+function toggleFavFilter(type) {
+  FAV_FILTER[type] = !FAV_FILTER[type];
+  const btn = document.getElementById(type + '-fav-filter');
+  if (btn) btn.className = FAV_FILTER[type]
+    ? 'px-3 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-extrabold transition'
+    : 'px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition';
+  if (type === 'vaga') renderVagas(); else renderComercios();
+}
+
+// ==================== GOOGLE SHEETS CONNECTOR ====================
+function renderSkeletons() {
+  const sk = `<div class="h-28 rounded-2xl skeleton"></div>`;
+  document.getElementById('home-vagas-list').innerHTML = sk + sk;
+  document.getElementById('home-agenda-list').innerHTML = sk + sk;
+  document.getElementById('home-mural-row').innerHTML = `<div class="w-44 h-56 rounded-2xl skeleton shrink-0"></div>`.repeat(4);
 }
 
 async function fetchSheetTab(sheetName) {
-  const url = `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
-  const res = await fetch(url);
-  const text = await res.text();
-  const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
-  if (!match) throw new Error('Resposta inválida da aba ' + sheetName);
-  const json = JSON.parse(match[1]);
-  const cols = (json.table.cols || []).map(c => (c.label || '').trim());
-  const rows = (json.table.rows || []).map(r => {
-    const obj = {};
-    (r.c || []).forEach((cell, idx) => {
-      const key = cols[idx];
-      if (!key) return;
-      if (!cell) { obj[key] = ''; return; }
-      obj[key] = (cell.f !== undefined && cell.f !== null) ? String(cell.f).trim() : (cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '');
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
+    const res = await fetch(url);
+    const text = await res.text();
+    const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+    if (!match) return [];
+    const json = JSON.parse(match[1]);
+    if (json.status === 'error') return [];
+    const cols = (json.table.cols || []).map(c => (c.label || '').trim());
+    const rows = (json.table.rows || []).map(r => {
+      const obj = {};
+      (r.c || []).forEach((cell, idx) => {
+        const key = cols[idx];
+        if (!key) return;
+        obj[key] = !cell ? '' : (cell.f !== undefined && cell.f !== null ? String(cell.f).trim() : (cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : ''));
+      });
+      return obj;
     });
-    return obj;
-  });
-  return rows.filter(r => Object.values(r).some(v => v !== ''));
+    return rows.filter(r => Object.values(r).some(v => v !== ''));
+  } catch { return []; }
 }
 
 async function loadAllSheets(manual = false) {
   const statusEl = document.getElementById('sync-status');
   statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 pulse-dot"></span><span>Sincronizando...</span>`;
+  if (!manual && !STATE.vagas.length) renderSkeletons();
+
   try {
-    const [vagas, comercios, profs, parabens, fotos, painel, cupons] = await Promise.all([
-      fetchSheetTab('Vagas'),
-      fetchSheetTab('Comercios'),
-      fetchSheetTab('Profissionais'),
-      fetchSheetTab('Parabens'),
-      fetchSheetTab('Fotos_Achados'),
-      fetchSheetTab('Painel_Dia'),
-      fetchSheetTab('Cupons')
+    const [vagas, comercios, profs, eventos, parabens, fotos, painel, cupons, telefones] = await Promise.all([
+      fetchSheetTab('Vagas'), fetchSheetTab('Comercios'), fetchSheetTab('Profissionais'),
+      fetchSheetTab('Eventos'), fetchSheetTab('Parabens'), fetchSheetTab('Fotos_Achados'),
+      fetchSheetTab('Painel_Dia'), fetchSheetTab('Cupons'), fetchSheetTab('Telefones_Uteis')
     ]);
     STATE.vagas = vagas.filter(r => isApproved(r) && isNotExpired(r.Data_Validade));
     STATE.comercios = comercios.filter(isApproved);
     STATE.profissionais = profs.filter(isApproved);
+    STATE.eventos = eventos.filter(r => isApproved(r) && isNotExpired(r.Data_Evento));
     STATE.parabens = parabens.filter(r => isApproved(r) && isNotExpired(r.Data_Limite));
-    STATE.fotos = fotos.filter(r => isApproved(r) && isNotExpired(r.Data_Limite));
+    STATE.fotos = fotos.filter(r => isApproved(r) && isNotExpired(r.Data_Limite)).reverse();
     STATE.painel = painel;
     STATE.cupons = cupons.filter(r => isApproved(r) && isNotExpired(r.Data_Validade));
+    STATE.telefones = telefones.filter(isApproved);
 
     renderPainelDia();
     populateFilters();
+    renderDestaquesHome();
+    renderMuralHome();
+    renderAgenda();
     renderVagas();
     renderComercios();
     renderProfissionais();
     renderCupons();
     renderParabens();
-    renderFotos();
+    renderMuralGalera();
+    renderAchados();
+    renderTelefones();
     updateStats();
+    refreshIcons();
 
     const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Ao vivo • ${hh}:${mm}</span>`;
+    statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Ao vivo • ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span>`;
     if (manual) showToast('Dados atualizados da planilha!');
   } catch (err) {
     console.error(err);
@@ -797,113 +1050,327 @@ async function loadAllSheets(manual = false) {
 // ==================== RENDERERS ====================
 function renderPainelDia() {
   const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
-  const todayStr = `${dd}/${mm}/${yyyy}`;
+  const todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
   document.getElementById('today-date-label').textContent = todayStr;
 
-  let row = STATE.painel.find(r => (r.Data || '').trim() === todayStr);
-  if (!row && STATE.painel.length) row = STATE.painel[0];
+  let row = STATE.painel.find(r => (r.Data || '').trim() === todayStr) || STATE.painel[0];
   if (!row) return;
 
+  const end = row.Endereco_Farmacia || 'Itapetinga - BA';
   document.getElementById('farmacia-nome').textContent = row.Farmacia_Plantao || 'Escala em atualização';
-  document.getElementById('farmacia-end').textContent = row.Endereco_Farmacia || 'Itapetinga - BA';
+  document.getElementById('farmacia-end').textContent = end;
+  document.getElementById('farmacia-rota-btn').href = mapsUrl((row.Farmacia_Plantao || '') + ' ' + end);
   const tel = row.Telefone_Farmacia || '';
   document.getElementById('farmacia-tel').textContent = tel || 'Ligar';
   document.getElementById('farmacia-tel-btn').href = tel ? 'tel:' + tel.replace(/\D/g, '') : '#';
   if (row.Aviso_Dia) document.getElementById('aviso-dia-text').textContent = row.Aviso_Dia;
   if (row.Patrocinador_Clima) document.getElementById('clima-sponsor-name').textContent = row.Patrocinador_Clima;
   if (row.Link_Patrocinador) document.getElementById('clima-sponsor-link').href = row.Link_Patrocinador;
+
+  // Banner Master (invisível se vazio ou vencido)
+  const bWrap = document.getElementById('banner-master-wrap');
+  if ((row.Banner_Titulo || row.Banner_Foto) && isNotExpired(row.Banner_Validade)) {
+    const bFoto = normalizeDriveImage(row.Banner_Foto);
+    bWrap.innerHTML = `
+      <a href="${escapeHtml(row.Banner_Link || '#')}" target="_blank" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">
+        ${bFoto ? `<img src="${escapeHtml(bFoto)}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover" />` : ''}
+        ${row.Banner_Titulo ? `<div class="p-4 flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Patrocinador Oficial</span><div class="font-extrabold text-base">${escapeHtml(row.Banner_Titulo)}</div></div><span class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shrink-0">Conferir →</span></div>` : ''}
+      </a>`;
+    bWrap.classList.remove('hidden');
+  } else {
+    bWrap.classList.add('hidden');
+  }
 }
 
 function updateStats() {
   document.getElementById('stat-vagas').textContent = STATE.vagas.length;
   document.getElementById('stat-comercios').textContent = STATE.comercios.length;
-  document.getElementById('stat-parabens').textContent = STATE.parabens.length;
+  document.getElementById('stat-eventos').textContent = STATE.eventos.length;
 }
 
 function populateFilters() {
   const areas = [...new Set(STATE.vagas.map(v => v.Area).filter(Boolean))].sort();
   const turnos = [...new Set(STATE.vagas.map(v => v.Turno).filter(Boolean))].sort();
   const cats = [...new Set(STATE.comercios.map(c => c.Categoria).filter(Boolean))].sort();
-
-  const areaSel = document.getElementById('vaga-area');
-  areaSel.innerHTML = '<option value="">Todas as Áreas</option>' + areas.map(a => `<option value="${a}">${a}</option>`).join('');
-  const turnoSel = document.getElementById('vaga-turno');
-  turnoSel.innerHTML = '<option value="">Todos os Turnos</option>' + turnos.map(t => `<option value="${t}">${t}</option>`).join('');
-  const catSel = document.getElementById('comercio-cat');
-  catSel.innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  document.getElementById('vaga-area').innerHTML = '<option value="">Todas as Áreas</option>' + areas.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+  document.getElementById('vaga-turno').innerHTML = '<option value="">Turnos</option>' + turnos.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  document.getElementById('comercio-cat').innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
 
+// ==================== BUSCA GLOBAL ====================
+function clearGlobalSearch() {
+  document.getElementById('global-search').value = '';
+  renderGlobalSearch();
+}
+function renderGlobalSearch() {
+  const q = (document.getElementById('global-search').value || '').trim().toLowerCase();
+  const box = document.getElementById('global-search-results');
+  const clearBtn = document.getElementById('global-search-clear');
+  clearBtn.classList.toggle('hidden', !q);
+  if (q.length < 2) { box.classList.add('hidden'); return; }
+
+  const hits = [];
+  STATE.comercios.filter(c => `${c.Nome} ${c.Categoria} ${c.Descricao}`.toLowerCase().includes(q)).slice(0, 4).forEach(c =>
+    hits.push({ badge: 'Comércio', title: c.Nome, sub: c.Categoria, action: () => { switchTab('guia'); switchGuiaSub('comercios'); document.getElementById('comercio-search').value = c.Nome; renderComercios(); clearGlobalSearch(); } })
+  );
+  STATE.vagas.filter(v => `${v.Cargo} ${v.Empresa} ${v.Area}`.toLowerCase().includes(q)).slice(0, 4).forEach(v =>
+    hits.push({ badge: 'Vaga', title: v.Cargo, sub: v.Empresa, action: () => { switchTab('vagas'); document.getElementById('vaga-search').value = v.Cargo; renderVagas(); clearGlobalSearch(); } })
+  );
+  STATE.profissionais.filter(p => `${p.Nome} ${p.Profissao} ${p.Descricao_Servico}`.toLowerCase().includes(q)).slice(0, 3).forEach(p =>
+    hits.push({ badge: 'Profissional', title: `${p.Profissao} — ${p.Nome}`, sub: p.Bairro, action: () => { switchTab('guia'); switchGuiaSub('profissionais'); document.getElementById('prof-search').value = p.Profissao; renderProfissionais(); clearGlobalSearch(); } })
+  );
+  STATE.eventos.filter(ev => `${ev.Titulo} ${ev.Local} ${ev.Categoria}`.toLowerCase().includes(q)).slice(0, 3).forEach(ev =>
+    hits.push({ badge: 'Evento', title: ev.Titulo, sub: `${ev.Data_Evento} • ${ev.Local}`, action: () => { switchTab('agenda'); clearGlobalSearch(); } })
+  );
+
+  window._searchHits = hits;
+  if (!hits.length) {
+    box.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Nenhum resultado para "${escapeHtml(q)}".</div>`;
+  } else {
+    box.innerHTML = hits.map((h, i) => `
+      <button onclick="window._searchHits[${i}].action()" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2 transition">
+        <div><div class="text-xs font-extrabold">${escapeHtml(h.title)}</div><div class="text-[11px] text-slate-500">${escapeHtml(h.sub || '')}</div></div>
+        <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[10px] font-bold shrink-0">${h.badge}</span>
+      </button>`).join('');
+  }
+  box.classList.remove('hidden');
+}
+
+// ==================== DESTAQUES HOME ====================
+function renderDestaquesHome() {
+  const destaques = STATE.comercios.filter(isDestaqueAtivo);
+  const sec = document.getElementById('home-destaques-section');
+  if (!destaques.length) { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+
+  document.getElementById('home-destaques-row').innerHTML = destaques.map(c => {
+    const foto = normalizeDriveImage(c.Link_Foto) || FALLBACK_IMG;
+    const zap = cleanPhone(c.WhatsApp);
+    const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
+    const msg = encodeURIComponent(`Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.`);
+    const nomeEsc = escapeHtml(c.Nome);
+    return `
+      <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 ring-1 ring-emerald-500/20 overflow-hidden shadow-sm flex flex-col justify-between">
+        <div class="relative">
+          <img src="${escapeHtml(foto)}" onerror="this.src='${FALLBACK_IMG}'" alt="${nomeEsc}" loading="lazy" class="w-full h-36 object-cover bg-slate-800" />
+          <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
+          ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
+        </div>
+        <div class="p-3.5 space-y-1.5 flex-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-slate-500">${escapeHtml(c.Categoria || 'Comércio')}</span>
+            <span class="font-bold ${open ? 'text-emerald-500' : 'text-rose-400'}">${open ? '● Aberto' : '● Fechado'}</span>
+          </div>
+          <h4 class="font-extrabold text-sm truncate">${nomeEsc}</h4>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(c.Descricao || c.Endereco || '')}</p>
+        </div>
+        <div class="p-3.5 pt-0 flex gap-1.5">
+          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ==================== MURAL DA GALERA ====================
+function getMuralPhotos() {
+  return STATE.fotos.filter(f => !['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
+}
+function renderMuralHome() {
+  const photos = getMuralPhotos();
+  const row = document.getElementById('home-mural-row');
+  if (!photos.length) {
+    row.innerHTML = `
+      <button onclick="openSubmission('foto')" class="w-full p-6 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-emerald-500 text-center space-y-1 transition">
+        <div class="font-extrabold text-sm">Seja o primeiro no Mural da Galera!</div>
+        <div class="text-xs text-slate-500">Toque aqui para enviar uma foto de rolê, festa ou clique de Itapetinga com seu @Instagram.</div>
+      </button>`;
+    return;
+  }
+  row.innerHTML = photos.slice(0, 10).map((f, idx) => {
+    const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
+    return `
+      <div onclick="openLightbox(${idx})" class="snap-card cursor-pointer w-44 sm:w-52 shrink-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
+        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+        <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+          <div class="text-[10px] font-bold text-emerald-300 truncate">${escapeHtml(f.Local_Evento || f.Tipo || 'Itapetinga')}</div>
+          <div class="text-xs font-extrabold truncate">${escapeHtml(f.Titulo)}</div>
+          <div class="text-[10px] text-slate-300 truncate">${escapeHtml(f.Autor_Ou_Contato || '')}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderMuralGalera() {
+  const photos = getMuralPhotos();
+  const grid = document.getElementById('mural-grid');
+  const moreBtn = document.getElementById('mural-load-more');
+  if (!photos.length) {
+    grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="font-bold">Ainda sem fotos por aqui</div><button onclick="openSubmission('foto')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Enviar primeira foto</button></div>`;
+    moreBtn.classList.add('hidden');
+    return;
+  }
+  grid.innerHTML = photos.slice(0, muralLimit).map((f, idx) => {
+    const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
+    return `
+      <div onclick="openLightbox(${idx})" class="cursor-pointer rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
+        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-52 object-cover group-hover:scale-105 transition duration-300" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+        <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+          <div class="text-[10px] font-bold text-emerald-300 truncate">${escapeHtml(f.Local_Evento || 'Itapetinga')}</div>
+          <div class="text-xs font-extrabold truncate">${escapeHtml(f.Titulo)}</div>
+        </div>
+      </div>`;
+  }).join('');
+  moreBtn.classList.toggle('hidden', photos.length <= muralLimit);
+}
+
+function openLightbox(idx) {
+  const item = getMuralPhotos()[idx];
+  if (!item) return;
+  CURRENT_LB_ITEM = item;
+  document.getElementById('lb-img').src = normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG;
+  document.getElementById('lb-local').textContent = item.Local_Evento || item.Tipo || 'Itapetinga - BA';
+  document.getElementById('lb-title').textContent = item.Titulo || '';
+  document.getElementById('lb-desc').textContent = item.Descricao || '';
+  document.getElementById('lb-likes').textContent = Number(item.Curtidas) || 0;
+
+  const autor = String(item.Autor_Ou_Contato || '').trim();
+  const authBox = document.getElementById('lb-author');
+  if (autor.startsWith('@')) {
+    authBox.innerHTML = `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" class="hover:underline">📸 Seguir ${escapeHtml(autor)}</a>`;
+  } else {
+    authBox.textContent = autor ? `Por ${autor}` : '';
+  }
+
+  const m = document.getElementById('lightbox-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  refreshIcons();
+}
+function closeLightbox() {
+  const m = document.getElementById('lightbox-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function likeCurrentPhoto() {
+  if (!CURRENT_LB_ITEM) return;
+  const key = CURRENT_LB_ITEM.Titulo;
+  if (LIKED_PHOTOS.includes(key)) { showToast('Você já curtiu essa foto!'); return; }
+  LIKED_PHOTOS.push(key);
+  localStorage.setItem('inc_likes_v1', JSON.stringify(LIKED_PHOTOS));
+  CURRENT_LB_ITEM.Curtidas = (Number(CURRENT_LB_ITEM.Curtidas) || 0) + 1;
+  document.getElementById('lb-likes').textContent = CURRENT_LB_ITEM.Curtidas;
+  trackAction({ acao: 'curtir_foto', titulo: CURRENT_LB_ITEM.Titulo });
+  renderMuralHome(); renderMuralGalera();
+  showToast('❤️ Curtida enviada!');
+}
+function shareCurrentPhoto() {
+  if (!CURRENT_LB_ITEM) return;
+  shareNative(CURRENT_LB_ITEM.Titulo, `Olha esse clique no Mural da Galera do Itapetinga num Click: ${CURRENT_LB_ITEM.Titulo}`, `${CFG.DOMAIN}/#mural`);
+}
+
+// ==================== AGENDA ====================
+function renderAgenda() {
+  const list = STATE.eventos;
+  const grid = document.getElementById('agenda-grid');
+  const homeList = document.getElementById('home-agenda-list');
+
+  if (!list.length) {
+    const empty = `<div class="col-span-full p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 space-y-2"><div class="text-sm font-bold">Nenhum evento cadastrado ainda.</div><button onclick="openSubmission('evento')" class="px-4 py-2 rounded-xl bg-purple-500 text-white font-extrabold text-xs">+ Divulgar Evento Grátis</button></div>`;
+    grid.innerHTML = empty;
+    homeList.innerHTML = empty;
+    return;
+  }
+
+  grid.innerHTML = list.map(ev => {
+    const foto = normalizeDriveImage(ev.Link_Foto);
+    const zap = cleanPhone(ev.WhatsApp_Info);
+    return `
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
+        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-40 object-cover" />` : ''}
+        <div class="p-4 space-y-2 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/15 text-purple-500 text-[11px] font-bold">${escapeHtml(ev.Categoria || 'Evento')}</span>
+            <span class="text-xs font-extrabold text-emerald-500">${escapeHtml(ev.Data_Evento)} ${ev.Horario ? '• ' + escapeHtml(ev.Horario) : ''}</span>
+          </div>
+          <h3 class="font-extrabold text-base">${escapeHtml(ev.Titulo)}</h3>
+          <div class="text-xs text-slate-500 dark:text-slate-400">📍 ${escapeHtml(ev.Local || 'Itapetinga')} ${ev.Preco ? `• 🎟️ ${escapeHtml(ev.Preco)}` : ''}</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.Descricao || '')}</p>
+        </div>
+        <div class="p-4 pt-0 flex gap-2">
+          ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi o evento ' + ev.Titulo + ' no Itapetinga num Click.')}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs">Informações</a>` : ''}
+          <a href="${mapsUrl(ev.Local)}" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          <button onclick="shareNative('${escapeHtml(ev.Titulo)}', '🎉 Evento em Itapetinga: ${escapeHtml(ev.Titulo)} (${escapeHtml(ev.Data_Evento)}) em ${escapeHtml(ev.Local)}', '${CFG.DOMAIN}/#agenda')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  homeList.innerHTML = list.slice(0, 3).map(ev => `
+    <div onclick="switchTab('agenda')" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-purple-500/10 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 transition">
+      <div>
+        <div class="font-bold text-sm">${escapeHtml(ev.Titulo)}</div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.Local || 'Itapetinga')} • ${escapeHtml(ev.Horario || '')}</div>
+      </div>
+      <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-500 font-extrabold text-xs shrink-0">${escapeHtml(ev.Data_Evento)}</span>
+    </div>`).join('');
+}
+
+// ==================== VAGAS, COMÉRCIOS, PROFISSIONAIS, CUPONS, PARABÉNS, ACHADOS, TELEFONES ====================
 function renderVagas() {
   const q = (document.getElementById('vaga-search').value || '').toLowerCase();
   const area = document.getElementById('vaga-area').value;
   const turno = document.getElementById('vaga-turno').value;
 
   const list = STATE.vagas.filter(v => {
-    const matchQ = !q || `${v.Cargo} ${v.Empresa} ${v.Requisitos}`.toLowerCase().includes(q);
-    const matchA = !area || v.Area === area;
-    const matchT = !turno || v.Turno === turno;
-    return matchQ && matchA && matchT;
+    const key = 'vaga:' + v.Cargo + ':' + v.Empresa;
+    return (!q || `${v.Cargo} ${v.Empresa} ${v.Requisitos}`.toLowerCase().includes(q))
+      && (!area || v.Area === area) && (!turno || v.Turno === turno)
+      && (!FAV_FILTER.vaga || isFav(key));
   });
 
   const grid = document.getElementById('vagas-grid');
   if (!list.length) {
-    grid.innerHTML = `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500">Nenhuma vaga encontrada com esses filtros.</div>`;
+    grid.innerHTML = `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-slate-500 font-semibold">Nenhuma vaga encontrada.</div><button onclick="openSubmission('vaga')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Divulgar Vaga Grátis</button></div>`;
   } else {
     grid.innerHTML = list.map(v => {
       const zap = cleanPhone(v.WhatsApp);
-      const msgCandidato = encodeURIComponent(`Olá! Vi a vaga de ${v.Cargo} na ${v.Empresa} pelo portal Itapetinga num Click e tenho interesse em me candidatar.`);
-      const msgShare = encodeURIComponent(`💼 *Vaga em Itapetinga!*\n*Cargo:* ${v.Cargo}\n*Empresa:* ${v.Empresa}\n*Turno:* ${v.Turno || '-'}\nVeja mais em: ${CFG.DOMAIN}`);
+      const favKey = 'vaga:' + v.Cargo + ':' + v.Empresa;
+      const msgC = encodeURIComponent(`Olá! Vi a vaga de ${v.Cargo} na ${v.Empresa} pelo portal Itapetinga num Click e tenho interesse.`);
       return `
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-emerald-500/50 transition">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">${v.Area || 'Geral'}</span>
-                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold ml-1">${v.Turno || 'Comercial'}</span>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">${escapeHtml(v.Area || 'Geral')}</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${escapeHtml(v.Turno || 'Comercial')}</span>
               </div>
-              <span class="text-[11px] text-slate-400">Até ${v.Data_Validade || '-'}</span>
+              <button onclick="toggleFav('${escapeHtml(favKey)}')" class="text-sm ${isFav(favKey) ? 'opacity-100 scale-110' : 'opacity-40 hover:opacity-80'} transition">❤️</button>
             </div>
-            <h3 class="text-lg font-extrabold leading-snug">${v.Cargo}</h3>
-            <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">🏢 ${v.Empresa} ${v.Salario ? `• <span class="text-emerald-500">${v.Salario}</span>` : ''}</div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${v.Requisitos || ''}</p>
+            <h3 class="text-lg font-extrabold leading-snug">${escapeHtml(v.Cargo)}</h3>
+            <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(v.Empresa)} ${v.Salario ? `• <span class="text-emerald-500">${escapeHtml(v.Salario)}</span>` : ''}</div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(v.Requisitos || '')}</p>
           </div>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-            ${zap ? `<a href="https://wa.me/${zap}?text=${msgCandidato}" target="_blank" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">💬 Candidatar no Zap</a>` : ''}
-            <a href="https://wa.me/?text=${msgShare}" target="_blank" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">📤 Enviar</a>
+          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              ${zap ? `<a href="https://wa.me/${zap}?text=${msgC}" target="_blank" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Candidatar no Zap</a>` : ''}
+              <button onclick="shareNative('${escapeHtml(v.Cargo)}', '💼 Vaga em Itapetinga: ${escapeHtml(v.Cargo)} na ${escapeHtml(v.Empresa)}', '${CFG.DOMAIN}/#vagas')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Válida até ${escapeHtml(v.Data_Validade || '-')}</span>
+              <button onclick="reportIssue('Vaga encerrada/erro: ${escapeHtml(v.Cargo)} - ${escapeHtml(v.Empresa)}')" class="hover:text-rose-400">⚠️ Avisar vaga encerrada</button>
+            </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }).join('');
   }
 
-  // Home preview (top 3)
-  const homeList = document.getElementById('home-vagas-list');
-  homeList.innerHTML = STATE.vagas.slice(0, 3).map(v => `
+  document.getElementById('home-vagas-list').innerHTML = STATE.vagas.slice(0, 3).map(v => `
     <div onclick="switchTab('vagas')" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-emerald-500/10 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 transition">
-      <div>
-        <div class="font-bold text-sm">${v.Cargo}</div>
-        <div class="text-xs text-slate-500 dark:text-slate-400">${v.Empresa} • ${v.Turno || ''}</div>
-      </div>
-      <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold text-xs shrink-0">${v.Salario || 'Ver'}</span>
-    </div>
-  `).join('') || '<div class="text-sm text-slate-500">Nenhuma vaga ativa no momento.</div>';
-}
-
-function isStoreOpenNow(openStr, closeStr) {
-  if (!openStr || !closeStr) return false;
-  const parseMin = (s) => {
-    const m = String(s).match(/(\d{1,2}):(\d{2})/);
-    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-  };
-  const start = parseMin(openStr);
-  const end = parseMin(closeStr);
-  if (start === null || end === null) return false;
-  const now = new Date();
-  const cur = now.getHours() * 60 + now.getMinutes();
-  return end >= start ? (cur >= start && cur <= end) : (cur >= start || cur <= end);
+      <div><div class="font-bold text-sm">${escapeHtml(v.Cargo)}</div><div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(v.Empresa)} • ${escapeHtml(v.Turno || '')}</div></div>
+      <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold text-xs shrink-0">${escapeHtml(v.Salario || 'Ver')}</span>
+    </div>`).join('') || '<div class="text-xs text-slate-500 p-4 text-center">Nenhuma vaga ativa no momento.</div>';
 }
 
 function renderComercios() {
@@ -911,220 +1378,439 @@ function renderComercios() {
   const cat = document.getElementById('comercio-cat').value;
   const onlyOpen = document.getElementById('comercio-aberto').checked;
 
-  const sorted = [...STATE.comercios].sort((a, b) => (b.Plano === 'Destaque' ? 1 : 0) - (a.Plano === 'Destaque' ? 1 : 0));
+  const sorted = [...STATE.comercios].sort((a, b) => (isDestaqueAtivo(b) ? 1 : 0) - (isDestaqueAtivo(a) ? 1 : 0));
   const list = sorted.filter(c => {
-    const open = isStoreOpenNow(c.Abre_As, c.Fecha_As);
-    const matchQ = !q || `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Endereco}`.toLowerCase().includes(q);
-    const matchC = !cat || c.Categoria === cat;
-    const matchO = !onlyOpen || open;
-    return matchQ && matchC && matchO;
+    const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
+    const favKey = 'comercio:' + c.Nome;
+    return (!q || `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Endereco}`.toLowerCase().includes(q))
+      && (!cat || c.Categoria === cat) && (!onlyOpen || open) && (!FAV_FILTER.comercio || isFav(favKey));
   });
 
   const grid = document.getElementById('comercios-grid');
   if (!list.length) {
-    grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500">Nenhum comércio encontrado.</div>`;
+    grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-slate-500 font-semibold">Nenhum comércio encontrado.</div><button onclick="openSubmission('comercio')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Cadastrar Comércio Grátis</button></div>`;
     return;
   }
 
   grid.innerHTML = list.map(c => {
-    const open = isStoreOpenNow(c.Abre_As, c.Fecha_As);
+    const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
     const foto = normalizeDriveImage(c.Link_Foto);
     const zap = cleanPhone(c.WhatsApp);
-    const isDestaque = String(c.Plano || '').toLowerCase() === 'destaque';
+    const dest = isDestaqueAtivo(c);
+    const favKey = 'comercio:' + c.Nome;
+    const nomeEsc = escapeHtml(c.Nome);
+    const msg = encodeURIComponent(dest ? 'Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.' : 'Olá! Encontrei vocês no portal Itapetinga num Click.');
     return `
-      <div class="rounded-2xl bg-white dark:bg-slate-900 border ${isDestaque ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${foto}" alt="${c.Nome}" loading="lazy" class="w-full h-40 object-cover bg-slate-800" />` : ''}
-        <div class="p-4 space-y-2.5 flex-1">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
+        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" alt="${nomeEsc}" loading="lazy" class="w-full h-40 object-cover bg-slate-800" />` : ''}
+        <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${c.Categoria || 'Comércio'}</span>
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold ${open ? 'text-emerald-500' : 'text-rose-400'}">
-              <span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500 pulse-dot' : 'bg-rose-400'}"></span>
-              ${open ? 'Aberto agora' : 'Fechado'}
-            </span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${escapeHtml(c.Categoria || 'Comércio')}</span>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold ${open ? 'text-emerald-500' : 'text-rose-400'}"><span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500 pulse-dot' : 'bg-rose-400'}"></span>${open ? 'Aberto' : 'Fechado'}</span>
+              <button onclick="toggleFav('${escapeHtml(favKey)}')" class="text-xs ${isFav(favKey) ? 'opacity-100' : 'opacity-35'}">❤️</button>
+            </div>
           </div>
-          <h3 class="font-extrabold text-base flex items-center gap-1.5">
-            ${c.Nome} ${isDestaque ? '<span title="Parceiro Destaque" class="text-xs px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">★ Destaque</span>' : ''}
+          <h3 class="font-extrabold text-base flex items-center gap-1.5 flex-wrap">
+            ${nomeEsc} ${dest ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-extrabold">★ DESTAQUE</span>' : ''}
           </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${c.Descricao || ''}</p>
-          <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1 pt-1">
-            <div>📍 ${c.Endereco || 'Itapetinga - BA'}</div>
-            ${c.Abre_As ? `<div>⏰ ${c.Abre_As} às ${c.Fecha_As}</div>` : ''}
+          ${dest && c.Etiqueta_Oferta ? `<div class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">${escapeHtml(c.Etiqueta_Oferta)}</div>` : ''}
+          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(c.Descricao || '')}</p>
+          <div class="text-xs text-slate-500 dark:text-slate-400 space-y-0.5 pt-1">
+            <div>📍 ${escapeHtml(c.Endereco || 'Itapetinga - BA')}</div>
+            ${c.Abre_As ? `<div>⏰ ${escapeHtml(c.Abre_As)} às ${escapeHtml(c.Fecha_As)} (${escapeHtml(c.Dias_Funcionamento || 'Seg a Sáb')})</div>` : ''}
           </div>
         </div>
         <div class="p-4 pt-0 flex gap-2">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Encontrei vocês no portal Itapetinga num Click.')}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">💬 WhatsApp</a>` : ''}
-          ${c.Instagram ? `<a href="https://instagram.com/${c.Instagram.replace('@','')}" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">📸 Insta</a>` : ''}
+          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${c.Instagram ? `<a href="https://instagram.com/${encodeURIComponent(c.Instagram.replace('@',''))}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Insta</a>` : ''}
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
 function renderProfissionais() {
   const q = (document.getElementById('prof-search').value || '').toLowerCase();
   const list = STATE.profissionais.filter(p => !q || `${p.Nome} ${p.Profissao} ${p.Bairro} ${p.Descricao_Servico}`.toLowerCase().includes(q));
-  const grid = document.getElementById('prof-grid');
-  grid.innerHTML = list.map(p => {
+  document.getElementById('prof-grid').innerHTML = list.map(p => {
     const zap = cleanPhone(p.WhatsApp);
+    const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
-        <div class="space-y-1.5">
-          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-sky-500/15 text-sky-500 text-[11px] font-bold">${p.Profissao}</span>
-          <h3 class="font-extrabold text-base">${p.Nome}</h3>
-          <div class="text-xs text-slate-500">📍 Bairro ${p.Bairro || 'Itapetinga'}</div>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${p.Descricao_Servico || ''}</p>
+        <div class="flex items-start gap-3">
+          ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : ''}
+          <div class="space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-500 text-[11px] font-bold">${escapeHtml(p.Profissao)}</span>
+            <h3 class="font-extrabold text-base">${escapeHtml(p.Nome)}</h3>
+            <div class="text-xs text-slate-500">📍 ${escapeHtml(p.Bairro || 'Itapetinga')}</div>
+          </div>
         </div>
-        ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi seu contato no Itapetinga num Click e gostaria de um orçamento.')}" target="_blank" class="w-full text-center py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">💬 Chamar no Zap</a>` : ''}
-      </div>
-    `;
+        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.Descricao_Servico || '')}</p>
+        ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi seu serviço no Itapetinga num Click e gostaria de um orçamento.')}" target="_blank" class="w-full text-center py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>` : ''}
+      </div>`;
   }).join('') || '<div class="col-span-full text-center text-slate-500 p-6">Nenhum profissional encontrado.</div>';
 }
 
 function renderCupons() {
-  const grid = document.getElementById('cupons-grid');
-  grid.innerHTML = STATE.cupons.map(c => `
+  document.getElementById('cupons-grid').innerHTML = STATE.cupons.map((c, idx) => `
     <div class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-dashed border-emerald-500/50 p-5 flex flex-col justify-between gap-3">
       <div>
-        <div class="text-xs font-bold uppercase text-emerald-500">${c.Comercio}</div>
-        <h3 class="text-lg font-extrabold mt-1">${c.Oferta}</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${c.Regra || ''}</p>
+        <div class="text-xs font-extrabold uppercase text-emerald-500">${escapeHtml(c.Comercio)}</div>
+        <h3 class="text-lg font-extrabold mt-1">${escapeHtml(c.Oferta)}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.Regra || '')}</p>
       </div>
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-        <button onclick="navigator.clipboard.writeText('${c.Codigo_Cupom}'); showToast('Cupom ${c.Codigo_Cupom} copiado!')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 font-extrabold text-xs tracking-wider">🎟️ ${c.Codigo_Cupom}</button>
-        <span class="text-[11px] text-slate-400">Válido até ${c.Data_Validade || '-'}</span>
+        <button onclick="copyCoupon(${idx})" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 font-extrabold text-xs tracking-wider">🎟️ ${escapeHtml(c.Codigo_Cupom)}</button>
+        <span class="text-[11px] text-slate-400">Até ${escapeHtml(c.Data_Validade || '-')}</span>
       </div>
-    </div>
-  `).join('') || '<div class="col-span-full text-center text-slate-500 p-6">Nenhum cupom ativo no momento.</div>';
+    </div>`).join('') || '<div class="col-span-full text-center text-slate-500 p-8">Em breve novos cupons dos parceiros Destaque!</div>';
+}
+function copyCoupon(idx) {
+  const c = STATE.cupons[idx];
+  if (!c) return;
+  navigator.clipboard.writeText(c.Codigo_Cupom);
+  showToast(`Cupom ${c.Codigo_Cupom} copiado!`);
 }
 
 function renderParabens() {
-  const grid = document.getElementById('parabens-grid');
-  grid.innerHTML = STATE.parabens.map(p => {
+  document.getElementById('parabens-grid').innerHTML = STATE.parabens.map(p => {
     const foto = normalizeDriveImage(p.Link_Foto);
-    const shareTxt = encodeURIComponent(`🎉 Olha a homenagem linda para ${p.Homenageado} no Itapetinga num Click! ${CFG.DOMAIN}`);
     return `
       <div onclick="fireConfetti()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-rose-500/10 dark:from-amber-500/10 dark:via-slate-900 dark:to-rose-500/10 border border-amber-500/30 p-5 flex flex-col justify-between gap-4 hover:scale-[1.01] transition shadow-sm">
-        ${foto ? `<img src="${foto}" alt="${p.Homenageado}" loading="lazy" class="w-full h-48 object-cover rounded-xl" />` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
+        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-48 object-cover rounded-xl" />` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
         <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase text-amber-500">Parabéns Especial • Toque p/ Confetes</div>
-          <h3 class="text-lg font-extrabold">${p.Homenageado}</h3>
-          <p class="text-sm text-slate-600 dark:text-slate-300 italic">"${p.Mensagem}"</p>
+          <div class="text-[11px] font-extrabold uppercase text-amber-500">Toque p/ Soltar Confetes</div>
+          <h3 class="text-lg font-extrabold">${escapeHtml(p.Homenageado)}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 italic">"${escapeHtml(p.Mensagem)}"</p>
         </div>
         <div class="flex items-center justify-between text-xs pt-2 border-t border-amber-500/20">
-          <span class="font-bold text-slate-500 dark:text-slate-400">De: ${p.De_Quem}</span>
-          <a href="https://wa.me/?text=${shareTxt}" onclick="event.stopPropagation()" target="_blank" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">📤 Compartilhar</a>
+          <span class="font-bold text-slate-500">De: ${escapeHtml(p.De_Quem)}</span>
+          <button onclick="event.stopPropagation(); shareNative('Parabéns!', '🎉 Olha a homenagem para ${escapeHtml(p.Homenageado)} no Itapetinga num Click!', '${CFG.DOMAIN}/#parabens')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Compartilhar</button>
         </div>
-      </div>
-    `;
-  }).join('') || '<div class="col-span-full text-center text-slate-500 p-8">Nenhuma homenagem publicada hoje. Seja o primeiro a enviar!</div>';
+      </div>`;
+  }).join('') || `<div class="col-span-full text-center p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="font-bold">Nenhuma homenagem hoje.</div><button onclick="openSubmission('parabens')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">+ Enviar primeira homenagem</button></div>`;
 }
 
-function renderFotos() {
-  const filter = document.getElementById('fotos-filter').value;
-  const list = STATE.fotos.filter(f => !filter || f.Tipo === filter);
-  const grid = document.getElementById('fotos-grid');
-  grid.innerHTML = list.map(f => {
+function renderAchados() {
+  const list = STATE.fotos.filter(f => ['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
+  document.getElementById('achados-grid').innerHTML = list.map(f => {
     const foto = normalizeDriveImage(f.Link_Foto);
-    const badgeColor = f.Tipo === 'Pet Perdido' ? 'bg-rose-500/15 text-rose-500' : (f.Tipo === 'Achados e Perdidos' ? 'bg-amber-500/15 text-amber-500' : 'bg-sky-500/15 text-sky-500');
     const isPhone = /^\d{8,}$/.test(String(f.Autor_Ou_Contato || '').replace(/\D/g, ''));
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${foto}" alt="${f.Titulo}" loading="lazy" class="w-full h-44 object-cover" />` : `<div class="w-full h-28 bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl">${f.Tipo === 'Pet Perdido' ? '🐾' : (f.Tipo === 'Achados e Perdidos' ? '🔎' : '📸')}</div>`}
+        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-44 object-cover" />` : ''}
         <div class="p-4 space-y-2">
-          <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${badgeColor}">${f.Tipo}</span>
-          <h4 class="font-extrabold text-sm">${f.Titulo}</h4>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${f.Descricao || ''}</p>
+          <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${f.Tipo === 'Pet Perdido' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500'}">${escapeHtml(f.Tipo)}</span>
+          <h4 class="font-extrabold text-sm">${escapeHtml(f.Titulo)}</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(f.Descricao || '')}</p>
           <div class="pt-2 text-xs font-semibold flex items-center justify-between">
-            <span class="text-slate-500">${f.Autor_Ou_Contato || ''}</span>
-            ${isPhone ? `<a href="https://wa.me/${cleanPhone(f.Autor_Ou_Contato)}" target="_blank" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold">💬 Contato</a>` : ''}
+            <span class="text-slate-500">${escapeHtml(f.Autor_Ou_Contato || '')}</span>
+            ${isPhone ? `<a href="https://wa.me/${cleanPhone(f.Autor_Ou_Contato)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">Contato</a>` : ''}
           </div>
         </div>
+      </div>`;
+  }).join('') || '<div class="col-span-full text-center text-slate-500 p-8">Nenhum aviso de pet ou objeto perdido no momento.</div>';
+}
+
+function renderTelefones() {
+  const list = STATE.telefones.length ? STATE.telefones : DEFAULT_TELEFONES;
+  document.getElementById('telefones-grid').innerHTML = list.map(t => {
+    const telDig = String(t.Telefone || '').replace(/\D/g, '');
+    const zap = cleanPhone(t.WhatsApp);
+    return `
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-500">${escapeHtml(t.Categoria || 'Utilidade')}</span>
+          <div class="font-extrabold text-sm">${escapeHtml(t.Nome)}</div>
+          <div class="text-xs text-slate-500 font-semibold">${escapeHtml(t.Telefone || '')}</div>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          ${telDig ? `<a href="tel:${telDig}" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Ligar</a>` : ''}
+          ${zap ? `<a href="https://wa.me/${zap}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Zap</a>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ==================== MODAL DE ENVIO + UPLOAD NATIVO ====================
+const PHOTO_FIELD_HTML = `
+  <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border-2 border-dashed border-slate-300 dark:border-slate-700 space-y-2.5">
+    <label for="photo-file-input" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs cursor-pointer transition">
+      <i data-lucide="camera" class="w-4 h-4"></i><span>Tocar para escolher foto da galeria</span>
+    </label>
+    <input id="photo-file-input" type="file" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
+    <div id="photo-preview-box" class="hidden items-center gap-3 pt-1">
+      <img id="photo-preview-img" src="" alt="Prévia" class="w-16 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-600" />
+      <div class="flex-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Foto otimizada e pronta!</div>
+      <button type="button" onclick="clearAttachedPhoto()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-[11px] font-bold">Remover</button>
+    </div>
+  </div>`;
+
+const MODAL_SCHEMAS = {
+  vaga: {
+    title: 'Divulgar Vaga de Emprego',
+    fields: `
+      <input name="cargo" required placeholder="Cargo (ex: Vendedor, Auxiliar de Cozinha) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="empresa" required placeholder="Nome da Empresa *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" required placeholder="WhatsApp (77) 99999-0000 *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
-    `;
-  }).join('') || '<div class="col-span-full text-center text-slate-500 p-6">Nenhum registro encontrado.</div>';
-}
-
-// ==================== SUBMISSION (FORMS OR WHATSAPP) ====================
-function openSubmission(type) {
-  const formUrl = CFG.FORMS && CFG.FORMS[type];
-  if (formUrl) {
-    window.open(formUrl, '_blank');
-    return;
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <input name="area" placeholder="Área (ex: Comércio)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="turno" placeholder="Turno (ex: Comercial)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="salario" placeholder="Salário (opcional)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <textarea name="requisitos" rows="3" placeholder="Requisitos e detalhes da vaga..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>`
+  },
+  comercio: {
+    title: 'Cadastrar Comércio ou Loja',
+    fields: `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="nome" required placeholder="Nome do Comércio *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <select name="categoria" onchange="document.getElementById('cat-outros').classList.toggle('hidden', this.value!=='Outros')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+          <option value="Alimentação">Alimentação / Lanches</option>
+          <option value="Mercado / Padaria">Mercado / Padaria</option>
+          <option value="Moda / Calçados">Moda / Calçados</option>
+          <option value="Saúde / Farmácia">Saúde / Farmácia</option>
+          <option value="Beleza / Estética">Beleza / Estética</option>
+          <option value="Auto / Oficina">Auto / Oficina</option>
+          <option value="Casa / Construção">Casa / Construção</option>
+          <option value="Serviços">Serviços / Escritório</option>
+          <option value="Outros">Outros...</option>
+        </select>
+      </div>
+      <input id="cat-outros" name="categoria_outros" placeholder="Qual categoria?" class="hidden w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <input name="endereco" required placeholder="Endereço completo em Itapetinga *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <div class="grid grid-cols-3 gap-2">
+        <div><label class="text-[10px] font-bold text-slate-500">Abre às</label><input name="abre" type="time" value="08:00" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
+        <div><label class="text-[10px] font-bold text-slate-500">Fecha às</label><input name="fecha" type="time" value="18:00" class="w-full px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
+        <div><label class="text-[10px] font-bold text-slate-500">Dias</label><select name="dias" class="w-full px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none"><option>Seg a Sáb</option><option>Seg a Sex</option><option>Todos os dias</option><option>Sáb e Dom</option></select></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" required placeholder="WhatsApp (77) 99999-0000 *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="instagram" placeholder="Instagram (@sualoja)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <textarea name="descricao" rows="2" placeholder="O que vocês oferecem? (Produtos, delivery...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      ${PHOTO_FIELD_HTML}`
+  },
+  profissional: {
+    title: 'Cadastrar Serviço Autônomo',
+    fields: `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="nome" required placeholder="Seu Nome Completo *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="profissao" required placeholder="Profissão (ex: Eletricista, Diarista) *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="bairro" placeholder="Seu Bairro" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" required placeholder="WhatsApp (77) 99999-0000 *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <textarea name="descricao" rows="2" placeholder="Serviços que você realiza..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      ${PHOTO_FIELD_HTML}`
+  },
+  evento: {
+    title: 'Divulgar Evento / Agenda',
+    fields: `
+      <input name="titulo" required placeholder="Nome do Evento / Show *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <div><label class="text-[10px] font-bold text-slate-500">Data *</label><input name="data_evento" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
+        <div><label class="text-[10px] font-bold text-slate-500">Horário</label><input name="horario" type="time" value="20:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="local" required placeholder="Local (ex: Parque da Lagoa) *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="preco" placeholder="Entrada (ex: Gratuita ou R$ 20)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" placeholder="WhatsApp p/ informações (opcional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <textarea name="descricao" rows="2" placeholder="Atrações e detalhes..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      ${PHOTO_FIELD_HTML}`
+  },
+  parabens: {
+    title: 'Enviar Homenagem de Parabéns',
+    fields: `
+      <input name="homenageado" required placeholder="Nome do Aniversariante *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <textarea name="mensagem" required rows="3" placeholder="Escreva sua mensagem de carinho *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      <input name="de_quem" required placeholder="De quem (Seu nome / família) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      ${PHOTO_FIELD_HTML}`
+  },
+  foto: {
+    title: 'Enviar Foto para o Mural / Pet',
+    fields: `
+      <select name="subtipo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none">
+        <option value="Mural da Galera">Mural da Galera (Rolê / Festa / Evento)</option>
+        <option value="Foto da Cidade">Foto de Itapetinga</option>
+        <option value="Pet Perdido">Pet Perdido / Encontrado</option>
+        <option value="Achados e Perdidos">Objeto / Documento Perdido (sem foto de CPF)</option>
+      </select>
+      <input name="titulo" required placeholder="Legenda curta (ex: Noite top na Lagoa!) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="local_evento" placeholder="Local ou Evento (ex: Parque da Lagoa)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="contato" required placeholder="Seu @Instagram ou WhatsApp *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <textarea name="descricao" rows="2" placeholder="Detalhes opcionais..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      ${PHOTO_FIELD_HTML}`
   }
-  const templates = {
-    vaga: "Olá! Quero divulgar uma *VAGA DE EMPREGO* no Itapetinga num Click:\n• Cargo:\n• Empresa:\n• Turno:\n• Requisitos:\n• WhatsApp para contato:",
-    comercio: "Olá! Quero cadastrar meu *COMÉRCIO* no Itapetinga num Click:\n• Nome:\n• Categoria:\n• Endereço:\n• Horário (abre/fecha):\n• WhatsApp/Instagram:",
-    profissional: "Olá! Quero me cadastrar como *PROFISSIONAL AUTÔNOMO* no Itapetinga num Click:\n• Nome:\n• Profissão:\n• Bairro:\n• Serviços que realizo:",
-    parabens: "Olá! Quero enviar uma *HOMENAGEM DE PARABÉNS* no Itapetinga num Click:\n• Nome do aniversariante:\n• Mensagem:\n• Quem está enviando:\n*(Vou mandar a foto logo abaixo)*",
-    foto: "Olá! Quero enviar uma *FOTO / ACHADOS & PETS* para o Itapetinga num Click:\n• Tipo (Foto da cidade / Pet / Documento):\n• Título e descrição:\n• Meu @ ou contato:"
-  };
-  const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
-  window.open(`https://wa.me/${zap}?text=${encodeURIComponent(templates[type] || templates.comercio)}`, '_blank');
+};
+
+function clearAttachedPhoto() {
+  attachedPhoto = null;
+  const inp = document.getElementById('photo-file-input'); if (inp) inp.value = '';
+  const box = document.getElementById('photo-preview-box'); if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+}
+function compressImageToBase64(file, maxWidth = 960, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({ base64: dataUrl.split(',')[1], mime: 'image/jpeg', preview: dataUrl });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function handlePhotoSelected(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    showToast('Otimizando foto...');
+    const res = await compressImageToBase64(file);
+    attachedPhoto = { base64: res.base64, mime: res.mime };
+    const img = document.getElementById('photo-preview-img'), box = document.getElementById('photo-preview-box');
+    if (img && box) { img.src = res.preview; box.classList.remove('hidden'); box.classList.add('flex'); }
+  } catch { showToast('Não foi possível ler essa imagem.'); }
 }
 
-// ==================== WEATHER (OPEN-METEO ITAPETINGA) ====================
+function openSubmission(type) {
+  clearAttachedPhoto();
+  const t = MODAL_SCHEMAS[type] ? type : 'comercio';
+  document.getElementById('sub-type').value = t;
+  document.getElementById('modal-title').textContent = MODAL_SCHEMAS[t].title;
+  document.getElementById('modal-fields').innerHTML = MODAL_SCHEMAS[t].fields;
+  document.getElementById('sub-termos').checked = false;
+
+  document.querySelectorAll('.mtype-btn').forEach(btn => {
+    const active = btn.dataset.mtype === t;
+    btn.className = active
+      ? 'mtype-btn px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 bg-emerald-500 text-slate-950'
+      : 'mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+  });
+  const m = document.getElementById('submit-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  refreshIcons();
+}
+function closeSubmissionModal() {
+  clearAttachedPhoto();
+  const m = document.getElementById('submit-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+let isSubmitting = false;
+async function handleSubmissionSubmit(e) {
+  e.preventDefault();
+  if (isSubmitting) return;
+  isSubmitting = true;
+  const type = document.getElementById('sub-type').value;
+  const fd = new FormData(e.target);
+  const payload = { tipo: type };
+  fd.forEach((v, k) => { payload[k] = String(v).trim(); });
+  payload.termos = document.getElementById('sub-termos').checked;
+  if (attachedPhoto?.base64) { payload.fotoBase64 = attachedPhoto.base64; payload.fotoMime = attachedPhoto.mime; }
+
+  const btn = document.getElementById('sub-submit-btn');
+  const oldTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = attachedPhoto ? 'Enviando dados e foto...' : 'Enviando...';
+
+  try {
+    await fetch(CFG.APPS_SCRIPT_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    e.target.reset();
+    closeSubmissionModal();
+    showToast('✅ Enviado com sucesso! Entrará no ar após breve aprovação.');
+  } catch {
+    showToast('Erro de conexão. Tente novamente.');
+  } finally {
+    isSubmitting = false; btn.disabled = false; btn.textContent = oldTxt;
+  }
+}
+
+// ==================== MODAIS INFORMATIVOS, COMPARTILHAMENTO E REPORT ====================
+function shareNative(title, text, url) {
+  if (navigator.share) {
+    navigator.share({ title, text, url }).catch(() => {});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n' + url)}`, '_blank');
+  }
+}
+function reportIssue(assunto) {
+  const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
+  window.open(`https://wa.me/${zap}?text=${encodeURIComponent('Olá, equipe Itapetinga num Click! Gostaria de informar / solicitar remoção sobre: ' + assunto)}`, '_blank');
+}
+function openDestaqueInfo() {
+  const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
+  document.getElementById('info-modal-title').textContent = '★ Plano Destaque para Empresas';
+  document.getElementById('info-modal-body').innerHTML = `
+    <p>Coloque sua loja na frente de toda Itapetinga todos os dias:</p>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li><strong>Vitrine na Tela Inicial:</strong> sua marca aparece no carrossel principal logo que o morador abre o portal.</li>
+      <li><strong>Topo do Guia e da Busca:</strong> prioridade máxima nas pesquisas da sua categoria.</li>
+      <li><strong>Faixa de Oferta + Cupom:</strong> destaque promoções do dia e cupons exclusivos.</li>
+      <li><strong>Relatório de Cliques:</strong> acompanhe quantas pessoas chamaram sua loja pelo portal.</li>
+    </ul>
+    <a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero saber os valores do Plano Destaque no Itapetinga num Click.')}" target="_blank" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`;
+  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function openHowItWorks() {
+  document.getElementById('info-modal-title').textContent = 'Como funciona o Portal?';
+  document.getElementById('info-modal-body').innerHTML = `
+    <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Evento, Parabéns ou Foto) e anexe a foto direto da sua galeria.</p>
+    <p><strong>2. Moderação rápida:</strong> nossa equipe confere o texto e a imagem para manter o portal seguro, livre de golpes e conteúdo impróprio.</p>
+    <p><strong>3. No ar para toda a cidade:</strong> assim que aprovado, seu conteúdo aparece automaticamente para os moradores de Itapetinga.</p>`;
+  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function openLegalModal() {
+  document.getElementById('info-modal-title').textContent = 'Termos de Uso & Privacidade (LGPD)';
+  document.getElementById('info-modal-body').innerHTML = `
+    <p><strong>Natureza do Portal:</strong> O <em>Itapetinga num Click</em> é um mural informativo e guia comunitário. Não intermediamos pagamentos, não realizamos processos seletivos e não nos responsabilizamos por negociações entre usuários e anunciantes.</p>
+    <p><strong>Dados Pessoais (LGPD):</strong> Informações como nome, telefone, Instagram e fotos são fornecidas voluntariamente pelo usuário com a finalidade exclusiva de divulgação pública no portal. Não vendemos nem compartilhamos dados com terceiros.</p>
+    <p><strong>Direito de Imagem e Remoção Rápida:</strong> Caso alguma foto ou dado seu tenha sido publicado sem sua autorização ou deseje excluir um registro, solicite a remoção imediata pelo e-mail <strong>${escapeHtml(CFG.EMAIL_CONTATO || 'contato@itapetinganumclick.com.br')}</strong> ou pelo botão abaixo.</p>
+    <button onclick="reportIssue('Solicitação de Remoção LGPD / Imagem')" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Solicitar Remoção Imediata</button>`;
+  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeInfoModal() {
+  const m = document.getElementById('info-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+// ==================== CLIMA ====================
 async function loadWeather() {
   try {
     const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-15.2491&longitude=-40.2478&current=temperature_2m,weather_code&daily=precipitation_probability_max&timezone=America%2FBahia');
     const data = await res.json();
-    const temp = Math.round(data.current.temperature_2m);
-    const code = data.current.weather_code;
-    const rain = data.daily?.precipitation_probability_max?.[0] ?? 0;
-    const mapCode = (c) => {
-      if (c === 0) return ['☀️', 'Céu limpo'];
-      if (c <= 3) return ['⛅', 'Parcialmente nublado'];
-      if (c <= 48) return ['🌫️', 'Neblina'];
-      if (c <= 67) return ['🌧️', 'Chuva'];
-      if (c <= 82) return ['🌦️', 'Pancadas de chuva'];
-      return ['⛈️', 'Trovoadas'];
-    };
-    const [icon, desc] = mapCode(code);
-    document.getElementById('weather-temp').textContent = `${temp}°C`;
+    const c = data.current.weather_code;
+    const [icon, desc] = c === 0 ? ['☀️', 'Céu limpo'] : c <= 3 ? ['⛅', 'Nublado'] : c <= 48 ? ['🌫️', 'Neblina'] : c <= 67 ? ['🌧️', 'Chuva'] : c <= 82 ? ['🌦️', 'Pancadas'] : ['⛈️', 'Trovoadas'];
+    document.getElementById('weather-temp').textContent = `${Math.round(data.current.temperature_2m)}°C`;
     document.getElementById('weather-icon').textContent = icon;
     document.getElementById('weather-desc').textContent = desc;
-    document.getElementById('weather-rain').textContent = `💧 Chuva: ${rain}%`;
-  } catch (e) {
-    document.getElementById('weather-desc').textContent = 'Itapetinga - BA';
-  }
+    document.getElementById('weather-rain').textContent = `💧 Chuva: ${data.daily?.precipitation_probability_max?.[0] ?? 0}%`;
+  } catch { document.getElementById('weather-desc').textContent = 'Itapetinga - BA'; }
 }
 
-// ==================== INTERACTIVE POLL ====================
-const POLL_DATA = [
-  { id: 'ofertas', label: '🛒 Encartes e Ofertas de Mercados', votes: 42 },
-  { id: 'eventos', label: '🎶 Agenda de Shows e Fim de Semana', votes: 35 },
-  { id: 'aluguel', label: '🏠 Mural de Casas para Alugar', votes: 29 }
-];
-function renderPoll() {
-  const voted = localStorage.getItem('inc_poll_v1');
-  const total = POLL_DATA.reduce((a, b) => a + b.votes, 0);
-  document.getElementById('poll-options').innerHTML = POLL_DATA.map(o => {
-    const pct = Math.round((o.votes / total) * 100);
-    return `
-      <button onclick="votePoll('${o.id}')" class="w-full text-left p-3 rounded-xl border ${voted === o.id ? 'border-emerald-500 bg-emerald-500/10' : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60'} relative overflow-hidden transition">
-        ${voted ? `<div class="absolute inset-y-0 left-0 bg-emerald-500/15" style="width:${pct}%"></div>` : ''}
-        <div class="relative z-10 flex items-center justify-between text-xs font-bold">
-          <span>${o.label}</span>
-          ${voted ? `<span class="text-emerald-500">${pct}%</span>` : ''}
-        </div>
-      </button>
-    `;
-  }).join('');
-  document.getElementById('poll-total').textContent = voted ? `${total} votos computados • Obrigado!` : 'Toque em uma opção para votar';
-}
-function votePoll(id) {
-  if (!localStorage.getItem('inc_poll_v1')) {
-    const opt = POLL_DATA.find(o => o.id === id);
-    if (opt) opt.votes++;
-    localStorage.setItem('inc_poll_v1', id);
-    showToast('Voto registrado!');
-  }
-  renderPoll();
-}
-
-// ==================== TOOLS ====================
+// ==================== 7 FERRAMENTAS ====================
 function openTool(id) {
   document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
-  document.getElementById('tool-' + id).classList.remove('hidden');
+  const target = document.getElementById('tool-' + id);
+  if (target) target.classList.remove('hidden');
   document.querySelectorAll('.tool-pill').forEach(b => {
     const active = b.dataset.tool === id;
     b.className = active
@@ -1132,154 +1818,82 @@ function openTool(id) {
       : 'tool-pill px-4 py-2 rounded-xl font-bold text-xs shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
   });
 }
-
 function triggerPrint(html) {
   const area = document.getElementById('print-area');
-  area.innerHTML = html;
-  area.classList.remove('hidden');
-  window.print();
-  setTimeout(() => area.classList.add('hidden'), 500);
+  area.innerHTML = html; area.classList.remove('hidden');
+  window.print(); setTimeout(() => area.classList.add('hidden'), 500);
 }
-
 function printCurriculo() {
-  const nome = document.getElementById('cv-nome').value || 'SEU NOME COMPLETO';
-  const obj = document.getElementById('cv-objetivo').value || 'Objetivo Profissional';
-  const tel = document.getElementById('cv-tel').value || '';
-  const email = document.getElementById('cv-email').value || '';
-  const bairro = document.getElementById('cv-bairro').value || 'Itapetinga - BA';
-  const form = document.getElementById('cv-formacao').value || '';
-  const exp = (document.getElementById('cv-exp').value || '').replace(/\n/g, '<br>');
-  const cursos = (document.getElementById('cv-cursos').value || '').replace(/\n/g, '<br>');
-
-  triggerPrint(`
-    <div style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.5; max-width: 760px; margin: 0 auto;">
-      <div style="border-bottom: 3px solid #10b981; padding-bottom: 12px; margin-bottom: 18px;">
-        <h1 style="font-size: 26px; font-weight: 800; margin: 0;">${nome}</h1>
-        <div style="font-size: 14px; color: #059669; font-weight: 700; margin-top: 4px;">${obj}</div>
-        <div style="font-size: 12px; color: #475569; margin-top: 6px;">📍 ${bairro} ${tel ? ' | 📞 ' + tel : ''} ${email ? ' | ✉️ ' + email : ''}</div>
-      </div>
-      ${form ? `<h2 style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Formação Acadêmica</h2><p style="font-size: 13px; margin: 8px 0 18px;">${form}</p>` : ''}
-      ${exp ? `<h2 style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Experiência Profissional</h2><p style="font-size: 13px; margin: 8px 0 18px;">${exp}</p>` : ''}
-      ${cursos ? `<h2 style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Cursos e Habilidades</h2><p style="font-size: 13px; margin: 8px 0 18px;">${cursos}</p>` : ''}
-      <div style="margin-top: 32px; font-size: 10px; color: #94a3b8; text-align: right;">Gerado gratuitamente em itapetinganumclick.com.br</div>
-    </div>
-  `);
+  const n = escapeHtml(document.getElementById('cv-nome').value || 'SEU NOME COMPLETO');
+  const o = escapeHtml(document.getElementById('cv-objetivo').value || 'Objetivo Profissional');
+  const t = escapeHtml(document.getElementById('cv-tel').value);
+  const e = escapeHtml(document.getElementById('cv-email').value);
+  const b = escapeHtml(document.getElementById('cv-bairro').value || 'Itapetinga - BA');
+  const f = escapeHtml(document.getElementById('cv-formacao').value);
+  const ex = escapeHtml(document.getElementById('cv-exp').value).replace(/\n/g, '<br>');
+  const c = escapeHtml(document.getElementById('cv-cursos').value).replace(/\n/g, '<br>');
+  triggerPrint(`<div style="font-family:Arial,sans-serif;color:#0f172a;line-height:1.5;max-width:760px;margin:0 auto;"><div style="border-bottom:3px solid #10b981;padding-bottom:12px;margin-bottom:18px;"><h1 style="font-size:26px;font-weight:800;margin:0;">${n}</h1><div style="font-size:14px;color:#059669;font-weight:700;margin-top:4px;">${o}</div><div style="font-size:12px;color:#475569;margin-top:6px;">📍 ${b} ${t ? ' | 📞 ' + t : ''} ${e ? ' | ✉️ ' + e : ''}</div></div>${f ? `<h2 style="font-size:14px;text-transform:uppercase;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">Formação</h2><p style="font-size:13px;margin:8px 0 18px;">${f}</p>` : ''}${ex ? `<h2 style="font-size:14px;text-transform:uppercase;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">Experiência</h2><p style="font-size:13px;margin:8px 0 18px;">${ex}</p>` : ''}${c ? `<h2 style="font-size:14px;text-transform:uppercase;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">Cursos e Habilidades</h2><p style="font-size:13px;margin:8px 0 18px;">${c}</p>` : ''}<div style="margin-top:32px;font-size:10px;color:#94a3b8;text-align:right;">Gerado grátis em itapetinganumclick.com.br</div></div>`);
 }
-
+function copyCurriculoZap() {
+  const txt = `📄 *CURRÍCULO*\n*Nome:* ${document.getElementById('cv-nome').value || '-'}\n*Cargo:* ${document.getElementById('cv-objetivo').value || '-'}\n*Contato:* ${document.getElementById('cv-tel').value || '-'}\n*Bairro:* ${document.getElementById('cv-bairro').value || 'Itapetinga'}\n*Formação:* ${document.getElementById('cv-formacao').value || '-'}\n*Experiência:* ${document.getElementById('cv-exp').value || '-'}\n*Cursos:* ${document.getElementById('cv-cursos').value || '-'}`;
+  navigator.clipboard.writeText(txt); showToast('Resumo do currículo copiado para o WhatsApp!');
+}
 function updateMsgVaga() {
   const n = document.getElementById('mv-nome').value || '[Seu Nome]';
   const c = document.getElementById('mv-cargo').value || '[Nome da Vaga]';
-  document.getElementById('mv-result').value = `Olá, tudo bem? Me chamo ${n}. Vi a oportunidade para ${c} no portal Itapetinga num Click e tenho muito interesse em fazer parte da equipe. Segue meu currículo em anexo para avaliação. Fico à disposição para uma entrevista. Muito obrigado(a)!`;
+  document.getElementById('mv-result').value = `Olá, tudo bem? Me chamo ${n}. Vi a oportunidade para ${c} no portal Itapetinga num Click e tenho muito interesse em fazer parte da equipe. Segue meu currículo para avaliação. Muito obrigado(a)!`;
 }
-
-function copyText(id) {
-  const el = document.getElementById(id);
-  navigator.clipboard.writeText(el.value);
-  showToast('Texto copiado! Agora cole no WhatsApp.');
-}
-
+function copyText(id) { navigator.clipboard.writeText(document.getElementById(id).value); showToast('Copiado!'); }
 function sendReciboWhatsApp() {
-  const tipo = document.getElementById('rec-tipo').value;
-  const val = document.getElementById('rec-valor').value || 'A combinar';
-  const prof = document.getElementById('rec-prof').value || 'Profissional';
-  const cli = document.getElementById('rec-cliente').value || 'Cliente';
-  const desc = document.getElementById('rec-desc').value || '';
-  const txt = `🧾 *${tipo}*\n\n*De:* ${prof}\n*Para:* ${cli}\n*Valor:* ${val}\n*Detalhes:* ${desc}\n\n_Gerado em itapetinganumclick.com.br_`;
+  const txt = `🧾 *${document.getElementById('rec-tipo').value}*\n\n*De:* ${document.getElementById('rec-prof').value || '-'}\n*Para:* ${document.getElementById('rec-cliente').value || '-'}\n*Valor:* ${document.getElementById('rec-valor').value || 'A combinar'}\n*Detalhes:* ${document.getElementById('rec-desc').value || ''}\n\n_Gerado em itapetinganumclick.com.br_`;
   window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
 }
-
 function printRecibo() {
-  const tipo = document.getElementById('rec-tipo').value;
-  const val = document.getElementById('rec-valor').value || '-';
-  const prof = document.getElementById('rec-prof').value || '-';
-  const cli = document.getElementById('rec-cliente').value || '-';
-  const desc = (document.getElementById('rec-desc').value || '').replace(/\n/g, '<br>');
-  triggerPrint(`
-    <div style="font-family: Arial, sans-serif; border: 2px solid #0f172a; padding: 28px; border-radius: 12px; max-width: 720px; margin: 0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid #10b981; padding-bottom: 12px;">
-        <h1 style="margin:0; font-size: 22px;">${tipo}</h1>
-        <strong style="font-size: 20px; color: #059669;">${val}</strong>
-      </div>
-      <p style="margin-top: 18px;"><strong>Emitente:</strong> ${prof}</p>
-      <p><strong>Cliente:</strong> ${cli}</p>
-      <p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
-      <div style="margin-top: 16px; padding: 14px; background: #f8fafc; border-radius: 8px;"><strong>Descrição:</strong><br>${desc}</div>
-      <div style="margin-top: 48px; border-top: 1px solid #64748b; width: 260px; padding-top: 6px; font-size: 12px;">Assinatura: ${prof}</div>
-    </div>
-  `);
+  triggerPrint(`<div style="font-family:Arial,sans-serif;border:2px solid #0f172a;padding:28px;border-radius:12px;max-width:720px;margin:0 auto;"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #10b981;padding-bottom:12px;"><h1 style="margin:0;font-size:22px;">${escapeHtml(document.getElementById('rec-tipo').value)}</h1><strong style="font-size:20px;color:#059669;">${escapeHtml(document.getElementById('rec-valor').value || '-')}</strong></div><p style="margin-top:18px;"><strong>Emitente:</strong> ${escapeHtml(document.getElementById('rec-prof').value || '-')}</p><p><strong>Cliente:</strong> ${escapeHtml(document.getElementById('rec-cliente').value || '-')}</p><p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</p><div style="margin-top:16px;padding:14px;background:#f8fafc;border-radius:8px;"><strong>Descrição:</strong><br>${escapeHtml(document.getElementById('rec-desc').value).replace(/\n/g,'<br>')}</div><div style="margin-top:48px;border-top:1px solid #64748b;width:260px;padding-top:6px;font-size:12px;">Assinatura: ${escapeHtml(document.getElementById('rec-prof').value || '')}</div></div>`);
 }
-
 function calcChurrasco() {
-  const h = Number(document.getElementById('ch-h').value) || 0;
-  const m = Number(document.getElementById('ch-m').value) || 0;
-  const c = Number(document.getElementById('ch-c').value) || 0;
-  const carne = ((h * 0.45) + (m * 0.32) + (c * 0.18)).toFixed(1);
-  const ling = ((h * 0.15) + (m * 0.10) + (c * 0.08)).toFixed(1);
-  const carvao = Math.max(1, Math.ceil((Number(carne) + Number(ling)) / 3));
-  const refri = Math.max(1, Math.ceil((h * 0.6 + m * 0.6 + c * 0.8) / 2));
+  const h = Number(document.getElementById('ch-h').value)||0, m = Number(document.getElementById('ch-m').value)||0, c = Number(document.getElementById('ch-c').value)||0;
+  const carne = ((h*0.45)+(m*0.32)+(c*0.18)).toFixed(1), ling = ((h*0.15)+(m*0.10)+(c*0.08)).toFixed(1);
+  const carvao = Math.max(1, Math.ceil((Number(carne)+Number(ling))/3)), refri = Math.max(1, Math.ceil((h*0.6+m*0.6+c*0.8)/2));
   document.getElementById('ch-result').innerHTML = `
     <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center"><div class="text-xs text-slate-500">Carne Bovina</div><div class="text-lg font-extrabold text-emerald-500">${carne} kg</div></div>
     <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center"><div class="text-xs text-slate-500">Linguiça/Frango</div><div class="text-lg font-extrabold text-emerald-500">${ling} kg</div></div>
     <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center"><div class="text-xs text-slate-500">Carvão (3kg)</div><div class="text-lg font-extrabold text-amber-500">${carvao} sacos</div></div>
-    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center"><div class="text-xs text-slate-500">Refri (2L)</div><div class="text-lg font-extrabold text-sky-500">${refri} garrafas</div></div>
-  `;
+    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center"><div class="text-xs text-slate-500">Refri (2L)</div><div class="text-lg font-extrabold text-sky-500">${refri} garrafas</div></div>`;
 }
 function shareChurrasco() {
-  const h = document.getElementById('ch-h').value, m = document.getElementById('ch-m').value, c = document.getElementById('ch-c').value;
-  const txt = `🥩 *Lista do Churrasco* (${h}H, ${m}M, ${c}C)\nCalculada no Itapetinga num Click (${CFG.DOMAIN}):\n` + [...document.querySelectorAll('#ch-result > div')].map(d => '• ' + d.innerText.replace('\n', ': ')).join('\n');
+  const txt = `🥩 *Lista do Churrasco*\n` + [...document.querySelectorAll('#ch-result > div')].map(d => '• ' + d.innerText.replace('\n', ': ')).join('\n') + `\n\nFeito em ${CFG.DOMAIN}/#churrasco`;
   window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
 }
-
 function printPlaca() {
-  const tipo = document.getElementById('pl-tipo').value;
-  const item = document.getElementById('pl-item').value || 'EXCELENTE OPORTUNIDADE';
-  const tel = document.getElementById('pl-tel').value || '(77) 99999-0000';
-  triggerPrint(`
-    <div style="font-family: Arial Black, sans-serif; text-align: center; border: 12px solid #dc2626; padding: 48px 24px; min-height: 88vh; display:flex; flex-direction:column; justify-content:space-between;">
-      <div style="font-size: 76px; color: #dc2626; letter-spacing: 2px;">${tipo}</div>
-      <div style="font-size: 38px; color: #0f172a; margin: 24px 0;">${item}</div>
-      <div style="font-size: 46px; background: #0f172a; color: #fff; padding: 18px; border-radius: 14px;">📞 ${tel}</div>
-      <div style="font-size: 14px; font-family: Arial, sans-serif; color: #64748b;">itapetinganumclick.com.br</div>
-    </div>
-  `);
+  triggerPrint(`<div style="font-family:Arial Black,sans-serif;text-align:center;border:12px solid #dc2626;padding:48px 24px;min-height:88vh;display:flex;flex-direction:column;justify-content:space-between;"><div style="font-size:76px;color:#dc2626;">${escapeHtml(document.getElementById('pl-tipo').value)}</div><div style="font-size:38px;color:#0f172a;">${escapeHtml(document.getElementById('pl-item').value || 'EXCELENTE OPORTUNIDADE')}</div><div style="font-size:44px;background:#0f172a;color:#fff;padding:18px;border-radius:14px;">📞 ${escapeHtml(document.getElementById('pl-tel').value || '(77) 99999-0000')}</div><div style="font-size:14px;font-family:Arial,sans-serif;color:#64748b;">itapetinganumclick.com.br</div></div>`);
 }
-
 function generateQR() {
-  const title = document.getElementById('qr-titulo').value || 'Aponte a câmera';
   const txt = document.getElementById('qr-texto').value.trim();
   if (!txt) { showToast('Digite o link ou chave Pix primeiro!'); return; }
-  document.getElementById('qr-title-out').textContent = title;
-  const box = document.getElementById('qr-canvas');
-  box.innerHTML = '';
+  document.getElementById('qr-title-out').textContent = document.getElementById('qr-titulo').value || 'Aponte a câmera';
+  const box = document.getElementById('qr-canvas'); box.innerHTML = '';
   new QRCode(box, { text: txt, width: 190, height: 190 });
-  const prev = document.getElementById('qr-preview');
-  prev.classList.remove('hidden');
-  prev.classList.add('flex');
+  const prev = document.getElementById('qr-preview'); prev.classList.remove('hidden'); prev.classList.add('flex');
 }
 function printQR() {
   const prev = document.getElementById('qr-preview');
   if (prev.classList.contains('hidden')) { showToast('Gere o QR Code primeiro!'); return; }
-  triggerPrint(`<div style="display:flex; justify-content:center; padding-top:40px;">${prev.outerHTML}</div>`);
+  triggerPrint(`<div style="display:flex;justify-content:center;padding-top:40px;">${prev.outerHTML}</div>`);
 }
-
 function calcFlex() {
-  const e = parseFloat(document.getElementById('calc-etanol').value);
-  const g = parseFloat(document.getElementById('calc-gas').value);
+  const e = parseFloat(document.getElementById('calc-etanol').value), g = parseFloat(document.getElementById('calc-gas').value);
   if (!e || !g) return;
-  const ratio = e / g;
-  document.getElementById('flex-out').innerHTML = ratio <= 0.70
-    ? `✅ Compensa abastecer com <span class="text-emerald-500">ETANOL</span> (${(ratio*100).toFixed(0)}%)`
-    : `⛽ Compensa abastecer com <span class="text-amber-500">GASOLINA</span> (${(ratio*100).toFixed(0)}%)`;
+  const r = e / g;
+  document.getElementById('flex-out').innerHTML = r <= 0.70 ? `✅ Compensa <span class="text-emerald-500">ETANOL</span> (${(r*100).toFixed(0)}%)` : `⛽ Compensa <span class="text-amber-500">GASOLINA</span> (${(r*100).toFixed(0)}%)`;
 }
-
 function calcFerias() {
   const s = parseFloat(document.getElementById('calc-sal').value);
   if (!s) return;
-  const total = s + (s / 3);
-  document.getElementById('ferias-out').innerHTML = `Bruto estimado (Férias + 1/3): <span class="text-emerald-500">R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+  document.getElementById('ferias-out').innerHTML = `Bruto estimado: <span class="text-emerald-500">R$ ${(s + s/3).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
 }
 
-// ==================== MAPA DE ITAPETINGA ====================
+// ==================== MAPA & CONFETTI ====================
 const MAP_POINTS = [
   { name: 'Parque Poliesportivo da Lagoa', cat: 'lazer', lat: -15.2528, lng: -40.2542 },
   { name: 'Praça Dairy Walley (Centro)', cat: 'lazer', lat: -15.2491, lng: -40.2478 },
@@ -1289,7 +1903,6 @@ const MAP_POINTS = [
   { name: 'Prefeitura Municipal', cat: 'servicos', lat: -15.2485, lng: -40.2466 },
   { name: 'Rodoviária de Itapetinga', cat: 'servicos', lat: -15.2545, lng: -40.2495 }
 ];
-
 function initMap() {
   if (leafletMap) { leafletMap.invalidateSize(); return; }
   leafletMap = L.map('map-itapetinga').setView([-15.2491, -40.2478], 14);
@@ -1298,60 +1911,39 @@ function initMap() {
 }
 function filterMap(cat) {
   if (!leafletMap) return;
-  mapMarkers.forEach(m => leafletMap.removeLayer(m));
-  mapMarkers = [];
+  mapMarkers.forEach(m => leafletMap.removeLayer(m)); mapMarkers = [];
   MAP_POINTS.filter(p => cat === 'all' || p.cat === cat).forEach(p => {
-    const m = L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup(`<strong>${p.name}</strong>`);
-    mapMarkers.push(m);
+    mapMarkers.push(L.marker([p.lat, p.lng]).addTo(leafletMap).bindPopup(`<strong>${p.name}</strong>`));
   });
 }
-
-// ==================== CONFETTI (ZERO DEPENDENCY) ====================
 function fireConfetti() {
   const canvas = document.getElementById('confetti-canvas');
-  canvas.classList.remove('hidden');
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  const ctx = canvas.getContext('2d');
-  const colors = ['#10b981', '#f59e0b', '#ec4899', '#38bdf8', '#a855f7'];
-  const pieces = Array.from({ length: 90 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * -canvas.height * 0.4,
-    w: 7 + Math.random() * 6,
-    h: 5 + Math.random() * 5,
-    vy: 3 + Math.random() * 4,
-    vx: (Math.random() - 0.5) * 3,
-    rot: Math.random() * 360,
-    color: colors[Math.floor(Math.random() * colors.length)]
-  }));
-  let frames = 0;
-  function step() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    pieces.forEach(p => {
-      p.y += p.vy; p.x += p.vx; p.rot += 5;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot * Math.PI / 180);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.restore();
-    });
-    if (++frames < 110) requestAnimationFrame(step);
-    else canvas.classList.add('hidden');
-  }
-  step();
+  canvas.classList.remove('hidden'); canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d'), colors = ['#10b981','#f59e0b','#ec4899','#38bdf8','#a855f7'];
+  const pieces = Array.from({ length: 85 }, () => ({ x: Math.random()*canvas.width, y: Math.random()*-canvas.height*0.4, w: 7+Math.random()*6, h: 5+Math.random()*5, vy: 3+Math.random()*4, vx: (Math.random()-0.5)*3, rot: Math.random()*360, color: colors[Math.floor(Math.random()*colors.length)] }));
+  let f = 0;
+  (function step() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => { p.y+=p.vy; p.x+=p.vx; p.rot+=5; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180); ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+    if (++f < 105) requestAnimationFrame(step); else canvas.classList.add('hidden');
+  })();
 }
 
 // ==================== INIT ====================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeSubmissionModal(); closeLightbox(); closeInfoModal(); }
+});
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-  switchTab('inicio');
+  initGreeting();
+  switchTab('inicio', false);
   openTool('curriculo');
   updateMsgVaga();
   calcChurrasco();
-  renderPoll();
+  handleHashRoute();
   loadWeather();
   loadAllSheets();
+  refreshIcons();
 });
 </script>
 </body>
