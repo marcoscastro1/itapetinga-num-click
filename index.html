@@ -45,6 +45,9 @@
     html:not(.dark) .glass { background: rgba(255, 255, 255, 0.88); }
     .hide-scroll::-webkit-scrollbar { display: none; }
     .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
     .snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
     .snap-card { scroll-snap-align: start; }
     .tab-section { display: none; animation: fadeIn 0.24s ease-out; }
@@ -65,7 +68,7 @@
   </style>
   <script src="config.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 md:pb-12 transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 lg:pb-12 transition-colors duration-200">
 
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
   <div id="print-area" class="hidden"></div>
@@ -117,7 +120,6 @@
 
     <!-- ==================== ABA 1: INÍCIO ==================== -->
     <section id="tab-inicio" class="tab-section active space-y-6">
-      <!-- Hero + Clima + Busca Global -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-5 sm:p-7 shadow-xl border border-slate-800 space-y-5">
         <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
         <div class="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
@@ -149,14 +151,13 @@
             </div>
             <div class="text-[11px] text-slate-300 flex items-center justify-between border-t border-white/10 pt-2">
               <span id="weather-rain">💧 Chuva: --%</span>
-              <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openSubmission('comercio');}" target="_blank" class="text-emerald-300 hover:underline font-bold truncate max-w-[130px]">
+              <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openDestaqueInfo();}" target="_blank" class="text-emerald-300 hover:underline font-bold truncate max-w-[130px]">
                 <span id="clima-sponsor-name">Anuncie aqui</span>
               </a>
             </div>
           </div>
         </div>
 
-        <!-- Busca Global Instantânea -->
         <div class="relative z-10">
           <div class="relative flex items-center">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
@@ -165,11 +166,10 @@
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
-          <div id="global-search-results" class="hidden mt-2 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl p-3 space-y-2 max-h-80 overflow-y-auto"></div>
+          <div id="global-search-results" class="hidden mt-2 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl p-3 space-y-2 max-h-80 overflow-y-auto custom-scroll"></div>
         </div>
       </div>
 
-      <!-- Banner Patrocinador Master (Invisível se vazio) -->
       <div id="banner-master-wrap" class="hidden"></div>
 
       <!-- Farmácia de Plantão + Resumo -->
@@ -191,7 +191,7 @@
             <a id="farmacia-rota-btn" href="#" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition">
               <i data-lucide="navigation" class="w-4 h-4 text-emerald-500"></i><span>Rota</span>
             </a>
-            <a id="farmacia-tel-btn" href="#" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition shadow-sm">
+            <a id="farmacia-tel-btn" href="#" class="hidden items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition shadow-sm">
               <i data-lucide="phone" class="w-4 h-4"></i><span id="farmacia-tel">Ligar</span>
             </a>
           </div>
@@ -248,14 +248,14 @@
             <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="party-popper" class="w-5 h-5"></i></div>
             <span class="text-xs font-bold">Parabéns</span>
           </button>
-          <button onclick="switchTab('cidade')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
+          <button onclick="switchTab('cidade'); switchCidadeSub('telefones')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
             <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center"><i data-lucide="phone-call" class="w-5 h-5"></i></div>
             <span class="text-xs font-bold">Telefones</span>
           </button>
         </div>
       </div>
 
-      <!-- Vitrine Destaques da Cidade (Oculta automaticamente se 0 destaques ativos) -->
+      <!-- Destaques da Cidade -->
       <div id="home-destaques-section" class="hidden space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -269,7 +269,7 @@
         <div id="home-destaques-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
       </div>
 
-      <!-- MURAL DA GALERA NA TELA INICIAL -->
+      <!-- Mural da Galera -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -278,16 +278,14 @@
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Rolês, festas e cliques de Itapetinga. Toque na foto para ampliar, curtir ou seguir o @.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openSubmission('foto')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Mandar minha foto
-            </button>
-          </div>
+          <button onclick="openSubmission('foto')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Mandar minha foto
+          </button>
         </div>
         <div id="home-mural-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
       </div>
 
-      <!-- Agenda do Fim de Semana + Últimas Vagas -->
+      <!-- Agenda + Últimas Vagas -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
@@ -338,15 +336,11 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="briefcase" class="w-6 h-6 text-emerald-500"></i> Radar de Empregos</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Filtre por área ou turno e toque em "Candidatar no Zap" para falar direto com a empresa. Vagas expiram automaticamente.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Filtre por área ou turno e toque em "Candidatar no Zap" para falar direto com a empresa.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs transition">
-            Criar Currículo
-          </button>
-          <button onclick="openSubmission('vaga')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">
-            + Divulgar Vaga
-          </button>
+          <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs transition">Criar Currículo</button>
+          <button onclick="openSubmission('vaga')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">+ Divulgar Vaga</button>
         </div>
       </div>
 
@@ -371,11 +365,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="store" class="w-6 h-6 text-emerald-500"></i> Guia Comercial & Serviços</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ative "Aberto Agora" para ver quem atende hoje, trace a rota no GPS ou toque no cupom para copiar o código.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ative "Aberto Agora" para ver quem atende hoje, trace a rota no GPS ou toque no cupom para copiar.</p>
         </div>
-        <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          + Cadastrar Comércio
-        </button>
+        <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">+ Cadastrar Comércio</button>
       </div>
 
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
@@ -412,16 +404,14 @@
       </div>
     </section>
 
-    <!-- ==================== ABA 4: AGENDA DO FIM DE SEMANA ==================== -->
+    <!-- ==================== ABA 4: AGENDA ==================== -->
     <section id="tab-agenda" class="tab-section space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="calendar-days" class="w-6 h-6 text-purple-500"></i> Agenda do Fim de Semana</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Shows, música ao vivo, feiras e rolês em Itapetinga. Tem evento? Divulgue grátis — sai do ar automaticamente após a data.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Shows, música ao vivo, feiras e rolês em Itapetinga. Divulgue grátis — sai do ar automaticamente após a data.</p>
         </div>
-        <button onclick="openSubmission('evento')" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs transition self-start sm:self-auto shadow-sm">
-          + Divulgar Evento Grátis
-        </button>
+        <button onclick="openSubmission('evento')" class="px-4 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs transition self-start sm:self-auto shadow-sm">+ Divulgar Evento Grátis</button>
       </div>
       <div id="agenda-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -430,7 +420,7 @@
     <section id="tab-ferramentas" class="tab-section space-y-5">
       <div>
         <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="wrench" class="w-6 h-6 text-emerald-500"></i> 7 Ferramentas Grátis</h2>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Funciona direto no celular sem cadastro. Para salvar Currículo, Recibo ou Placa, escolha "Salvar como PDF" na tela de impressão.</p>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Funciona direto no celular sem cadastro. Para salvar Currículo, Recibo ou Placa, escolha "Salvar como PDF" na impressão.</p>
       </div>
 
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
@@ -560,26 +550,21 @@
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="party-popper" class="w-6 h-6 text-amber-500"></i> Mural de Parabéns</h2>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque em qualquer cartão para soltar confetes ou envie sua homenagem grátis com foto da galeria.</p>
         </div>
-        <button onclick="openSubmission('parabens')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          + Enviar Homenagem Grátis
-        </button>
+        <button onclick="openSubmission('parabens')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">+ Enviar Homenagem Grátis</button>
       </div>
       <div id="parabens-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- ==================== ABA 7: CIDADE (MURAL, ACHADOS, MAPA & TELEFONES) ==================== -->
+    <!-- ==================== ABA 7: CIDADE ==================== -->
     <section id="tab-cidade" class="tab-section space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="compass" class="w-6 h-6 text-emerald-500"></i> Cidade, Fotos & Utilidade</h2>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque nos telefones para ligar na hora, veja o Mural da Galera ou publique avisos de pets e achados.</p>
         </div>
-        <button onclick="openSubmission('foto')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">
-          + Enviar Foto / Aviso
-        </button>
+        <button onclick="openSubmission('foto')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">+ Enviar Foto / Aviso</button>
       </div>
 
-      <!-- Sub-abas Cidade -->
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
         <button onclick="switchCidadeSub('mural')" id="csub-btn-mural" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0">Mural da Galera</button>
         <button onclick="switchCidadeSub('achados')" id="csub-btn-achados" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Pets & Achados</button>
@@ -618,7 +603,7 @@
 
   </main>
 
-  <!-- RODAPÉ INSTITUCIONAL -->
+  <!-- RODAPÉ -->
   <footer class="max-w-6xl mx-auto px-4 mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 space-y-4 text-xs text-slate-500 dark:text-slate-400">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
@@ -640,53 +625,42 @@
   <!-- MOBILE BOTTOM NAV -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 glass border-t border-slate-200/80 dark:border-slate-800/80 px-1.5 py-1.5">
     <div class="grid grid-cols-6 gap-0.5 text-center">
-      <button data-mnav="inicio" onclick="switchTab('inicio')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="home" class="w-5 h-5"></i><span>Início</span>
-      </button>
-      <button data-mnav="vagas" onclick="switchTab('vagas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="briefcase" class="w-5 h-5"></i><span>Vagas</span>
-      </button>
-      <button data-mnav="guia" onclick="switchTab('guia')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="store" class="w-5 h-5"></i><span>Guia</span>
-      </button>
-      <button data-mnav="agenda" onclick="switchTab('agenda')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="calendar-days" class="w-5 h-5"></i><span>Agenda</span>
-      </button>
-      <button data-mnav="ferramentas" onclick="switchTab('ferramentas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="wrench" class="w-5 h-5"></i><span>Úteis</span>
-      </button>
-      <button data-mnav="cidade" onclick="switchTab('cidade')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5">
-        <i data-lucide="compass" class="w-5 h-5"></i><span>Cidade</span>
-      </button>
+      <button data-mnav="inicio" onclick="switchTab('inicio')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="home" class="w-5 h-5"></i><span>Início</span></button>
+      <button data-mnav="vagas" onclick="switchTab('vagas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="briefcase" class="w-5 h-5"></i><span>Vagas</span></button>
+      <button data-mnav="guia" onclick="switchTab('guia')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="store" class="w-5 h-5"></i><span>Guia</span></button>
+      <button data-mnav="agenda" onclick="switchTab('agenda')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="calendar-days" class="w-5 h-5"></i><span>Agenda</span></button>
+      <button data-mnav="ferramentas" onclick="switchTab('ferramentas')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="wrench" class="w-5 h-5"></i><span>Úteis</span></button>
+      <button data-mnav="cidade" onclick="switchTab('cidade')" class="mnav-btn flex flex-col items-center py-1 rounded-xl text-[10px] font-bold gap-0.5"><i data-lucide="compass" class="w-5 h-5"></i><span>Cidade</span></button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL DE DIVULGAÇÃO (BOTTOM SHEET NO CELULAR) ==================== -->
-  <div id="submit-modal" onclick="if(event.target===this) closeSubmissionModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4 overflow-y-auto">
-    <div class="sheet-anim w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden"></div>
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">Envio Rápido e Gratuito</span>
-          <h3 id="modal-title" class="text-xl font-extrabold mt-1">Divulgar no Portal</h3>
+  <!-- ==================== MODAL DE DIVULGAÇÃO (CORRIGIDO E COM ROLAGEM) ==================== -->
+  <div id="submit-modal" onclick="if(event.target===this) closeSubmissionModal()" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm sm:p-4">
+    <div class="sheet-anim w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden">
+      <div class="p-5 pb-3 border-b border-slate-100 dark:border-slate-800 space-y-3 shrink-0">
+        <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">Envio Rápido e Gratuito</span>
+            <h3 id="modal-title" class="text-xl font-extrabold mt-1">Divulgar no Portal</h3>
+          </div>
+          <button onclick="closeSubmissionModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
-        <button onclick="closeSubmissionModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="openSubmission('vaga')" data-mtype="vaga" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Vaga</button>
+          <button type="button" onclick="openSubmission('comercio')" data-mtype="comercio" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Comércio</button>
+          <button type="button" onclick="openSubmission('profissional')" data-mtype="profissional" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Profissional</button>
+          <button type="button" onclick="openSubmission('evento')" data-mtype="evento" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Evento</button>
+          <button type="button" onclick="openSubmission('parabens')" data-mtype="parabens" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Parabéns</button>
+          <button type="button" onclick="openSubmission('foto')" data-mtype="foto" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Foto / Pet</button>
+        </div>
       </div>
 
-      <div class="flex gap-1.5 overflow-x-auto hide-scroll pb-1">
-        <button type="button" onclick="openSubmission('vaga')" data-mtype="vaga" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Vaga</button>
-        <button type="button" onclick="openSubmission('comercio')" data-mtype="comercio" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Comércio</button>
-        <button type="button" onclick="openSubmission('profissional')" data-mtype="profissional" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Profissional</button>
-        <button type="button" onclick="openSubmission('evento')" data-mtype="evento" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Evento</button>
-        <button type="button" onclick="openSubmission('parabens')" data-mtype="parabens" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Parabéns</button>
-        <button type="button" onclick="openSubmission('foto')" data-mtype="foto" class="mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0">Foto / Pet</button>
-      </div>
-
-      <form id="submission-form" onsubmit="handleSubmissionSubmit(event)" class="space-y-3">
+      <form id="submission-form" onsubmit="handleSubmissionSubmit(event)" class="p-5 pt-4 space-y-3 overflow-y-auto custom-scroll flex-1">
         <input type="hidden" id="sub-type" value="comercio" />
         <div id="modal-fields" class="space-y-3"></div>
 
-        <!-- Checkbox obrigatório LGPD / Imagem -->
         <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
           <input id="sub-termos" name="termos" type="checkbox" required class="mt-0.5 accent-emerald-500 w-4 h-4 shrink-0" />
           <span>Declaro que as informações são verdadeiras, tenho autorização de imagem das pessoas na foto (se houver) e concordo com os <button type="button" onclick="openLegalModal()" class="text-emerald-500 font-bold underline">Termos de Uso e Privacidade</button>.</span>
@@ -704,14 +678,14 @@
     </div>
   </div>
 
-  <!-- ==================== LIGHTBOX (FOTO EM TELA CHEIA) ==================== -->
+  <!-- ==================== LIGHTBOX ==================== -->
   <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/92 backdrop-blur-md p-4">
-    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl text-white">
-      <div class="relative bg-black flex items-center justify-center max-h-[60vh]">
-        <img id="lb-img" src="" alt="" class="max-h-[60vh] w-full object-contain" />
-        <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl text-white max-h-[92dvh] flex flex-col">
+      <div class="relative bg-black flex items-center justify-center shrink-0">
+        <img id="lb-img" src="" alt="" class="max-h-[55dvh] w-full object-contain" />
+        <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 space-y-3">
+      <div class="p-5 space-y-3 overflow-y-auto custom-scroll">
         <div class="flex items-start justify-between gap-3">
           <div>
             <span id="lb-local" class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold"></span>
@@ -733,9 +707,9 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL TERMOS & LGPD / COMO FUNCIONA ==================== -->
+  <!-- ==================== MODAL INFO / LGPD ==================== -->
   <div id="info-modal" onclick="if(event.target===this) closeInfoModal()" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-    <div class="sheet-anim w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+    <div class="sheet-anim w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto custom-scroll">
       <div class="flex items-center justify-between">
         <h3 id="info-modal-title" class="text-lg font-extrabold">Informações</h3>
         <button onclick="closeInfoModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -746,7 +720,6 @@
 
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 z-[80] hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-extrabold text-xs shadow-xl"></div>
-
 <script>
 const CFG = window.PORTAL_CONFIG || {};
 const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect fill='%231e293b' width='600' height='400'/><text fill='%2394a3b8' font-family='sans-serif' font-size='22' font-weight='bold' x='50%25' y='50%25' text-anchor='middle'>Itapetinga num Click</text></svg>";
@@ -756,17 +729,16 @@ const DEFAULT_TELEFONES = [
   { Nome: "SAMU (Ambulância)", Categoria: "Emergência", Telefone: "192" },
   { Nome: "Corpo de Bombeiros", Categoria: "Emergência", Telefone: "193" },
   { Nome: "Atendimento à Mulher", Categoria: "Emergência", Telefone: "180" },
-  { Nome: "UPA 24h Itapetinga", Categoria: "Saúde", Telefone: "(77) 3261-8300" },
-  { Nome: "Hospital Cristo Redentor", Categoria: "Saúde", Telefone: "(77) 3261-8200" },
-  { Nome: "SAAE Itapetinga (Água)", Categoria: "Serviços", Telefone: "(77) 3261-8400" },
   { Nome: "Neoenergia Coelba (Energia)", Categoria: "Serviços", Telefone: "116" },
-  { Nome: "Prefeitura de Itapetinga", Categoria: "Serviços", Telefone: "(77) 3261-8300" }
+  { Nome: "Disque Denúncia", Categoria: "Emergência", Telefone: "181" }
 ];
 
 const STATE = {
   vagas: [], comercios: [], profissionais: [], eventos: [],
   parabens: [], fotos: [], painel: [], cupons: [], telefones: []
 };
+const VIEW = { vagas: [], comercios: [], destaques: [], eventos: [], parabens: [] };
+
 let FAVS = JSON.parse(localStorage.getItem('inc_favs_v1') || '[]');
 let LIKED_PHOTOS = JSON.parse(localStorage.getItem('inc_likes_v1') || '[]');
 let FAV_FILTER = { vaga: false, comercio: false };
@@ -777,7 +749,7 @@ let deferredPrompt = null;
 let leafletMap = null;
 let mapMarkers = [];
 
-// ==================== HELPERS & SEGURANÇA ====================
+// ==================== HELPERS ====================
 function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -806,7 +778,7 @@ function normalizeDriveImage(url) {
 function parseBrDate(val) {
   if (!val) return null;
   const s = String(val).trim();
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59, 59);
   const m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]), 23, 59, 59);
@@ -823,12 +795,11 @@ function isApproved(row) {
   return String(row.Status || '').trim().toLowerCase() === 'aprovado';
 }
 function isDestaqueAtivo(c) {
-  if (String(c.Plano || '').trim().toLowerCase() !== 'destaque') return false;
-  return isNotExpired(c.Destaque_Ate);
+  return String(c.Plano || '').trim().toLowerCase() === 'destaque' && isNotExpired(c.Destaque_Ate);
 }
 function isStoreOpenNow(openStr, closeStr, diasStr) {
   if (!openStr || !closeStr) return false;
-  const day = new Date().getDay(); // 0=Dom, 6=Sab
+  const day = new Date().getDay();
   const d = String(diasStr || 'Seg a Sáb').toLowerCase();
   if (d.includes('seg a sex') && (day === 0 || day === 6)) return false;
   if ((d.includes('seg a sáb') || d.includes('seg a sab')) && day === 0) return false;
@@ -851,8 +822,43 @@ function trackAction(payload) {
   if (!endpoint) return;
   fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).catch(() => {});
 }
+function lockScroll(lock) {
+  document.body.style.overflow = lock ? 'hidden' : '';
+}
 function refreshIcons() {
   if (window.lucide) lucide.createIcons();
+}
+
+// ==================== AÇÕES SEGURAS POR ÍNDICE (IMUNE A ASPAS) ====================
+function trackComercioByIdx(source, idx) {
+  const item = (source === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx];
+  if (item?.Nome) trackAction({ acao: 'clique_comercio', nome: item.Nome });
+}
+function toggleFavByIdx(type, idx) {
+  const item = (type === 'vaga' ? VIEW.vagas : VIEW.comercios)[idx];
+  if (!item) return;
+  const key = type === 'vaga' ? `vaga:${item.Cargo}:${item.Empresa}` : `comercio:${item.Nome}`;
+  const pos = FAVS.indexOf(key);
+  if (pos >= 0) { FAVS.splice(pos, 1); showToast('Removido dos favoritos'); }
+  else { FAVS.push(key); showToast('Salvo nos seus favoritos!'); }
+  localStorage.setItem('inc_favs_v1', JSON.stringify(FAVS));
+  if (type === 'vaga') renderVagas(); else renderComercios();
+}
+function shareByIdx(type, idx) {
+  if (type === 'vaga') {
+    const v = VIEW.vagas[idx]; if (!v) return;
+    shareNative(v.Cargo, `💼 Vaga em Itapetinga: ${v.Cargo} na ${v.Empresa}`, `${CFG.DOMAIN}/#vagas`);
+  } else if (type === 'evento') {
+    const ev = VIEW.eventos[idx]; if (!ev) return;
+    shareNative(ev.Titulo, `🎉 Evento em Itapetinga: ${ev.Titulo} (${ev.Data_Evento}) em ${ev.Local}`, `${CFG.DOMAIN}/#agenda`);
+  } else if (type === 'parabens') {
+    const p = VIEW.parabens[idx]; if (!p) return;
+    shareNative('Parabéns!', `🎉 Olha a homenagem para ${p.Homenageado} no Itapetinga num Click!`, `${CFG.DOMAIN}/#parabens`);
+  }
+}
+function reportVagaByIdx(idx) {
+  const v = VIEW.vagas[idx]; if (!v) return;
+  reportIssue(`Vaga encerrada/erro: ${v.Cargo} - ${v.Empresa}`);
 }
 
 // ==================== THEME, PWA & GREETING ====================
@@ -861,9 +867,14 @@ function initGreeting() {
   const saud = h < 12 ? 'Bom dia' : (h < 18 ? 'Boa tarde' : 'Boa noite');
   document.getElementById('greeting-title').innerHTML = `${saud}, Itapetinga! <span class="text-emerald-400">Tudo num click.</span>`;
 }
+function initFooterConfig() {
+  const insta = document.getElementById('footer-insta');
+  if (insta && CFG.INSTAGRAM) { insta.textContent = CFG.INSTAGRAM; insta.href = CFG.INSTAGRAM_URL || '#'; }
+  const mail = document.getElementById('footer-email');
+  if (mail && CFG.EMAIL_CONTATO) { mail.textContent = CFG.EMAIL_CONTATO; mail.href = 'mailto:' + CFG.EMAIL_CONTATO; }
+}
 function initTheme() {
-  const saved = localStorage.getItem('inc_theme');
-  const isLight = saved === 'light';
+  const isLight = localStorage.getItem('inc_theme') === 'light';
   document.documentElement.classList.toggle('dark', !isLight);
   document.getElementById('theme-btn').innerHTML = isLight ? '<i data-lucide="moon" class="w-4 h-4"></i>' : '<i data-lucide="sun" class="w-4 h-4"></i>';
 }
@@ -946,20 +957,11 @@ function switchCidadeSub(sub) {
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.remove('hidden');
+  t.textContent = msg; t.classList.remove('hidden');
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 
-// ==================== FAVORITOS ====================
-function toggleFav(key) {
-  const idx = FAVS.indexOf(key);
-  if (idx >= 0) { FAVS.splice(idx, 1); showToast('Removido dos favoritos'); }
-  else { FAVS.push(key); showToast('Salvo nos seus favoritos!'); }
-  localStorage.setItem('inc_favs_v1', JSON.stringify(FAVS));
-  renderVagas(); renderComercios();
-}
 function isFav(key) { return FAVS.includes(key); }
 function toggleFavFilter(type) {
   FAV_FILTER[type] = !FAV_FILTER[type];
@@ -972,7 +974,7 @@ function toggleFavFilter(type) {
 
 // ==================== GOOGLE SHEETS CONNECTOR ====================
 function renderSkeletons() {
-  const sk = `<div class="h-28 rounded-2xl skeleton"></div>`;
+  const sk = `<div class="h-24 rounded-2xl skeleton"></div>`;
   document.getElementById('home-vagas-list').innerHTML = sk + sk;
   document.getElementById('home-agenda-list').innerHTML = sk + sk;
   document.getElementById('home-mural-row').innerHTML = `<div class="w-44 h-56 rounded-2xl skeleton shrink-0"></div>`.repeat(4);
@@ -1012,11 +1014,13 @@ async function loadAllSheets(manual = false) {
       fetchSheetTab('Eventos'), fetchSheetTab('Parabens'), fetchSheetTab('Fotos_Achados'),
       fetchSheetTab('Painel_Dia'), fetchSheetTab('Cupons'), fetchSheetTab('Telefones_Uteis')
     ]);
-    STATE.vagas = vagas.filter(r => isApproved(r) && isNotExpired(r.Data_Validade));
+    STATE.vagas = vagas.filter(r => isApproved(r) && isNotExpired(r.Data_Validade)).reverse();
     STATE.comercios = comercios.filter(isApproved);
-    STATE.profissionais = profs.filter(isApproved);
-    STATE.eventos = eventos.filter(r => isApproved(r) && isNotExpired(r.Data_Evento));
-    STATE.parabens = parabens.filter(r => isApproved(r) && isNotExpired(r.Data_Limite));
+    STATE.profissionais = profs.filter(isApproved).reverse();
+    STATE.eventos = eventos
+      .filter(r => isApproved(r) && isNotExpired(r.Data_Evento))
+      .sort((a, b) => (parseBrDate(a.Data_Evento)?.getTime() || Infinity) - (parseBrDate(b.Data_Evento)?.getTime() || Infinity));
+    STATE.parabens = parabens.filter(r => isApproved(r) && isNotExpired(r.Data_Limite)).reverse();
     STATE.fotos = fotos.filter(r => isApproved(r) && isNotExpired(r.Data_Limite)).reverse();
     STATE.painel = painel;
     STATE.cupons = cupons.filter(r => isApproved(r) && isNotExpired(r.Data_Validade));
@@ -1053,29 +1057,38 @@ function renderPainelDia() {
   const todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
   document.getElementById('today-date-label').textContent = todayStr;
 
-  let row = STATE.painel.find(r => (r.Data || '').trim() === todayStr) || STATE.painel[0];
+  const row = STATE.painel.find(r => (r.Data || '').trim() === todayStr) || STATE.painel[0];
   if (!row) return;
 
   const end = row.Endereco_Farmacia || 'Itapetinga - BA';
   document.getElementById('farmacia-nome').textContent = row.Farmacia_Plantao || 'Escala em atualização';
   document.getElementById('farmacia-end').textContent = end;
   document.getElementById('farmacia-rota-btn').href = mapsUrl((row.Farmacia_Plantao || '') + ' ' + end);
-  const tel = row.Telefone_Farmacia || '';
-  document.getElementById('farmacia-tel').textContent = tel || 'Ligar';
-  document.getElementById('farmacia-tel-btn').href = tel ? 'tel:' + tel.replace(/\D/g, '') : '#';
+
+  const tel = (row.Telefone_Farmacia || '').trim();
+  const telBtn = document.getElementById('farmacia-tel-btn');
+  if (tel) {
+    document.getElementById('farmacia-tel').textContent = tel;
+    telBtn.href = 'tel:' + tel.replace(/\D/g, '');
+    telBtn.classList.remove('hidden'); telBtn.classList.add('inline-flex');
+  } else {
+    telBtn.classList.add('hidden'); telBtn.classList.remove('inline-flex');
+  }
+
   if (row.Aviso_Dia) document.getElementById('aviso-dia-text').textContent = row.Aviso_Dia;
   if (row.Patrocinador_Clima) document.getElementById('clima-sponsor-name').textContent = row.Patrocinador_Clima;
   if (row.Link_Patrocinador) document.getElementById('clima-sponsor-link').href = row.Link_Patrocinador;
 
-  // Banner Master (invisível se vazio ou vencido)
   const bWrap = document.getElementById('banner-master-wrap');
   if ((row.Banner_Titulo || row.Banner_Foto) && isNotExpired(row.Banner_Validade)) {
     const bFoto = normalizeDriveImage(row.Banner_Foto);
-    bWrap.innerHTML = `
-      <a href="${escapeHtml(row.Banner_Link || '#')}" target="_blank" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">
-        ${bFoto ? `<img src="${escapeHtml(bFoto)}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover" />` : ''}
-        ${row.Banner_Titulo ? `<div class="p-4 flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Patrocinador Oficial</span><div class="font-extrabold text-base">${escapeHtml(row.Banner_Titulo)}</div></div><span class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shrink-0">Conferir →</span></div>` : ''}
-      </a>`;
+    const hasLink = !!(row.Banner_Link || '').trim();
+    const inner = `
+      ${bFoto ? `<img src="${escapeHtml(bFoto)}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover" />` : ''}
+      ${row.Banner_Titulo ? `<div class="p-4 flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Patrocinador Oficial</span><div class="font-extrabold text-base">${escapeHtml(row.Banner_Titulo)}</div></div>${hasLink ? '<span class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shrink-0">Conferir →</span>' : ''}</div>` : ''}`;
+    bWrap.innerHTML = hasLink
+      ? `<a href="${escapeHtml(row.Banner_Link)}" target="_blank" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">${inner}</a>`
+      : `<div class="rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg">${inner}</div>`;
     bWrap.classList.remove('hidden');
   } else {
     bWrap.classList.add('hidden');
@@ -1097,7 +1110,6 @@ function populateFilters() {
   document.getElementById('comercio-cat').innerHTML = '<option value="">Todas Categorias</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
 
-// ==================== BUSCA GLOBAL ====================
 function clearGlobalSearch() {
   document.getElementById('global-search').value = '';
   renderGlobalSearch();
@@ -1105,8 +1117,7 @@ function clearGlobalSearch() {
 function renderGlobalSearch() {
   const q = (document.getElementById('global-search').value || '').trim().toLowerCase();
   const box = document.getElementById('global-search-results');
-  const clearBtn = document.getElementById('global-search-clear');
-  clearBtn.classList.toggle('hidden', !q);
+  document.getElementById('global-search-clear').classList.toggle('hidden', !q);
   if (q.length < 2) { box.classList.add('hidden'); return; }
 
   const hits = [];
@@ -1124,35 +1135,32 @@ function renderGlobalSearch() {
   );
 
   window._searchHits = hits;
-  if (!hits.length) {
-    box.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Nenhum resultado para "${escapeHtml(q)}".</div>`;
-  } else {
-    box.innerHTML = hits.map((h, i) => `
+  box.innerHTML = hits.length
+    ? hits.map((h, i) => `
       <button onclick="window._searchHits[${i}].action()" class="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between gap-2 transition">
         <div><div class="text-xs font-extrabold">${escapeHtml(h.title)}</div><div class="text-[11px] text-slate-500">${escapeHtml(h.sub || '')}</div></div>
         <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[10px] font-bold shrink-0">${h.badge}</span>
-      </button>`).join('');
-  }
+      </button>`).join('')
+    : `<div class="p-3 text-xs text-slate-500 text-center">Nenhum resultado para "${escapeHtml(q)}".</div>`;
   box.classList.remove('hidden');
 }
 
-// ==================== DESTAQUES HOME ====================
 function renderDestaquesHome() {
   const destaques = STATE.comercios.filter(isDestaqueAtivo);
+  VIEW.destaques = destaques;
   const sec = document.getElementById('home-destaques-section');
   if (!destaques.length) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
 
-  document.getElementById('home-destaques-row').innerHTML = destaques.map(c => {
+  document.getElementById('home-destaques-row').innerHTML = destaques.map((c, idx) => {
     const foto = normalizeDriveImage(c.Link_Foto) || FALLBACK_IMG;
     const zap = cleanPhone(c.WhatsApp);
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
     const msg = encodeURIComponent(`Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.`);
-    const nomeEsc = escapeHtml(c.Nome);
     return `
       <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 ring-1 ring-emerald-500/20 overflow-hidden shadow-sm flex flex-col justify-between">
         <div class="relative">
-          <img src="${escapeHtml(foto)}" onerror="this.src='${FALLBACK_IMG}'" alt="${nomeEsc}" loading="lazy" class="w-full h-36 object-cover bg-slate-800" />
+          <img src="${escapeHtml(foto)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(c.Nome)}" loading="lazy" class="w-full h-36 object-cover bg-slate-800" />
           <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
           ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
         </div>
@@ -1161,18 +1169,17 @@ function renderDestaquesHome() {
             <span class="font-bold text-slate-500">${escapeHtml(c.Categoria || 'Comércio')}</span>
             <span class="font-bold ${open ? 'text-emerald-500' : 'text-rose-400'}">${open ? '● Aberto' : '● Fechado'}</span>
           </div>
-          <h4 class="font-extrabold text-sm truncate">${nomeEsc}</h4>
+          <h4 class="font-extrabold text-sm truncate">${escapeHtml(c.Nome)}</h4>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(c.Descricao || c.Endereco || '')}</p>
         </div>
         <div class="p-3.5 pt-0 flex gap-1.5">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
-          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
         </div>
       </div>`;
   }).join('');
 }
 
-// ==================== MURAL DA GALERA ====================
 function getMuralPhotos() {
   return STATE.fotos.filter(f => !['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
 }
@@ -1248,15 +1255,17 @@ function openLightbox(idx) {
 
   const m = document.getElementById('lightbox-modal');
   m.classList.remove('hidden'); m.classList.add('flex');
+  lockScroll(true);
   refreshIcons();
 }
 function closeLightbox() {
   const m = document.getElementById('lightbox-modal');
   m.classList.add('hidden'); m.classList.remove('flex');
+  lockScroll(false);
 }
 function likeCurrentPhoto() {
   if (!CURRENT_LB_ITEM) return;
-  const key = CURRENT_LB_ITEM.Titulo;
+  const key = CURRENT_LB_ITEM.Link_Foto || CURRENT_LB_ITEM.Titulo;
   if (LIKED_PHOTOS.includes(key)) { showToast('Você já curtiu essa foto!'); return; }
   LIKED_PHOTOS.push(key);
   localStorage.setItem('inc_likes_v1', JSON.stringify(LIKED_PHOTOS));
@@ -1271,20 +1280,17 @@ function shareCurrentPhoto() {
   shareNative(CURRENT_LB_ITEM.Titulo, `Olha esse clique no Mural da Galera do Itapetinga num Click: ${CURRENT_LB_ITEM.Titulo}`, `${CFG.DOMAIN}/#mural`);
 }
 
-// ==================== AGENDA ====================
 function renderAgenda() {
-  const list = STATE.eventos;
+  VIEW.eventos = STATE.eventos;
   const grid = document.getElementById('agenda-grid');
   const homeList = document.getElementById('home-agenda-list');
 
-  if (!list.length) {
+  if (!VIEW.eventos.length) {
     const empty = `<div class="col-span-full p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-300 dark:border-slate-700 space-y-2"><div class="text-sm font-bold">Nenhum evento cadastrado ainda.</div><button onclick="openSubmission('evento')" class="px-4 py-2 rounded-xl bg-purple-500 text-white font-extrabold text-xs">+ Divulgar Evento Grátis</button></div>`;
-    grid.innerHTML = empty;
-    homeList.innerHTML = empty;
-    return;
+    grid.innerHTML = empty; homeList.innerHTML = empty; return;
   }
 
-  grid.innerHTML = list.map(ev => {
+  grid.innerHTML = VIEW.eventos.map((ev, idx) => {
     const foto = normalizeDriveImage(ev.Link_Foto);
     const zap = cleanPhone(ev.WhatsApp_Info);
     return `
@@ -1302,41 +1308,38 @@ function renderAgenda() {
         <div class="p-4 pt-0 flex gap-2">
           ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi o evento ' + ev.Titulo + ' no Itapetinga num Click.')}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs">Informações</a>` : ''}
           <a href="${mapsUrl(ev.Local)}" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
-          <button onclick="shareNative('${escapeHtml(ev.Titulo)}', '🎉 Evento em Itapetinga: ${escapeHtml(ev.Titulo)} (${escapeHtml(ev.Data_Evento)}) em ${escapeHtml(ev.Local)}', '${CFG.DOMAIN}/#agenda')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
+          <button onclick="shareByIdx('evento', ${idx})" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
         </div>
       </div>`;
   }).join('');
 
-  homeList.innerHTML = list.slice(0, 3).map(ev => `
+  homeList.innerHTML = VIEW.eventos.slice(0, 3).map(ev => `
     <div onclick="switchTab('agenda')" class="cursor-pointer p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-purple-500/10 border border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-3 transition">
-      <div>
-        <div class="font-bold text-sm">${escapeHtml(ev.Titulo)}</div>
-        <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.Local || 'Itapetinga')} • ${escapeHtml(ev.Horario || '')}</div>
-      </div>
+      <div><div class="font-bold text-sm">${escapeHtml(ev.Titulo)}</div><div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.Local || 'Itapetinga')} • ${escapeHtml(ev.Horario || '')}</div></div>
       <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-500 font-extrabold text-xs shrink-0">${escapeHtml(ev.Data_Evento)}</span>
     </div>`).join('');
 }
 
-// ==================== VAGAS, COMÉRCIOS, PROFISSIONAIS, CUPONS, PARABÉNS, ACHADOS, TELEFONES ====================
 function renderVagas() {
   const q = (document.getElementById('vaga-search').value || '').toLowerCase();
   const area = document.getElementById('vaga-area').value;
   const turno = document.getElementById('vaga-turno').value;
 
   const list = STATE.vagas.filter(v => {
-    const key = 'vaga:' + v.Cargo + ':' + v.Empresa;
+    const key = `vaga:${v.Cargo}:${v.Empresa}`;
     return (!q || `${v.Cargo} ${v.Empresa} ${v.Requisitos}`.toLowerCase().includes(q))
       && (!area || v.Area === area) && (!turno || v.Turno === turno)
       && (!FAV_FILTER.vaga || isFav(key));
   });
+  VIEW.vagas = list;
 
   const grid = document.getElementById('vagas-grid');
   if (!list.length) {
     grid.innerHTML = `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-slate-500 font-semibold">Nenhuma vaga encontrada.</div><button onclick="openSubmission('vaga')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Divulgar Vaga Grátis</button></div>`;
   } else {
-    grid.innerHTML = list.map(v => {
+    grid.innerHTML = list.map((v, idx) => {
       const zap = cleanPhone(v.WhatsApp);
-      const favKey = 'vaga:' + v.Cargo + ':' + v.Empresa;
+      const favKey = `vaga:${v.Cargo}:${v.Empresa}`;
       const msgC = encodeURIComponent(`Olá! Vi a vaga de ${v.Cargo} na ${v.Empresa} pelo portal Itapetinga num Click e tenho interesse.`);
       return `
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-emerald-500/50 transition">
@@ -1346,7 +1349,7 @@ function renderVagas() {
                 <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">${escapeHtml(v.Area || 'Geral')}</span>
                 <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${escapeHtml(v.Turno || 'Comercial')}</span>
               </div>
-              <button onclick="toggleFav('${escapeHtml(favKey)}')" class="text-sm ${isFav(favKey) ? 'opacity-100 scale-110' : 'opacity-40 hover:opacity-80'} transition">❤️</button>
+              <button onclick="toggleFavByIdx('vaga', ${idx})" class="text-sm ${isFav(favKey) ? 'opacity-100 scale-110' : 'opacity-40 hover:opacity-80'} transition">❤️</button>
             </div>
             <h3 class="text-lg font-extrabold leading-snug">${escapeHtml(v.Cargo)}</h3>
             <div class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(v.Empresa)} ${v.Salario ? `• <span class="text-emerald-500">${escapeHtml(v.Salario)}</span>` : ''}</div>
@@ -1355,11 +1358,11 @@ function renderVagas() {
           <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div class="flex items-center gap-2">
               ${zap ? `<a href="https://wa.me/${zap}?text=${msgC}" target="_blank" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Candidatar no Zap</a>` : ''}
-              <button onclick="shareNative('${escapeHtml(v.Cargo)}', '💼 Vaga em Itapetinga: ${escapeHtml(v.Cargo)} na ${escapeHtml(v.Empresa)}', '${CFG.DOMAIN}/#vagas')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
+              <button onclick="shareByIdx('vaga', ${idx})" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400">
               <span>Válida até ${escapeHtml(v.Data_Validade || '-')}</span>
-              <button onclick="reportIssue('Vaga encerrada/erro: ${escapeHtml(v.Cargo)} - ${escapeHtml(v.Empresa)}')" class="hover:text-rose-400">⚠️ Avisar vaga encerrada</button>
+              <button onclick="reportVagaByIdx(${idx})" class="hover:text-rose-400">⚠️ Avisar vaga encerrada</button>
             </div>
           </div>
         </div>`;
@@ -1381,10 +1384,11 @@ function renderComercios() {
   const sorted = [...STATE.comercios].sort((a, b) => (isDestaqueAtivo(b) ? 1 : 0) - (isDestaqueAtivo(a) ? 1 : 0));
   const list = sorted.filter(c => {
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
-    const favKey = 'comercio:' + c.Nome;
+    const favKey = `comercio:${c.Nome}`;
     return (!q || `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Endereco}`.toLowerCase().includes(q))
       && (!cat || c.Categoria === cat) && (!onlyOpen || open) && (!FAV_FILTER.comercio || isFav(favKey));
   });
+  VIEW.comercios = list;
 
   const grid = document.getElementById('comercios-grid');
   if (!list.length) {
@@ -1392,27 +1396,26 @@ function renderComercios() {
     return;
   }
 
-  grid.innerHTML = list.map(c => {
+  grid.innerHTML = list.map((c, idx) => {
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
     const foto = normalizeDriveImage(c.Link_Foto);
     const zap = cleanPhone(c.WhatsApp);
     const dest = isDestaqueAtivo(c);
-    const favKey = 'comercio:' + c.Nome;
-    const nomeEsc = escapeHtml(c.Nome);
+    const favKey = `comercio:${c.Nome}`;
     const msg = encodeURIComponent(dest ? 'Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.' : 'Olá! Encontrei vocês no portal Itapetinga num Click.');
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" alt="${nomeEsc}" loading="lazy" class="w-full h-40 object-cover bg-slate-800" />` : ''}
+        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" alt="${escapeHtml(c.Nome)}" loading="lazy" class="w-full h-40 object-cover bg-slate-800" />` : ''}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${escapeHtml(c.Categoria || 'Comércio')}</span>
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center gap-1 text-[11px] font-bold ${open ? 'text-emerald-500' : 'text-rose-400'}"><span class="w-2 h-2 rounded-full ${open ? 'bg-emerald-500 pulse-dot' : 'bg-rose-400'}"></span>${open ? 'Aberto' : 'Fechado'}</span>
-              <button onclick="toggleFav('${escapeHtml(favKey)}')" class="text-xs ${isFav(favKey) ? 'opacity-100' : 'opacity-35'}">❤️</button>
+              <button onclick="toggleFavByIdx('comercio', ${idx})" class="text-xs ${isFav(favKey) ? 'opacity-100' : 'opacity-35'}">❤️</button>
             </div>
           </div>
           <h3 class="font-extrabold text-base flex items-center gap-1.5 flex-wrap">
-            ${nomeEsc} ${dest ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-extrabold">★ DESTAQUE</span>' : ''}
+            ${escapeHtml(c.Nome)} ${dest ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-extrabold">★ DESTAQUE</span>' : ''}
           </h3>
           ${dest && c.Etiqueta_Oferta ? `<div class="inline-block px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-[11px] font-extrabold">${escapeHtml(c.Etiqueta_Oferta)}</div>` : ''}
           <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(c.Descricao || '')}</p>
@@ -1422,9 +1425,9 @@ function renderComercios() {
           </div>
         </div>
         <div class="p-4 pt-0 flex gap-2">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
-          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
-          ${c.Instagram ? `<a href="https://instagram.com/${encodeURIComponent(c.Instagram.replace('@',''))}" onclick="trackAction({acao:'clique_comercio', nome:'${nomeEsc}'})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Insta</a>` : ''}
+          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${c.Instagram ? `<a href="https://instagram.com/${encodeURIComponent(c.Instagram.replace('@',''))}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Insta</a>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -1467,14 +1470,14 @@ function renderCupons() {
     </div>`).join('') || '<div class="col-span-full text-center text-slate-500 p-8">Em breve novos cupons dos parceiros Destaque!</div>';
 }
 function copyCoupon(idx) {
-  const c = STATE.cupons[idx];
-  if (!c) return;
+  const c = STATE.cupons[idx]; if (!c) return;
   navigator.clipboard.writeText(c.Codigo_Cupom);
   showToast(`Cupom ${c.Codigo_Cupom} copiado!`);
 }
 
 function renderParabens() {
-  document.getElementById('parabens-grid').innerHTML = STATE.parabens.map(p => {
+  VIEW.parabens = STATE.parabens;
+  document.getElementById('parabens-grid').innerHTML = VIEW.parabens.map((p, idx) => {
     const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div onclick="fireConfetti()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-rose-500/10 dark:from-amber-500/10 dark:via-slate-900 dark:to-rose-500/10 border border-amber-500/30 p-5 flex flex-col justify-between gap-4 hover:scale-[1.01] transition shadow-sm">
@@ -1486,7 +1489,7 @@ function renderParabens() {
         </div>
         <div class="flex items-center justify-between text-xs pt-2 border-t border-amber-500/20">
           <span class="font-bold text-slate-500">De: ${escapeHtml(p.De_Quem)}</span>
-          <button onclick="event.stopPropagation(); shareNative('Parabéns!', '🎉 Olha a homenagem para ${escapeHtml(p.Homenageado)} no Itapetinga num Click!', '${CFG.DOMAIN}/#parabens')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Compartilhar</button>
+          <button onclick="event.stopPropagation(); shareByIdx('parabens', ${idx})" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">Compartilhar</button>
         </div>
       </div>`;
   }).join('') || `<div class="col-span-full text-center p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="font-bold">Nenhuma homenagem hoje.</div><button onclick="openSubmission('parabens')" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">+ Enviar primeira homenagem</button></div>`;
@@ -1612,6 +1615,13 @@ const MODAL_SCHEMAS = {
     title: 'Divulgar Evento / Agenda',
     fields: `
       <input name="titulo" required placeholder="Nome do Evento / Show *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <select name="categoria" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold outline-none">
+        <option value="Música / Show">Música ao Vivo / Show</option>
+        <option value="Festa / Rolê">Festa / Rolê</option>
+        <option value="Feira / Cultura">Feira / Evento Cultural</option>
+        <option value="Esporte">Esporte / Lazer</option>
+        <option value="Comunidade">Igreja / Comunidade</option>
+      </select>
       <div class="grid grid-cols-2 gap-2.5">
         <div><label class="text-[10px] font-bold text-slate-500">Data *</label><input name="data_evento" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
         <div><label class="text-[10px] font-bold text-slate-500">Horário</label><input name="horario" type="time" value="20:00" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" /></div>
@@ -1639,12 +1649,12 @@ const MODAL_SCHEMAS = {
         <option value="Mural da Galera">Mural da Galera (Rolê / Festa / Evento)</option>
         <option value="Foto da Cidade">Foto de Itapetinga</option>
         <option value="Pet Perdido">Pet Perdido / Encontrado</option>
-        <option value="Achados e Perdidos">Objeto / Documento Perdido (sem foto de CPF)</option>
+        <option value="Achados e Perdidos">Objeto / Documento Perdido (sem CPF)</option>
       </select>
       <input name="titulo" required placeholder="Legenda curta (ex: Noite top na Lagoa!) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <input name="local_evento" placeholder="Local ou Evento (ex: Parque da Lagoa)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-        <input name="contato" required placeholder="Seu @Instagram ou WhatsApp *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="local_evento" placeholder="Local / Evento (ex: Lagoa)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="contato" required placeholder="Seu @Instagram ou Zap *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
       <textarea name="descricao" rows="2" placeholder="Detalhes opcionais..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
       ${PHOTO_FIELD_HTML}`
@@ -1685,7 +1695,7 @@ async function handlePhotoSelected(e) {
     attachedPhoto = { base64: res.base64, mime: res.mime };
     const img = document.getElementById('photo-preview-img'), box = document.getElementById('photo-preview-box');
     if (img && box) { img.src = res.preview; box.classList.remove('hidden'); box.classList.add('flex'); }
-  } catch { showToast('Não foi possível ler essa imagem.'); }
+  } catch { showToast('Não foi possível ler essa imagem. Tente outra foto JPG/PNG.'); }
 }
 
 function openSubmission(type) {
@@ -1699,29 +1709,42 @@ function openSubmission(type) {
   document.querySelectorAll('.mtype-btn').forEach(btn => {
     const active = btn.dataset.mtype === t;
     btn.className = active
-      ? 'mtype-btn px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 bg-emerald-500 text-slate-950'
-      : 'mtype-btn px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      ? 'mtype-btn py-2 px-2 rounded-xl text-xs font-extrabold text-center bg-emerald-500 text-slate-950 transition'
+      : 'mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
   });
   const m = document.getElementById('submit-modal');
   m.classList.remove('hidden'); m.classList.add('flex');
+  lockScroll(true);
   refreshIcons();
 }
 function closeSubmissionModal() {
   clearAttachedPhoto();
   const m = document.getElementById('submit-modal');
   m.classList.add('hidden'); m.classList.remove('flex');
+  lockScroll(false);
 }
 
 let isSubmitting = false;
 async function handleSubmissionSubmit(e) {
   e.preventDefault();
   if (isSubmitting) return;
-  isSubmitting = true;
+
   const type = document.getElementById('sub-type').value;
   const fd = new FormData(e.target);
   const payload = { tipo: type };
   fd.forEach((v, k) => { payload[k] = String(v).trim(); });
   payload.termos = document.getElementById('sub-termos').checked;
+
+  if (type === 'foto' && ['Mural da Galera', 'Foto da Cidade'].includes(payload.subtipo) && !attachedPhoto?.base64) {
+    showToast('Escolha uma foto da galeria para enviar ao Mural!');
+    return;
+  }
+  if (!CFG.APPS_SCRIPT_URL) {
+    showToast('Link do servidor não configurado no config.js.');
+    return;
+  }
+
+  isSubmitting = true;
   if (attachedPhoto?.base64) { payload.fotoBase64 = attachedPhoto.base64; payload.fotoMime = attachedPhoto.mime; }
 
   const btn = document.getElementById('sub-submit-btn');
@@ -1745,7 +1768,7 @@ async function handleSubmissionSubmit(e) {
   }
 }
 
-// ==================== MODAIS INFORMATIVOS, COMPARTILHAMENTO E REPORT ====================
+// ==================== MODAIS INFO / COMPARTILHAMENTO ====================
 function shareNative(title, text, url) {
   if (navigator.share) {
     navigator.share({ title, text, url }).catch(() => {});
@@ -1757,10 +1780,21 @@ function reportIssue(assunto) {
   const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
   window.open(`https://wa.me/${zap}?text=${encodeURIComponent('Olá, equipe Itapetinga num Click! Gostaria de informar / solicitar remoção sobre: ' + assunto)}`, '_blank');
 }
+function openInfoModal(title, html) {
+  document.getElementById('info-modal-title').textContent = title;
+  document.getElementById('info-modal-body').innerHTML = html;
+  const m = document.getElementById('info-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  lockScroll(true);
+}
+function closeInfoModal() {
+  const m = document.getElementById('info-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+  if (document.getElementById('submit-modal').classList.contains('hidden')) lockScroll(false);
+}
 function openDestaqueInfo() {
   const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
-  document.getElementById('info-modal-title').textContent = '★ Plano Destaque para Empresas';
-  document.getElementById('info-modal-body').innerHTML = `
+  openInfoModal('★ Plano Destaque para Empresas', `
     <p>Coloque sua loja na frente de toda Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
       <li><strong>Vitrine na Tela Inicial:</strong> sua marca aparece no carrossel principal logo que o morador abre o portal.</li>
@@ -1768,28 +1802,20 @@ function openDestaqueInfo() {
       <li><strong>Faixa de Oferta + Cupom:</strong> destaque promoções do dia e cupons exclusivos.</li>
       <li><strong>Relatório de Cliques:</strong> acompanhe quantas pessoas chamaram sua loja pelo portal.</li>
     </ul>
-    <a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero saber os valores do Plano Destaque no Itapetinga num Click.')}" target="_blank" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`;
-  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    <a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero saber os valores do Plano Destaque no Itapetinga num Click.')}" target="_blank" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
 }
 function openHowItWorks() {
-  document.getElementById('info-modal-title').textContent = 'Como funciona o Portal?';
-  document.getElementById('info-modal-body').innerHTML = `
+  openInfoModal('Como funciona o Portal?', `
     <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Evento, Parabéns ou Foto) e anexe a foto direto da sua galeria.</p>
     <p><strong>2. Moderação rápida:</strong> nossa equipe confere o texto e a imagem para manter o portal seguro, livre de golpes e conteúdo impróprio.</p>
-    <p><strong>3. No ar para toda a cidade:</strong> assim que aprovado, seu conteúdo aparece automaticamente para os moradores de Itapetinga.</p>`;
-  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    <p><strong>3. No ar para toda a cidade:</strong> assim que aprovado, seu conteúdo aparece automaticamente para os moradores de Itapetinga.</p>`);
 }
 function openLegalModal() {
-  document.getElementById('info-modal-title').textContent = 'Termos de Uso & Privacidade (LGPD)';
-  document.getElementById('info-modal-body').innerHTML = `
+  openInfoModal('Termos de Uso & Privacidade (LGPD)', `
     <p><strong>Natureza do Portal:</strong> O <em>Itapetinga num Click</em> é um mural informativo e guia comunitário. Não intermediamos pagamentos, não realizamos processos seletivos e não nos responsabilizamos por negociações entre usuários e anunciantes.</p>
     <p><strong>Dados Pessoais (LGPD):</strong> Informações como nome, telefone, Instagram e fotos são fornecidas voluntariamente pelo usuário com a finalidade exclusiva de divulgação pública no portal. Não vendemos nem compartilhamos dados com terceiros.</p>
     <p><strong>Direito de Imagem e Remoção Rápida:</strong> Caso alguma foto ou dado seu tenha sido publicado sem sua autorização ou deseje excluir um registro, solicite a remoção imediata pelo e-mail <strong>${escapeHtml(CFG.EMAIL_CONTATO || 'contato@itapetinganumclick.com.br')}</strong> ou pelo botão abaixo.</p>
-    <button onclick="reportIssue('Solicitação de Remoção LGPD / Imagem')" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Solicitar Remoção Imediata</button>`;
-  const m = document.getElementById('info-modal'); m.classList.remove('hidden'); m.classList.add('flex');
-}
-function closeInfoModal() {
-  const m = document.getElementById('info-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+    <button onclick="reportIssue('Solicitação de Remoção LGPD / Imagem')" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Solicitar Remoção Imediata</button>`);
 }
 
 // ==================== CLIMA ====================
@@ -1936,6 +1962,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initGreeting();
+  initFooterConfig();
   switchTab('inicio', false);
   openTool('curriculo');
   updateMsgVaga();
