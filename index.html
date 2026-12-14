@@ -50,6 +50,10 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
     .snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
     .snap-card { scroll-snap-align: start; }
+    .marquee-active { scroll-snap-type: none !important; scroll-behavior: auto !important; }
+    .card-slide-wrap { position: relative; overflow: hidden; }
+    .card-slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.65s ease-in-out; }
+    .card-slide-img.active { opacity: 1; }
     .tab-section { display: none; animation: fadeIn 0.24s ease-out; }
     .tab-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -140,21 +144,31 @@
             </p>
           </div>
 
-          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[230px] flex flex-col justify-between gap-2">
+          <!-- CARD DO CLIMA + OFERECIMENTO DESTACADO -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[250px] flex flex-col justify-between gap-2.5 shadow-lg">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Clima Agora</span>
               <span id="weather-icon" class="text-2xl">🌤️</span>
             </div>
-            <div class="flex items-baseline gap-2">
-              <span id="weather-temp" class="text-3xl font-extrabold">--°C</span>
-              <span id="weather-desc" class="text-xs text-slate-300">Consultando...</span>
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline gap-2">
+                <span id="weather-temp" class="text-3xl font-extrabold">--°C</span>
+                <span id="weather-desc" class="text-xs text-slate-300">Consultando...</span>
+              </div>
+              <span id="weather-rain" class="text-[11px] text-sky-300 font-semibold shrink-0">💧 --%</span>
             </div>
-            <div class="text-[11px] text-slate-300 flex items-center justify-between border-t border-white/10 pt-2">
-              <span id="weather-rain">💧 Chuva: --%</span>
-              <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openDestaqueInfo();}" target="_blank" class="text-emerald-300 hover:underline font-bold truncate max-w-[140px]">
-                <span id="clima-sponsor-name">Anuncie aqui</span>
-              </a>
-            </div>
+            <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openDestaqueInfo();}" target="_blank" rel="noopener noreferrer" class="group mt-0.5 flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-400/20 to-amber-400/20 hover:from-emerald-500/35 hover:to-amber-400/30 border border-emerald-400/45 shadow-sm transition">
+              <div class="min-w-0">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+                  <span>★ Oferecimento</span>
+                </div>
+                <div id="clima-sponsor-name" class="text-xs font-extrabold text-white truncate">Anuncie aqui</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-400 group-hover:bg-emerald-300 text-slate-950 font-extrabold text-[10px] shrink-0 flex items-center gap-1 shadow-sm transition">
+                <i data-lucide="message-circle" class="w-3 h-3"></i>
+                <span>Zap</span>
+              </span>
+            </a>
           </div>
         </div>
 
@@ -262,7 +276,7 @@
             <h3 class="font-extrabold text-base flex items-center gap-2">
               <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Destaques de Itapetinga
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Parceiros verificados. Arraste para o lado e chame direto no WhatsApp.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Parceiros verificados. Toque para pausar ou chame direto no WhatsApp.</p>
           </div>
           <button onclick="openDestaqueInfo()" class="text-xs font-bold text-amber-500 hover:underline shrink-0">Quero destaque →</button>
         </div>
@@ -278,9 +292,12 @@
             </h3>
             <p class="text-xs text-slate-500 dark:text-slate-400">Rolês, festas e cliques de Itapetinga. Toque na foto para ampliar, curtir ou seguir o @.</p>
           </div>
-          <button onclick="openSubmission('foto')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Mandar minha foto
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('cidade'); switchCidadeSub('mural')" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold transition">Ver galeria</button>
+            <button onclick="openSubmission('foto')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Mandar foto
+            </button>
+          </div>
         </div>
         <div id="home-mural-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
       </div>
@@ -350,7 +367,7 @@
           <option value="">Todas as Áreas</option>
         </select>
         <div class="flex gap-2">
-          <select id="vaga-turno" onchange="renderVagas()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+          <select id="vaga-turno" onchange="renderVagas()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
             <option value="">Turnos</option>
           </select>
           <button id="vaga-fav-filter" onclick="toggleFavFilter('vaga')" title="Ver só favoritos" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition">❤️</button>
@@ -572,10 +589,11 @@
         <button onclick="switchCidadeSub('mapa')" id="csub-btn-mapa" class="csub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Mapa da Cidade</button>
       </div>
 
+      <!-- GALERIA ESTILO CELULAR (ESTÁTICA) -->
       <div id="cidade-sub-mural" class="space-y-4">
-        <div id="mural-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+        <div id="mural-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2"></div>
         <div class="text-center">
-          <button id="mural-load-more" onclick="muralLimit += 12; renderMuralGalera();" class="hidden px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Carregar mais fotos</button>
+          <button id="mural-load-more" onclick="muralLimit += 18; renderMuralGalera();" class="hidden px-5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Carregar mais fotos</button>
         </div>
       </div>
 
@@ -733,6 +751,15 @@ const DEFAULT_TELEFONES = [
   { Nome: "Disque Denúncia", Categoria: "Emergência", Telefone: "181" }
 ];
 
+const MAX_PHOTOS_BY_TYPE = {
+  comercio: 4,
+  foto: 2,
+  profissional: 1,
+  evento: 1,
+  parabens: 1,
+  vaga: 0
+};
+
 const STATE = {
   vagas: [], comercios: [], profissionais: [], eventos: [],
   parabens: [], fotos: [], painel: [], cupons: [], telefones: []
@@ -743,11 +770,14 @@ let FAVS = JSON.parse(localStorage.getItem('inc_favs_v1') || '[]');
 let LIKED_PHOTOS = JSON.parse(localStorage.getItem('inc_likes_v1') || '[]');
 let FAV_FILTER = { vaga: false, comercio: false };
 let CURRENT_LB_ITEM = null;
-let muralLimit = 12;
-let attachedPhoto = null;
+let muralLimit = 18;
+let attachedPhotos = [];
+let currentMaxPhotos = 1;
 let deferredPrompt = null;
 let leafletMap = null;
 let mapMarkers = [];
+const MARQUEE_CONTROLLERS = {};
+let cardSliderTimer = null;
 
 // ==================== HELPERS ====================
 function escapeHtml(str) {
@@ -760,12 +790,43 @@ function cleanPhone(raw) {
   if (!d) return '';
   return d.startsWith('55') ? d : '55' + d;
 }
-function normalizeSmartLink(raw) {
+function getSiteRefLabel() {
+  const name = CFG.SITE_NAME || 'Itapetinga num Click';
+  const dom = (CFG.DOMAIN || 'itapetinganumclick.com.br').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  return `${name} (${dom})`;
+}
+function buildWhatsAppUrl(rawPhone, message) {
+  const zap = cleanPhone(rawPhone);
+  if (!zap) return '';
+  const msg = message || `Olá! Encontrei vocês no portal ${getSiteRefLabel()} e gostaria de mais informações.`;
+  return `https://wa.me/${zap}?text=${encodeURIComponent(msg)}`;
+}
+function normalizeSmartLink(raw, waMessage) {
   const s = String(raw || '').trim();
   if (!s) return '';
+  const defaultMsg = waMessage || `Olá! Vi vocês no portal ${getSiteRefLabel()} e gostaria de mais informações.`;
+
+  if (/^[\d\s()+-]{8,}$/.test(s)) {
+    return buildWhatsAppUrl(s, defaultMsg);
+  }
+  if (/^https?:\/\/(wa\.me|api\.whatsapp\.com|whatsapp\.com)/i.test(s) || /^wa\.me\//i.test(s)) {
+    const fullUrl = /^https?:\/\//i.test(s) ? s : 'https://' + s;
+    try {
+      const u = new URL(fullUrl);
+      const existing = u.searchParams.get('text') || '';
+      if (!existing) {
+        u.searchParams.set('text', defaultMsg);
+      } else if (!/itapetinga\s*num\s*click|itapetinganumclick/i.test(existing)) {
+        u.searchParams.set('text', `${existing} (Vim pelo portal ${getSiteRefLabel()})`);
+      }
+      return u.toString();
+    } catch {
+      const sep = fullUrl.includes('?') ? '&' : '?';
+      return `${fullUrl}${sep}text=${encodeURIComponent(defaultMsg)}`;
+    }
+  }
   if (/^https?:\/\//i.test(s)) return s;
   if (s.startsWith('@')) return 'https://instagram.com/' + encodeURIComponent(s.slice(1));
-  if (/^[\d\s()+-]{8,}$/.test(s)) return 'https://wa.me/' + cleanPhone(s);
   return 'https://' + s;
 }
 function formatPhoneMask(input) {
@@ -783,6 +844,133 @@ function normalizeDriveImage(url) {
   if (id && s.includes('drive.google.com')) return `https://lh3.googleusercontent.com/d/${id}=w1000`;
   return s;
 }
+function getItemPhotos(item, maxCount = 4) {
+  if (!item) return [];
+  const rawList = [];
+  const candidates = [
+    item.Link_Foto, item.Link_Foto_2, item.Link_Foto_3, item.Link_Foto_4,
+    item.Foto_2, item.Foto_3, item.Foto_4
+  ];
+  candidates.forEach(val => {
+    if (!val) return;
+    String(val).split(/[|\n;]+/).forEach(part => {
+      const clean = normalizeDriveImage(part);
+      if (clean && !rawList.includes(clean)) rawList.push(clean);
+    });
+  });
+  return rawList.slice(0, maxCount);
+}
+function renderCardPhotoSlider(photos, alt, heightClass, useFallback = false) {
+  const list = photos.length ? photos : (useFallback ? [FALLBACK_IMG] : []);
+  if (!list.length) return '';
+  if (list.length === 1) {
+    return `<img src="${escapeHtml(list[0])}" onerror="${useFallback ? `this.src='${FALLBACK_IMG}'` : `this.style.display='none'`}" alt="${escapeHtml(alt)}" loading="lazy" class="w-full ${heightClass} object-cover bg-slate-800" />`;
+  }
+  return `
+    <div class="card-slide-wrap w-full ${heightClass} bg-slate-800" data-slider="1" data-slide-idx="0">
+      ${list.map((src, i) => `<img src="${escapeHtml(src)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(alt)}" loading="lazy" class="card-slide-img ${i === 0 ? 'active' : ''}" />`).join('')}
+      <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-slate-950/60 backdrop-blur-sm">
+        ${list.map((_, i) => `<span data-slide-dot="${i}" class="w-1.5 h-1.5 rounded-full transition-all ${i === 0 ? 'bg-emerald-400 w-3' : 'bg-white/50'}"></span>`).join('')}
+      </div>
+    </div>`;
+}
+function startCardPhotoSliders() {
+  if (cardSliderTimer) clearInterval(cardSliderTimer);
+  cardSliderTimer = setInterval(() => {
+    document.querySelectorAll('[data-slider="1"]').forEach(wrap => {
+      const imgs = wrap.querySelectorAll('.card-slide-img');
+      if (imgs.length < 2) return;
+      const dots = wrap.querySelectorAll('[data-slide-dot]');
+      let cur = Number(wrap.dataset.slideIdx || 0);
+      imgs[cur].classList.remove('active');
+      if (dots[cur]) dots[cur].className = 'w-1.5 h-1.5 rounded-full transition-all bg-white/50';
+      cur = (cur + 1) % imgs.length;
+      imgs[cur].classList.add('active');
+      if (dots[cur]) dots[cur].className = 'w-3 h-1.5 rounded-full transition-all bg-emerald-400';
+      wrap.dataset.slideIdx = String(cur);
+    });
+  }, 3500);
+}
+function isAnyModalOpen() {
+  return ['submit-modal', 'lightbox-modal', 'info-modal'].some(id => {
+    const el = document.getElementById(id);
+    return el && !el.classList.contains('hidden');
+  });
+}
+
+// ==================== ESTEIRA AUTOMÁTICA ANTI-BUG (HOME) ====================
+function destroyAutoMarquee(rowId) {
+  const ctrl = MARQUEE_CONTROLLERS[rowId];
+  if (!ctrl) return;
+  if (ctrl.raf) cancelAnimationFrame(ctrl.raf);
+  if (ctrl.resumeTimer) clearTimeout(ctrl.resumeTimer);
+  if (ctrl.abort) ctrl.abort.abort();
+  delete MARQUEE_CONTROLLERS[rowId];
+}
+function setupAutoMarquee(rowId, speedPxPerFrame = 0.55) {
+  destroyAutoMarquee(rowId);
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  row.classList.remove('marquee-active');
+  row.scrollLeft = 0;
+
+  requestAnimationFrame(() => {
+    const originalChildren = Array.from(row.children);
+    if (originalChildren.length < 2) return;
+    if (row.scrollWidth <= row.clientWidth + 24) return;
+
+    const halfWidth = row.scrollWidth;
+    originalChildren.forEach(node => {
+      const clone = node.cloneNode(true);
+      clone.dataset.clone = '1';
+      row.appendChild(clone);
+    });
+    row.classList.add('marquee-active');
+
+    const abort = new AbortController();
+    const sig = { signal: abort.signal };
+    const ctrl = { raf: null, paused: false, resumeTimer: null, abort };
+    MARQUEE_CONTROLLERS[rowId] = ctrl;
+
+    const pauseNow = () => {
+      ctrl.paused = true;
+      if (ctrl.resumeTimer) { clearTimeout(ctrl.resumeTimer); ctrl.resumeTimer = null; }
+    };
+    const scheduleResume = (delayMs = 4500) => {
+      if (ctrl.resumeTimer) clearTimeout(ctrl.resumeTimer);
+      ctrl.resumeTimer = setTimeout(() => { ctrl.paused = false; }, delayMs);
+    };
+
+    row.addEventListener('touchstart', pauseNow, { passive: true, signal: abort.signal });
+    row.addEventListener('touchend', () => scheduleResume(5000), { passive: true, signal: abort.signal });
+    row.addEventListener('touchcancel', () => scheduleResume(5000), { passive: true, signal: abort.signal });
+    row.addEventListener('pointerdown', pauseNow, sig);
+    row.addEventListener('pointerup', () => scheduleResume(4500), sig);
+    row.addEventListener('mouseenter', pauseNow, sig);
+    row.addEventListener('mouseleave', () => scheduleResume(1200), sig);
+    row.addEventListener('wheel', () => { pauseNow(); scheduleResume(3500); }, { passive: true, signal: abort.signal });
+
+    let acc = 0;
+    const step = () => {
+      const tabInicio = document.getElementById('tab-inicio');
+      const visible = tabInicio && tabInicio.classList.contains('active') && !document.hidden && !isAnyModalOpen();
+      if (!ctrl.paused && visible) {
+        acc += speedPxPerFrame;
+        if (acc >= 1) {
+          const move = Math.floor(acc);
+          acc -= move;
+          row.scrollLeft += move;
+          if (row.scrollLeft >= halfWidth) {
+            row.scrollLeft -= halfWidth;
+          }
+        }
+      }
+      ctrl.raf = requestAnimationFrame(step);
+    };
+    ctrl.raf = requestAnimationFrame(step);
+  });
+}
+
 function parseBrDate(val) {
   if (!val) return null;
   const s = String(val).trim();
@@ -1056,6 +1244,7 @@ async function loadAllSheets(manual = false) {
     renderAchados();
     renderTelefones();
     updateStats();
+    startCardPhotoSliders();
     refreshIcons();
 
     const now = new Date();
@@ -1092,19 +1281,23 @@ function renderPainelDia() {
   }
 
   if (row.Aviso_Dia) document.getElementById('aviso-dia-text').textContent = row.Aviso_Dia;
-  if (row.Patrocinador_Clima) document.getElementById('clima-sponsor-name').textContent = row.Patrocinador_Clima;
-  const sponsorLink = normalizeSmartLink(row.Link_Patrocinador);
+
+  const sponsorName = (row.Patrocinador_Clima || '').trim();
+  if (sponsorName) document.getElementById('clima-sponsor-name').textContent = sponsorName;
+  const climaWaMsg = `Olá! Vi o anúncio de ${sponsorName || 'vocês'} no Clima do portal ${getSiteRefLabel()} e gostaria de mais informações!`;
+  const sponsorLink = normalizeSmartLink(row.Link_Patrocinador, climaWaMsg);
   if (sponsorLink) document.getElementById('clima-sponsor-link').href = sponsorLink;
 
   const bWrap = document.getElementById('banner-master-wrap');
   if ((row.Banner_Titulo || row.Banner_Foto) && isNotExpired(row.Banner_Validade)) {
     const bFoto = normalizeDriveImage(row.Banner_Foto);
-    const bLink = normalizeSmartLink(row.Banner_Link);
+    const bannerWaMsg = `Olá! Vi o destaque "${row.Banner_Titulo || 'Patrocinador Oficial'}" no portal ${getSiteRefLabel()} e gostaria de mais informações!`;
+    const bLink = normalizeSmartLink(row.Banner_Link, bannerWaMsg);
     const inner = `
       ${bFoto ? `<img src="${escapeHtml(bFoto)}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover" />` : ''}
       ${row.Banner_Titulo ? `<div class="p-4 flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Patrocinador Oficial</span><div class="font-extrabold text-base">${escapeHtml(row.Banner_Titulo)}</div></div>${bLink ? '<span class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shrink-0">Conferir →</span>' : ''}</div>` : ''}`;
     bWrap.innerHTML = bLink
-      ? `<a href="${escapeHtml(bLink)}" target="_blank" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">${inner}</a>`
+      ? `<a href="${escapeHtml(bLink)}" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">${inner}</a>`
       : `<div class="rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg">${inner}</div>`;
     bWrap.classList.remove('hidden');
   } else {
@@ -1166,20 +1359,23 @@ function renderDestaquesHome() {
   const destaques = STATE.comercios.filter(isDestaqueAtivo);
   VIEW.destaques = destaques;
   const sec = document.getElementById('home-destaques-section');
-  if (!destaques.length) { sec.classList.add('hidden'); return; }
+  if (!destaques.length) {
+    destroyAutoMarquee('home-destaques-row');
+    sec.classList.add('hidden');
+    return;
+  }
   sec.classList.remove('hidden');
 
   document.getElementById('home-destaques-row').innerHTML = destaques.map((c, idx) => {
-    const foto = normalizeDriveImage(c.Link_Foto) || FALLBACK_IMG;
-    const zap = cleanPhone(c.WhatsApp);
+    const photos = getItemPhotos(c, 4);
+    const waUrl = buildWhatsAppUrl(c.WhatsApp, `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`);
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
-    const msg = encodeURIComponent(`Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.`);
     return `
       <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 ring-1 ring-emerald-500/20 overflow-hidden shadow-sm flex flex-col justify-between">
         <div class="relative">
-          <img src="${escapeHtml(foto)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(c.Nome)}" loading="lazy" class="w-full h-36 object-cover bg-slate-800" />
-          <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
-          ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
+          ${renderCardPhotoSlider(photos, c.Nome, 'h-36', true)}
+          <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
+          ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 z-10 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
         </div>
         <div class="p-3.5 space-y-1.5 flex-1">
           <div class="flex items-center justify-between text-[11px]">
@@ -1190,11 +1386,13 @@ function renderDestaquesHome() {
           <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${escapeHtml(c.Descricao || c.Endereco || '')}</p>
         </div>
         <div class="p-3.5 pt-0 flex gap-1.5">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
-          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${waUrl ? `<a href="${waUrl}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('destaque', ${idx})" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
         </div>
       </div>`;
   }).join('');
+
+  setupAutoMarquee('home-destaques-row', 0.55);
 }
 
 function getMuralPhotos() {
@@ -1204,14 +1402,15 @@ function renderMuralHome() {
   const photos = getMuralPhotos();
   const row = document.getElementById('home-mural-row');
   if (!photos.length) {
+    destroyAutoMarquee('home-mural-row');
     row.innerHTML = `
       <button onclick="openSubmission('foto')" class="w-full p-6 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-emerald-500 text-center space-y-1 transition">
         <div class="font-extrabold text-sm">Seja o primeiro no Mural da Galera!</div>
-        <div class="text-xs text-slate-500">Toque aqui para enviar uma foto de rolê, festa ou clique de Itapetinga com seu @Instagram.</div>
+        <div class="text-xs text-slate-500">Toque aqui para enviar até 2 fotos de rolê, festa ou clique de Itapetinga com seu @Instagram.</div>
       </button>`;
     return;
   }
-  row.innerHTML = photos.slice(0, 10).map((f, idx) => {
+  row.innerHTML = photos.slice(0, 14).map((f, idx) => {
     const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
     return `
       <div onclick="openLightbox(${idx})" class="snap-card cursor-pointer w-44 sm:w-52 shrink-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
@@ -1225,8 +1424,11 @@ function renderMuralHome() {
         </div>
       </div>`;
   }).join('');
+
+  setupAutoMarquee('home-mural-row', 0.45);
 }
 
+// GALERIA ESTILO CELULAR (ESTÁTICA, SEM PASSAR AUTOMÁTICO)
 function renderMuralGalera() {
   const photos = getMuralPhotos();
   const grid = document.getElementById('mural-grid');
@@ -1238,14 +1440,13 @@ function renderMuralGalera() {
   }
   grid.innerHTML = photos.slice(0, muralLimit).map((f, idx) => {
     const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
+    const likes = Number(f.Curtidas) || 0;
     return `
-      <div onclick="openLightbox(${idx})" class="cursor-pointer rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
-        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-52 object-cover group-hover:scale-105 transition duration-300" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
-        <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
-        <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
-          <div class="text-[10px] font-bold text-emerald-300 truncate">${escapeHtml(f.Local_Evento || 'Itapetinga')}</div>
-          <div class="text-xs font-extrabold truncate">${escapeHtml(f.Titulo)}</div>
+      <div onclick="openLightbox(${idx})" class="cursor-pointer aspect-square rounded-lg sm:rounded-xl overflow-hidden bg-slate-900 border border-slate-200/60 dark:border-slate-800 relative group">
+        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+        ${likes > 0 ? `<div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-slate-950/65 text-white text-[9px] font-bold">❤️ ${likes}</div>` : ''}
+        <div class="hidden sm:flex absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-2 opacity-0 group-hover:opacity-100 transition">
+          <div class="text-[11px] font-bold text-white truncate">${escapeHtml(f.Titulo)}</div>
         </div>
       </div>`;
   }).join('');
@@ -1309,7 +1510,7 @@ function renderAgenda() {
 
   grid.innerHTML = VIEW.eventos.map((ev, idx) => {
     const foto = normalizeDriveImage(ev.Link_Foto);
-    const zap = cleanPhone(ev.WhatsApp_Info);
+    const waUrl = buildWhatsAppUrl(ev.WhatsApp_Info, `Olá! Vi o evento "${ev.Titulo}" na Agenda do portal ${getSiteRefLabel()} e gostaria de mais informações.`);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
         ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-40 object-cover" />` : ''}
@@ -1323,8 +1524,8 @@ function renderAgenda() {
           <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(ev.Descricao || '')}</p>
         </div>
         <div class="p-4 pt-0 flex gap-2">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi o evento ' + ev.Titulo + ' no Itapetinga num Click.')}" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs">Informações</a>` : ''}
-          <a href="${mapsUrl(ev.Local)}" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-extrabold text-xs">Informações</a>` : ''}
+          <a href="${mapsUrl(ev.Local)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
           <button onclick="shareByIdx('evento', ${idx})" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
         </div>
       </div>`;
@@ -1355,9 +1556,8 @@ function renderVagas() {
     grid.innerHTML = `<div class="md:col-span-2 p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-slate-500 font-semibold">Nenhuma vaga encontrada.</div><button onclick="openSubmission('vaga')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">+ Divulgar Vaga Grátis</button></div>`;
   } else {
     grid.innerHTML = list.map((v, idx) => {
-      const zap = cleanPhone(v.WhatsApp);
       const favKey = `vaga:${v.Cargo}:${v.Empresa}`;
-      const msgC = encodeURIComponent(`Olá! Vi a vaga de ${v.Cargo} na ${v.Empresa} pelo portal Itapetinga num Click e tenho interesse.`);
+      const waUrl = buildWhatsAppUrl(v.WhatsApp, `Olá! Vi a vaga de ${v.Cargo} na ${v.Empresa} pelo portal ${getSiteRefLabel()} e tenho interesse.`);
       return `
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-emerald-500/50 transition">
           <div class="space-y-2">
@@ -1374,7 +1574,7 @@ function renderVagas() {
           </div>
           <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div class="flex items-center gap-2">
-              ${zap ? `<a href="https://wa.me/${zap}?text=${msgC}" target="_blank" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Candidatar no Zap</a>` : ''}
+              ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Candidatar no Zap</a>` : ''}
               <button onclick="shareByIdx('vaga', ${idx})" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400">
@@ -1415,14 +1615,16 @@ function renderComercios() {
 
   grid.innerHTML = list.map((c, idx) => {
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
-    const foto = normalizeDriveImage(c.Link_Foto);
-    const zap = cleanPhone(c.WhatsApp);
+    const photos = getItemPhotos(c, 4);
     const dest = isDestaqueAtivo(c);
     const favKey = `comercio:${c.Nome}`;
-    const msg = encodeURIComponent(dest ? 'Olá! Vi vocês em destaque no portal Itapetinga num Click e quero mais informações.' : 'Olá! Encontrei vocês no portal Itapetinga num Click.');
+    const msg = dest
+      ? `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`
+      : `Olá! Encontrei a ${c.Nome} no Guia do portal ${getSiteRefLabel()} e gostaria de mais informações.`;
+    const waUrl = buildWhatsAppUrl(c.WhatsApp, msg);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" alt="${escapeHtml(c.Nome)}" loading="lazy" class="w-full h-40 object-cover bg-slate-800" />` : ''}
+        ${renderCardPhotoSlider(photos, c.Nome, 'h-40', false)}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${escapeHtml(c.Categoria || 'Comércio')}</span>
@@ -1442,9 +1644,9 @@ function renderComercios() {
           </div>
         </div>
         <div class="p-4 pt-0 flex gap-2">
-          ${zap ? `<a href="https://wa.me/${zap}?text=${msg}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
-          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
-          ${c.Instagram ? `<a href="https://instagram.com/${encodeURIComponent(c.Instagram.replace('@',''))}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Insta</a>` : ''}
+          ${waUrl ? `<a href="${waUrl}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">WhatsApp</a>` : ''}
+          <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Rota</a>
+          ${c.Instagram ? `<a href="https://instagram.com/${encodeURIComponent(c.Instagram.replace('@',''))}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Insta</a>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -1454,7 +1656,7 @@ function renderProfissionais() {
   const q = (document.getElementById('prof-search').value || '').toLowerCase();
   const list = STATE.profissionais.filter(p => !q || `${p.Nome} ${p.Profissao} ${p.Bairro} ${p.Descricao_Servico}`.toLowerCase().includes(q));
   document.getElementById('prof-grid').innerHTML = list.map(p => {
-    const zap = cleanPhone(p.WhatsApp);
+    const waUrl = buildWhatsAppUrl(p.WhatsApp, `Olá! Vi seu serviço de ${p.Profissao || 'profissional'} no portal ${getSiteRefLabel()} e gostaria de um orçamento.`);
     const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
@@ -1467,7 +1669,7 @@ function renderProfissionais() {
           </div>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(p.Descricao_Servico || '')}</p>
-        ${zap ? `<a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Vi seu serviço no Itapetinga num Click e gostaria de um orçamento.')}" target="_blank" class="w-full text-center py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>` : ''}
+        ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>` : ''}
       </div>`;
   }).join('') || '<div class="col-span-full text-center text-slate-500 p-6">Nenhum profissional encontrado.</div>';
 }
@@ -1517,6 +1719,7 @@ function renderAchados() {
   document.getElementById('achados-grid').innerHTML = list.map(f => {
     const foto = normalizeDriveImage(f.Link_Foto);
     const isPhone = /^\d{8,}$/.test(String(f.Autor_Ou_Contato || '').replace(/\D/g, ''));
+    const waUrl = isPhone ? buildWhatsAppUrl(f.Autor_Ou_Contato, `Olá! Vi o aviso sobre "${f.Titulo}" no portal ${getSiteRefLabel()} e estou entrando em contato.`) : '';
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
         ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-44 object-cover" />` : ''}
@@ -1526,7 +1729,7 @@ function renderAchados() {
           <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(f.Descricao || '')}</p>
           <div class="pt-2 text-xs font-semibold flex items-center justify-between">
             <span class="text-slate-500">${escapeHtml(f.Autor_Ou_Contato || '')}</span>
-            ${isPhone ? `<a href="https://wa.me/${cleanPhone(f.Autor_Ou_Contato)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">Contato</a>` : ''}
+            ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-extrabold">Contato</a>` : ''}
           </div>
         </div>
       </div>`;
@@ -1537,7 +1740,7 @@ function renderTelefones() {
   const list = STATE.telefones.length ? STATE.telefones : DEFAULT_TELEFONES;
   document.getElementById('telefones-grid').innerHTML = list.map(t => {
     const telDig = String(t.Telefone || '').replace(/\D/g, '');
-    const zap = cleanPhone(t.WhatsApp);
+    const waUrl = buildWhatsAppUrl(t.WhatsApp, `Olá! Encontrei o contato de ${t.Nome} nos Telefones Úteis do portal ${getSiteRefLabel()}.`);
     return `
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm">
         <div>
@@ -1547,30 +1750,32 @@ function renderTelefones() {
         </div>
         <div class="flex gap-1.5 shrink-0">
           ${telDig ? `<a href="tel:${telDig}" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Ligar</a>` : ''}
-          ${zap ? `<a href="https://wa.me/${zap}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Zap</a>` : ''}
+          ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Zap</a>` : ''}
         </div>
       </div>`;
   }).join('');
 }
 
-// ==================== MODAL DE ENVIO + UPLOAD NATIVO ====================
-const PHOTO_FIELD_HTML = `
-  <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border-2 border-dashed border-slate-300 dark:border-slate-700 space-y-2.5">
-    <label for="photo-file-input" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs cursor-pointer transition">
-      <i data-lucide="camera" class="w-4 h-4"></i><span>Tocar para escolher foto da galeria</span>
-    </label>
-    <input id="photo-file-input" type="file" accept="image/*" onchange="handlePhotoSelected(event)" class="hidden" />
-    <div id="photo-preview-box" class="hidden items-center gap-3 pt-1">
-      <img id="photo-preview-img" src="" alt="Prévia" class="w-16 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-600" />
-      <div class="flex-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">Foto otimizada e pronta!</div>
-      <button type="button" onclick="clearAttachedPhoto()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-[11px] font-bold">Remover</button>
-    </div>
-  </div>`;
+// ==================== MODAL DE ENVIO + MÚLTIPLAS FOTOS ====================
+function getPhotoFieldHtml(maxPhotos) {
+  const label = maxPhotos > 1
+    ? `Tocar para escolher até ${maxPhotos} fotos da galeria`
+    : 'Tocar para escolher foto da galeria';
+  return `
+    <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border-2 border-dashed border-slate-300 dark:border-slate-700 space-y-2.5">
+      <label for="photo-file-input" class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs cursor-pointer transition">
+        <i data-lucide="camera" class="w-4 h-4"></i><span>${label}</span>
+      </label>
+      <input id="photo-file-input" type="file" accept="image/*" ${maxPhotos > 1 ? 'multiple' : ''} onchange="handlePhotoSelected(event)" class="hidden" />
+      <div id="photo-counter" class="hidden text-[11px] font-bold text-emerald-600 dark:text-emerald-400 text-center"></div>
+      <div id="photo-preview-box" class="hidden grid grid-cols-4 gap-2 pt-1"></div>
+    </div>`;
+}
 
 const MODAL_SCHEMAS = {
   vaga: {
     title: 'Divulgar Vaga de Emprego',
-    fields: `
+    fields: () => `
       <input name="cargo" required placeholder="Cargo (ex: Vendedor, Auxiliar de Cozinha) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input name="empresa" required placeholder="Nome da Empresa *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -1585,7 +1790,7 @@ const MODAL_SCHEMAS = {
   },
   comercio: {
     title: 'Cadastrar Comércio ou Loja',
-    fields: `
+    fields: () => `
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input name="nome" required placeholder="Nome do Comércio *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <select name="categoria" onchange="document.getElementById('cat-outros').classList.toggle('hidden', this.value!=='Outros')" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
@@ -1612,11 +1817,11 @@ const MODAL_SCHEMAS = {
         <input name="instagram" placeholder="Instagram (@sualoja)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
       <textarea name="descricao" rows="2" placeholder="O que vocês oferecem? (Produtos, delivery...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-      ${PHOTO_FIELD_HTML}`
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.comercio)}`
   },
   profissional: {
     title: 'Cadastrar Serviço Autônomo',
-    fields: `
+    fields: () => `
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <input name="nome" required placeholder="Seu Nome Completo *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
         <input name="profissao" required placeholder="Profissão (ex: Eletricista, Diarista) *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
@@ -1626,11 +1831,11 @@ const MODAL_SCHEMAS = {
         <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" required placeholder="WhatsApp (77) 99999-0000 *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
       <textarea name="descricao" rows="2" placeholder="Serviços que você realiza..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-      ${PHOTO_FIELD_HTML}`
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.profissional)}`
   },
   evento: {
     title: 'Divulgar Evento / Agenda',
-    fields: `
+    fields: () => `
       <input name="titulo" required placeholder="Nome do Evento / Show *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       <select name="categoria" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold outline-none">
         <option value="Música / Show">Música ao Vivo / Show</option>
@@ -1649,19 +1854,19 @@ const MODAL_SCHEMAS = {
       </div>
       <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" placeholder="WhatsApp p/ informações (opcional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       <textarea name="descricao" rows="2" placeholder="Atrações e detalhes..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-      ${PHOTO_FIELD_HTML}`
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.evento)}`
   },
   parabens: {
     title: 'Enviar Homenagem de Parabéns',
-    fields: `
+    fields: () => `
       <input name="homenageado" required placeholder="Nome do Aniversariante *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       <textarea name="mensagem" required rows="3" placeholder="Escreva sua mensagem de carinho *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
       <input name="de_quem" required placeholder="De quem (Seu nome / família) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
-      ${PHOTO_FIELD_HTML}`
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.parabens)}`
   },
   foto: {
     title: 'Enviar Foto para o Mural / Pet',
-    fields: `
+    fields: () => `
       <select name="subtipo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none">
         <option value="Mural da Galera">Mural da Galera (Rolê / Festa / Evento)</option>
         <option value="Foto da Cidade">Foto de Itapetinga</option>
@@ -1674,16 +1879,39 @@ const MODAL_SCHEMAS = {
         <input name="contato" required placeholder="Seu @Instagram ou Zap *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
       </div>
       <textarea name="descricao" rows="2" placeholder="Detalhes opcionais..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
-      ${PHOTO_FIELD_HTML}`
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.foto)}`
   }
 };
 
-function clearAttachedPhoto() {
-  attachedPhoto = null;
+function clearAttachedPhotos() {
+  attachedPhotos = [];
   const inp = document.getElementById('photo-file-input'); if (inp) inp.value = '';
-  const box = document.getElementById('photo-preview-box'); if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+  renderPhotoPreviews();
 }
-function compressImageToBase64(file, maxWidth = 960, quality = 0.78) {
+function removeAttachedPhoto(idx) {
+  attachedPhotos.splice(idx, 1);
+  renderPhotoPreviews();
+}
+function renderPhotoPreviews() {
+  const box = document.getElementById('photo-preview-box');
+  const counter = document.getElementById('photo-counter');
+  if (!box || !counter) return;
+  if (!attachedPhotos.length) {
+    box.classList.add('hidden');
+    counter.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  counter.textContent = `${attachedPhotos.length} de ${currentMaxPhotos} foto${currentMaxPhotos > 1 ? 's' : ''} pronta${attachedPhotos.length > 1 ? 's' : ''} para aprovação`;
+  counter.classList.remove('hidden');
+  box.classList.remove('hidden');
+  box.innerHTML = attachedPhotos.map((p, idx) => `
+    <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-300 dark:border-slate-600 bg-slate-900">
+      <img src="${p.preview}" alt="Prévia ${idx + 1}" class="w-full h-full object-cover" />
+      <button type="button" onclick="removeAttachedPhoto(${idx})" title="Remover foto" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">×</button>
+    </div>`).join('');
+}
+function compressImageToBase64(file, maxWidth = 960, quality = 0.76) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -1704,23 +1932,40 @@ function compressImageToBase64(file, maxWidth = 960, quality = 0.78) {
   });
 }
 async function handlePhotoSelected(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  try {
-    showToast('Otimizando foto...');
-    const res = await compressImageToBase64(file);
-    attachedPhoto = { base64: res.base64, mime: res.mime };
-    const img = document.getElementById('photo-preview-img'), box = document.getElementById('photo-preview-box');
-    if (img && box) { img.src = res.preview; box.classList.remove('hidden'); box.classList.add('flex'); }
-  } catch { showToast('Não foi possível ler essa imagem. Tente outra foto JPG/PNG.'); }
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+
+  const remaining = currentMaxPhotos - attachedPhotos.length;
+  if (remaining <= 0) {
+    showToast(`Limite máximo de ${currentMaxPhotos} foto${currentMaxPhotos > 1 ? 's' : ''} atingido.`);
+    return;
+  }
+  const toProcess = files.slice(0, remaining);
+  if (files.length > remaining) {
+    showToast(`Usando apenas ${remaining} foto${remaining > 1 ? 's' : ''} (máximo ${currentMaxPhotos}).`);
+  } else {
+    showToast(toProcess.length > 1 ? 'Otimizando fotos...' : 'Otimizando foto...');
+  }
+
+  for (const file of toProcess) {
+    try {
+      const res = await compressImageToBase64(file);
+      attachedPhotos.push(res);
+    } catch {
+      showToast('Uma imagem não pôde ser lida. Tente JPG ou PNG.');
+    }
+  }
+  renderPhotoPreviews();
 }
 
 function openSubmission(type) {
-  clearAttachedPhoto();
   const t = MODAL_SCHEMAS[type] ? type : 'comercio';
+  currentMaxPhotos = MAX_PHOTOS_BY_TYPE[t] ?? 1;
+  attachedPhotos = [];
   document.getElementById('sub-type').value = t;
   document.getElementById('modal-title').textContent = MODAL_SCHEMAS[t].title;
-  document.getElementById('modal-fields').innerHTML = MODAL_SCHEMAS[t].fields;
+  document.getElementById('modal-fields').innerHTML = MODAL_SCHEMAS[t].fields();
   document.getElementById('sub-termos').checked = false;
 
   document.querySelectorAll('.mtype-btn').forEach(btn => {
@@ -1735,7 +1980,7 @@ function openSubmission(type) {
   refreshIcons();
 }
 function closeSubmissionModal() {
-  clearAttachedPhoto();
+  clearAttachedPhotos();
   const m = document.getElementById('submit-modal');
   m.classList.add('hidden'); m.classList.remove('flex');
   lockScroll(false);
@@ -1748,12 +1993,12 @@ async function handleSubmissionSubmit(e) {
 
   const type = document.getElementById('sub-type').value;
   const fd = new FormData(e.target);
-  const payload = { tipo: type };
-  fd.forEach((v, k) => { payload[k] = String(v).trim(); });
-  payload.termos = document.getElementById('sub-termos').checked;
+  const basePayload = { tipo: type };
+  fd.forEach((v, k) => { basePayload[k] = String(v).trim(); });
+  basePayload.termos = document.getElementById('sub-termos').checked;
 
-  if (type === 'foto' && ['Mural da Galera', 'Foto da Cidade'].includes(payload.subtipo) && !attachedPhoto?.base64) {
-    showToast('Escolha uma foto da galeria para enviar ao Mural!');
+  if (type === 'foto' && ['Mural da Galera', 'Foto da Cidade'].includes(basePayload.subtipo) && !attachedPhotos.length) {
+    showToast('Escolha pelo menos 1 foto da galeria para enviar ao Mural!');
     return;
   }
   if (!CFG.APPS_SCRIPT_URL) {
@@ -1762,19 +2007,42 @@ async function handleSubmissionSubmit(e) {
   }
 
   isSubmitting = true;
-  if (attachedPhoto?.base64) { payload.fotoBase64 = attachedPhoto.base64; payload.fotoMime = attachedPhoto.mime; }
-
   const btn = document.getElementById('sub-submit-btn');
   const oldTxt = btn.textContent;
   btn.disabled = true;
-  btn.textContent = attachedPhoto ? 'Enviando dados e foto...' : 'Enviando...';
+  btn.textContent = attachedPhotos.length > 1 ? `Enviando ${attachedPhotos.length} fotos...` : (attachedPhotos.length ? 'Enviando dados e foto...' : 'Enviando...');
 
   try {
-    await fetch(CFG.APPS_SCRIPT_URL, {
-      method: 'POST', mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
+    if (type === 'foto' && attachedPhotos.length > 1) {
+      // Envia cada foto do Mural como registro separado para aprovação independente
+      for (let i = 0; i < attachedPhotos.length; i++) {
+        const p = {
+          ...basePayload,
+          fotoBase64: attachedPhotos[i].base64,
+          fotoMime: attachedPhotos[i].mime
+        };
+        await fetch(CFG.APPS_SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(p)
+        });
+      }
+    } else {
+      const payload = { ...basePayload };
+      if (attachedPhotos.length > 0) {
+        payload.fotoBase64 = attachedPhotos[0].base64;
+        payload.fotoMime = attachedPhotos[0].mime;
+      }
+      if (attachedPhotos.length > 1) {
+        payload.fotosExtras = attachedPhotos.slice(1).map(p => ({ base64: p.base64, mime: p.mime }));
+      }
+      await fetch(CFG.APPS_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    }
+
     e.target.reset();
     closeSubmissionModal();
     showToast('✅ Enviado com sucesso! Entrará no ar após breve aprovação.');
@@ -1794,8 +2062,8 @@ function shareNative(title, text, url) {
   }
 }
 function reportIssue(assunto) {
-  const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
-  window.open(`https://wa.me/${zap}?text=${encodeURIComponent('Olá, equipe Itapetinga num Click! Gostaria de informar / solicitar remoção sobre: ' + assunto)}`, '_blank');
+  const url = buildWhatsAppUrl(CFG.WHATSAPP_PORTAL || '5577991571592', `Olá, equipe Itapetinga num Click! Gostaria de informar / solicitar remoção sobre: ${assunto}`);
+  window.open(url, '_blank');
 }
 function openInfoModal(title, html) {
   document.getElementById('info-modal-title').textContent = title;
@@ -1810,21 +2078,22 @@ function closeInfoModal() {
   if (document.getElementById('submit-modal').classList.contains('hidden')) lockScroll(false);
 }
 function openDestaqueInfo() {
-  const zap = cleanPhone(CFG.WHATSAPP_PORTAL || '5577991571592');
+  const url = buildWhatsAppUrl(CFG.WHATSAPP_PORTAL || '5577991571592', `Olá! Quero saber os valores do Plano Destaque no ${getSiteRefLabel()}.`);
   openInfoModal('★ Plano Destaque para Empresas', `
     <p>Coloque sua loja na frente de toda Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
       <li><strong>Vitrine na Tela Inicial:</strong> sua marca aparece no carrossel principal logo que o morador abre o portal.</li>
+      <li><strong>Até 4 fotos passando no card:</strong> mostre seu espaço, produtos e promoções em destaque.</li>
       <li><strong>Topo do Guia e da Busca:</strong> prioridade máxima nas pesquisas da sua categoria.</li>
       <li><strong>Faixa de Oferta + Cupom:</strong> destaque promoções do dia e cupons exclusivos.</li>
       <li><strong>Relatório de Cliques:</strong> acompanhe quantas pessoas chamaram sua loja pelo portal.</li>
     </ul>
-    <a href="https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero saber os valores do Plano Destaque no Itapetinga num Click.')}" target="_blank" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
+    <a href="${url}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
 }
 function openHowItWorks() {
   openInfoModal('Como funciona o Portal?', `
-    <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Evento, Parabéns ou Foto) e anexe a foto direto da sua galeria.</p>
-    <p><strong>2. Moderação rápida:</strong> nossa equipe confere o texto e a imagem para manter o portal seguro, livre de golpes e conteúdo impróprio.</p>
+    <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Evento, Parabéns ou Foto) e anexe as fotos direto da sua galeria.</p>
+    <p><strong>2. Moderação rápida:</strong> nossa equipe confere o texto e as imagens para manter o portal seguro, livre de golpes e conteúdo impróprio.</p>
     <p><strong>3. No ar para toda a cidade:</strong> assim que aprovado, seu conteúdo aparece automaticamente para os moradores de Itapetinga.</p>`);
 }
 function openLegalModal() {
@@ -1845,7 +2114,7 @@ async function loadWeather() {
     document.getElementById('weather-temp').textContent = `${Math.round(data.current.temperature_2m)}°C`;
     document.getElementById('weather-icon').textContent = icon;
     document.getElementById('weather-desc').textContent = desc;
-    document.getElementById('weather-rain').textContent = `💧 Chuva: ${data.daily?.precipitation_probability_max?.[0] ?? 0}%`;
+    document.getElementById('weather-rain').textContent = `💧 ${data.daily?.precipitation_probability_max?.[0] ?? 0}%`;
   } catch { document.getElementById('weather-desc').textContent = 'Itapetinga - BA'; }
 }
 
