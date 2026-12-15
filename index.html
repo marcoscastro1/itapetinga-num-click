@@ -581,17 +581,29 @@
       </div>
 
       <div id="tool-qrcode" class="tool-panel hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
-        <h3 class="font-extrabold text-lg">Gerador de QR Code (Pix, WhatsApp ou Insta)</h3>
+        <div>
+          <h3 class="font-extrabold text-lg">Gerador de QR Code (Pix Oficial, WhatsApp ou Insta)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Aceito em todos os bancos. Basta digitar sua chave Pix (CPF, CNPJ, celular, e-mail ou aleatória) ou um link.</p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="qr-titulo" type="text" placeholder="Nome da Loja (ex: Lanchonete do Zé)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
-          <input id="qr-texto" type="text" placeholder="Link do WhatsApp, Instagram ou Chave Pix" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+          <input id="qr-titulo" type="text" placeholder="Nome da Loja ou Recebedor (ex: Lanchonete do Zé)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="qr-texto" type="text" placeholder="Chave Pix, @Instagram ou Link do WhatsApp" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="generateQR()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Gerar QR Code</button>
-          <button onclick="printQR()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">Imprimir Plaquinha</button>
+          <button onclick="generateQR()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs shadow-sm transition">Gerar QR Code</button>
+          <button id="qr-download-btn" onclick="downloadQRPng()" class="hidden items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-xs shadow-sm transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Baixar Imagem (PNG)</span>
+          </button>
+          <button id="qr-copy-pix-btn" onclick="copyPixPayload()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs transition">Copiar Pix Copia e Cola</button>
+          <button onclick="printQR()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs transition">Imprimir Plaquinha</button>
         </div>
-        <div id="qr-preview" class="hidden flex-col items-center p-5 rounded-2xl bg-white text-slate-900 border border-slate-200 max-w-xs mx-auto text-center gap-3">
-          <div id="qr-title-out" class="font-extrabold text-base"></div>
+        <div id="qr-detect-bar" class="hidden flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-xs">
+          <span id="qr-detect-label" class="font-bold text-emerald-600 dark:text-emerald-400"></span>
+          <button id="qr-swap-btn" type="button" onclick="swapPix11Type()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300 font-extrabold text-[11px] hover:bg-amber-500/30 transition"></button>
+        </div>
+        <div id="qr-preview" class="hidden flex-col items-center p-5 rounded-2xl bg-white text-slate-900 border border-slate-200 max-w-xs mx-auto text-center gap-3 shadow-sm">
+          <div id="qr-badge-out" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider"></div>
+          <div id="qr-title-out" class="font-extrabold text-base leading-tight"></div>
           <div id="qr-canvas" class="p-2 bg-white rounded-xl"></div>
           <div class="text-[11px] text-slate-500 font-semibold">Criado em itapetinganumclick.com.br</div>
         </div>
@@ -845,6 +857,7 @@ const MARQUEE_CONTROLLERS = {};
 let cardSliderTimer = null;
 let bannerSliderTimer = null;
 let bannerPaused = false;
+let QR_LAST_STATE = { payload: '', isPix: false, title: '', badge: '', mode11: null };
 
 // ==================== SEGURANÇA & HELPERS ====================
 function escapeHtml(str) {
@@ -2527,7 +2540,7 @@ async function loadWeather() {
   } catch { document.getElementById('weather-desc').textContent = 'Itapetinga - BA'; }
 }
 
-// ==================== 7 FERRAMENTAS ====================
+// ==================== 7 FERRAMENTAS (COM PIX OFICIAL BR CODE + PNG) ====================
 function openTool(id) {
   document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
   const target = document.getElementById('tool-' + id);
@@ -2589,19 +2602,196 @@ function shareChurrasco() {
 function printPlaca() {
   triggerPrint(`<div style="font-family:Arial Black,sans-serif;text-align:center;border:12px solid #dc2626;padding:48px 24px;min-height:88vh;display:flex;flex-direction:column;justify-content:space-between;"><div style="font-size:76px;color:#dc2626;">${escapeHtml(document.getElementById('pl-tipo').value)}</div><div style="font-size:38px;color:#0f172a;">${escapeHtml(document.getElementById('pl-item').value || 'EXCELENTE OPORTUNIDADE')}</div><div style="font-size:44px;background:#0f172a;color:#fff;padding:18px;border-radius:14px;">📞 ${escapeHtml(document.getElementById('pl-tel').value || '(77) 99999-0000')}</div><div style="font-size:14px;font-family:Arial,sans-serif;color:#64748b;">itapetinganumclick.com.br</div></div>`);
 }
-function generateQR() {
-  const txt = document.getElementById('qr-texto').value.trim();
-  if (!txt) { showToast('Digite o link ou chave Pix primeiro!'); return; }
-  document.getElementById('qr-title-out').textContent = document.getElementById('qr-titulo').value || 'Aponte a câmera';
-  const box = document.getElementById('qr-canvas'); box.innerHTML = '';
-  new QRCode(box, { text: txt, width: 190, height: 190 });
-  const prev = document.getElementById('qr-preview'); prev.classList.remove('hidden'); prev.classList.add('flex');
+
+function stripAccentsUpper(str, maxLen) {
+  return String(str || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ').trim().toUpperCase()
+    .slice(0, maxLen);
 }
+function emvField(id, value) {
+  const s = String(value || '');
+  return id + String(s.length).padStart(2, '0') + s;
+}
+function crc16CCITT(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function isValidCPF(digits) {
+  if (digits.length !== 11 || /^(\d)\1{10}$/.test(digits)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
+  let r1 = (sum * 10) % 11; if (r1 === 10) r1 = 0;
+  if (r1 !== Number(digits[9])) return false;
+  sum = 0;
+  for (let i = 0; i < 10; i++) sum += Number(digits[i]) * (11 - i);
+  let r2 = (sum * 10) % 11; if (r2 === 10) r2 = 0;
+  return r2 === Number(digits[10]);
+}
+function buildPixBRCode(chave, nomeRecebedor) {
+  const nome = stripAccentsUpper(nomeRecebedor, 25) || 'ITAPETINGA NUM CLICK';
+  const cidade = 'ITAPETINGA';
+  const gui = emvField('00', 'br.gov.bcb.pix');
+  const key = emvField('01', chave);
+  const mai = emvField('26', gui + key);
+  const addData = emvField('62', emvField('05', '***'));
+  const semCrc = '000201' + mai + '52040000' + '5303986' + '5802BR' + emvField('59', nome) + emvField('60', cidade) + addData + '6304';
+  return semCrc + crc16CCITT(semCrc);
+}
+function detectQrInput(rawInput, nomeLoja, force11 = null) {
+  const s = String(rawInput || '').trim();
+  const digits = s.replace(/\D/g, '');
+
+  if (/^000201/.test(s) && /br\.gov\.bcb\.pix/i.test(s)) {
+    return { payload: s, isPix: true, label: 'Pix Copia e Cola oficial detectado', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  if (/^(https?:\/\/|www\.|wa\.me\/|instagram\.com\/)/i.test(s)) {
+    const url = /^https?:\/\//i.test(s) ? s : 'https://' + s;
+    return { payload: url, isPix: false, label: 'Link detectado', badge: 'APONTE A CÂMERA', canSwap11: false };
+  }
+  if (/^@[a-zA-Z0-9._]{2,}$/.test(s)) {
+    return { payload: 'https://instagram.com/' + encodeURIComponent(s.slice(1)), isPix: false, label: 'Instagram detectado (' + s + ')', badge: 'INSTAGRAM', canSwap11: false };
+  }
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) {
+    return { payload: buildPixBRCode(s.toLowerCase(), nomeLoja), isPix: true, label: 'Chave Pix (E-mail) — Padrão oficial BC', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) {
+    return { payload: buildPixBRCode(s.toLowerCase(), nomeLoja), isPix: true, label: 'Chave Pix (Aleatória) — Padrão oficial BC', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  if (digits.length === 14 && /^[\d.\-\/\s]+$/.test(s)) {
+    return { payload: buildPixBRCode(digits, nomeLoja), isPix: true, label: 'Chave Pix (CNPJ) — Padrão oficial BC', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  if ((digits.length === 12 || digits.length === 13) && digits.startsWith('55') && /^[\d+\s()\-]+$/.test(s)) {
+    return { payload: buildPixBRCode('+' + digits, nomeLoja), isPix: true, label: 'Chave Pix (Celular +' + digits + ') — Padrão oficial BC', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  if (digits.length === 11 && /^[\d.\-\s()]+$/.test(s)) {
+    const looksLikePhone = /[()]/.test(s);
+    const mode = force11 || (looksLikePhone ? 'tel' : (isValidCPF(digits) ? 'cpf' : 'tel'));
+    const chave = mode === 'tel' ? '+55' + digits : digits;
+    return {
+      payload: buildPixBRCode(chave, nomeLoja),
+      isPix: true,
+      label: mode === 'tel' ? 'Chave Pix (Celular +55) — Padrão oficial BC' : 'Chave Pix (CPF) — Padrão oficial BC',
+      badge: 'PIX • APONTE A CÂMERA',
+      canSwap11: true,
+      mode11: mode
+    };
+  }
+  if (digits.length === 10 && /^[\d\s()\-]+$/.test(s)) {
+    return { payload: buildPixBRCode('+55' + digits, nomeLoja), isPix: true, label: 'Chave Pix (Telefone +55) — Padrão oficial BC', badge: 'PIX • APONTE A CÂMERA', canSwap11: false };
+  }
+  return { payload: s, isPix: false, label: 'QR Code de texto/link gerado', badge: 'APONTE A CÂMERA', canSwap11: false };
+}
+
+function generateQR(force11 = null) {
+  const txt = document.getElementById('qr-texto').value.trim();
+  if (!txt) { showToast('Digite a chave Pix, @Instagram ou link primeiro!'); return; }
+  const titulo = document.getElementById('qr-titulo').value.trim() || 'Aponte a câmera';
+  const info = detectQrInput(txt, titulo, force11);
+
+  QR_LAST_STATE = { payload: info.payload, isPix: info.isPix, title: titulo, badge: info.badge, mode11: info.mode11 || null };
+
+  document.getElementById('qr-badge-out').textContent = info.badge;
+  document.getElementById('qr-title-out').textContent = titulo;
+  const box = document.getElementById('qr-canvas'); box.innerHTML = '';
+  new QRCode(box, { text: info.payload, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.M });
+
+  const prev = document.getElementById('qr-preview');
+  prev.classList.remove('hidden'); prev.classList.add('flex');
+
+  const dlBtn = document.getElementById('qr-download-btn');
+  dlBtn.classList.remove('hidden'); dlBtn.classList.add('inline-flex');
+
+  const copyBtn = document.getElementById('qr-copy-pix-btn');
+  copyBtn.classList.toggle('hidden', !info.isPix);
+
+  const detBar = document.getElementById('qr-detect-bar');
+  const detLabel = document.getElementById('qr-detect-label');
+  const swapBtn = document.getElementById('qr-swap-btn');
+  detLabel.textContent = '✓ ' + info.label;
+  detBar.classList.remove('hidden'); detBar.classList.add('flex');
+
+  if (info.canSwap11) {
+    swapBtn.textContent = info.mode11 === 'tel' ? 'Usar como CPF' : 'Usar como Celular';
+    swapBtn.classList.remove('hidden');
+  } else {
+    swapBtn.classList.add('hidden');
+  }
+  refreshIcons();
+}
+
+function swapPix11Type() {
+  const nextMode = QR_LAST_STATE.mode11 === 'tel' ? 'cpf' : 'tel';
+  generateQR(nextMode);
+  showToast(nextMode === 'cpf' ? 'Alterado para chave Pix CPF!' : 'Alterado para chave Pix Celular (+55)!');
+}
+
+function copyPixPayload() {
+  if (!QR_LAST_STATE.payload) return;
+  navigator.clipboard.writeText(QR_LAST_STATE.payload);
+  showToast('Código Pix Copia e Cola copiado!');
+}
+
+function downloadQRPng() {
+  const box = document.getElementById('qr-canvas');
+  const qrCanvas = box.querySelector('canvas');
+  const qrImg = box.querySelector('img');
+  const source = qrCanvas || qrImg;
+  if (!source) { showToast('Gere o QR Code primeiro!'); return; }
+
+  const W = 600, H = 760;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(0, 0, W, 16);
+
+  ctx.fillStyle = '#059669';
+  ctx.font = '800 20px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(QR_LAST_STATE.badge || 'APONTE A CÂMERA', W / 2, 72);
+
+  const titulo = QR_LAST_STATE.title || 'Aponte a câmera';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = titulo.length > 22 ? '800 28px "Plus Jakarta Sans", Arial, sans-serif' : '800 36px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.fillText(titulo.slice(0, 34), W / 2, 128);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(86, 166, 428, 428);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(source, 100, 180, 400, 400);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '600 18px "Plus Jakarta Sans", Arial, sans-serif';
+  ctx.fillText('Gerado grátis em itapetinganumclick.com.br', W / 2, 680);
+  ctx.fillStyle = '#10b981';
+  ctx.fillRect(0, H - 10, W, 10);
+
+  const safeName = (titulo.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qrcode').slice(0, 30);
+  const link = document.createElement('a');
+  link.download = `qrcode-${safeName}.png`;
+  link.href = c.toDataURL('image/png');
+  link.click();
+  showToast('Imagem PNG salva!');
+}
+
 function printQR() {
   const prev = document.getElementById('qr-preview');
   if (prev.classList.contains('hidden')) { showToast('Gere o QR Code primeiro!'); return; }
   triggerPrint(`<div style="display:flex;justify-content:center;padding-top:40px;">${prev.outerHTML}</div>`);
 }
+
 function calcFlex() {
   const e = parseFloat(document.getElementById('calc-etanol').value), g = parseFloat(document.getElementById('calc-gas').value);
   if (!e || !g) return;
