@@ -54,10 +54,10 @@
     .card-slide-wrap { position: relative; overflow: hidden; }
     .card-slide-item { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.65s ease-in-out; pointer-events: none; }
     .card-slide-item.active { opacity: 1; pointer-events: auto; }
-    /* Enquadramento inteligente (Horizontal preenche | Vertical usa fundo desfocado sem cortar) */
-    .smart-bg { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); object-fit: cover; filter: blur(18px) brightness(0.45); transform: scale(1.06); }
+    /* Blindagem universal de imagens (Horizontal, Vertical e Quadrada 1:1 sem cortar) */
+    .smart-bg { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); object-fit: cover; filter: blur(18px) brightness(0.45); transform: scale(1.06); pointer-events: none; }
     .smart-fg { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
-    .smart-fg.is-portrait { object-fit: contain; }
+    .smart-fg.is-smart-fit { object-fit: contain; }
     .banner-glow { box-shadow: 0 12px 36px -10px rgba(245, 158, 11, 0.35), 0 0 0 1px rgba(245, 158, 11, 0.45); }
     .tab-section { display: none; animation: fadeIn 0.24s ease-out; }
     .tab-section.active { display: block; }
@@ -286,7 +286,7 @@
             <h3 class="font-extrabold text-base flex items-center gap-2">
               <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Destaques de Itapetinga
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Parceiros verificados. Toque para pausar ou chame direto no WhatsApp.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Parceiros verificados. Toque na foto para ampliar ou chame direto no WhatsApp.</p>
           </div>
           <button onclick="openDestaqueInfo()" class="text-xs font-bold text-amber-500 hover:underline shrink-0">Quero destaque →</button>
         </div>
@@ -631,7 +631,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="party-popper" class="w-6 h-6 text-amber-500"></i> Mural de Parabéns</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque em qualquer cartão para soltar confetes ou envie sua homenagem grátis com foto da galeria.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Toque no cartão para soltar confetes, na foto para ampliar ou envie sua homenagem grátis.</p>
         </div>
         <button onclick="openSubmission('parabens')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">+ Enviar Homenagem Grátis</button>
       </div>
@@ -765,7 +765,7 @@
     </div>
   </div>
 
-  <!-- ==================== LIGHTBOX (MURAL & GALERIA DE ALUGUÉIS) ==================== -->
+  <!-- ==================== LIGHTBOX UNIVERSAL (TODOS OS CARDS) ==================== -->
   <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/92 backdrop-blur-md p-4">
     <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl text-white max-h-[92dvh] flex flex-col">
       <div class="relative bg-black flex items-center justify-center shrink-0 min-h-[240px]">
@@ -785,13 +785,13 @@
             <span>❤️</span><span id="lb-likes">0</span>
           </button>
         </div>
-        <p id="lb-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+        <p id="lb-desc" class="text-xs text-slate-300 leading-relaxed whitespace-pre-line"></p>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
           <div id="lb-author" class="text-xs font-bold text-emerald-400"></div>
           <div class="flex items-center gap-2">
             <a id="lb-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>
             <button id="lb-share-btn" onclick="shareCurrentPhoto()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs">Compartilhar</button>
-            <button onclick="reportIssue('Conteúdo no Portal: ' + (CURRENT_LB_ITEM?.Titulo || ''))" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-rose-400 text-[11px] font-bold">Solicitar remoção</button>
+            <button onclick="reportIssue('Conteúdo no Portal: ' + (CURRENT_LB_ITEM?.Titulo || CURRENT_LB_ITEM?.Nome || CURRENT_LB_ITEM?.Homenageado || ''))" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-rose-400 text-[11px] font-bold">Solicitar remoção</button>
           </div>
         </div>
       </div>
@@ -838,7 +838,10 @@ const STATE = {
   vagas: [], comercios: [], alugueis: [], profissionais: [], eventos: [],
   parabens: [], fotos: [], painel: [], cupons: [], telefones: []
 };
-const VIEW = { vagas: [], comercios: [], destaques: [], alugueis: [], alugueisHome: [], eventos: [], parabens: [] };
+const VIEW = {
+  vagas: [], comercios: [], destaques: [], alugueis: [], alugueisHome: [],
+  profissionais: [], eventos: [], parabens: [], achados: []
+};
 
 let FAVS = JSON.parse(localStorage.getItem('inc_favs_v1') || '[]');
 let LIKED_PHOTOS = JSON.parse(localStorage.getItem('inc_likes_v1') || '[]');
@@ -847,6 +850,7 @@ let CURRENT_LB_ITEM = null;
 let CURRENT_LB_MODE = 'mural';
 let CURRENT_LB_PHOTOS = [];
 let CURRENT_LB_IDX = 0;
+let CURRENT_LB_SHARE = null;
 let muralLimit = 18;
 let attachedPhotos = [];
 let currentMaxPhotos = 1;
@@ -962,37 +966,42 @@ function getItemPhotos(item, maxCount = 4) {
   });
   return rawList.slice(0, maxCount);
 }
-function handleSmartImg(img, minLandscapeRatio = 1.0) {
+
+// ==================== BLINDAGEM UNIVERSAL DE IMAGENS ====================
+// Protege fotos verticais, quadradas (1:1 de Instagram) e panorâmicas extremas sem cortar texto/rosto
+function handleSmartImg(img, minRatio = 1.22, maxRatio = 2.5) {
   if (!img || !img.naturalWidth || !img.naturalHeight) return;
   const ratio = img.naturalWidth / img.naturalHeight;
-  if (ratio < minLandscapeRatio) {
-    img.classList.add('is-portrait');
+  if (ratio < minRatio || ratio > maxRatio) {
+    img.classList.add('is-smart-fit');
   } else {
-    img.classList.remove('is-portrait');
+    img.classList.remove('is-smart-fit');
   }
 }
-function renderSmartSingleImg(src, alt, ratioThreshold = 1.0, useFallback = true) {
+function renderSmartSingleImg(src, alt, minRatio = 1.22, maxRatio = 2.5, useFallback = true) {
   const safeSrc = escapeHtml(src);
   const safeAlt = escapeHtml(alt);
-  const onErr = useFallback ? `this.src='${FALLBACK_IMG}';this.previousElementSibling.style.display='none'` : `this.parentElement.style.display='none'`;
+  const onErr = useFallback
+    ? `this.onerror=null;this.src='${FALLBACK_IMG}';if(this.previousElementSibling)this.previousElementSibling.style.display='none'`
+    : `this.onerror=null;if(this.parentElement)this.parentElement.style.display='none'`;
   return `
     <img src="${safeSrc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.display='none'" class="smart-bg" />
-    <img src="${safeSrc}" alt="${safeAlt}" loading="lazy" decoding="async" onload="handleSmartImg(this, ${ratioThreshold})" onerror="${onErr}" class="smart-fg" />`;
+    <img src="${safeSrc}" alt="${safeAlt}" loading="lazy" decoding="async" onload="handleSmartImg(this, ${minRatio}, ${maxRatio})" onerror="${onErr}" class="smart-fg" />`;
 }
-function renderCardPhotoSlider(photos, alt, heightClass, useFallback = false, showCounter = false) {
+function renderCardPhotoSlider(photos, alt, heightClass, useFallback = false, showCounter = false, minRatio = 1.22, maxRatio = 2.5) {
   const list = photos.length ? photos : (useFallback ? [FALLBACK_IMG] : []);
   if (!list.length) return '';
   if (list.length === 1) {
     return `
       <div class="card-slide-wrap w-full ${heightClass} bg-slate-900">
-        ${renderSmartSingleImg(list[0], alt, 1.0, useFallback)}
+        ${renderSmartSingleImg(list[0], alt, minRatio, maxRatio, useFallback)}
       </div>`;
   }
   return `
     <div class="card-slide-wrap w-full ${heightClass} bg-slate-900" data-slider="1" data-slide-idx="0" data-slide-total="${list.length}">
       ${list.map((src, i) => `
         <div class="card-slide-item ${i === 0 ? 'active' : ''}">
-          ${renderSmartSingleImg(src, alt, 1.0, true)}
+          ${renderSmartSingleImg(src, alt, minRatio, maxRatio, true)}
         </div>`).join('')}
       ${showCounter ? `<span data-slide-counter class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-slate-950/75 text-white text-[10px] font-extrabold backdrop-blur-sm">📷 1/${list.length}</span>` : ''}
       <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-slate-950/60 backdrop-blur-sm">
@@ -1465,7 +1474,7 @@ function renderPainelDia() {
   const sponsorLink = normalizeSmartLink(row.Link_Patrocinador, climaWaMsg);
   if (sponsorLink && isSafeUrl(sponsorLink)) document.getElementById('clima-sponsor-link').href = sponsorLink;
 
-  // BANNER MASTER PREMIUM (ATÉ 3 FOTOS + PROTEÇÃO HORIZONTAL/VERTICAL)
+  // BANNER MASTER PREMIUM (ATÉ 3 FOTOS + PROTEÇÃO HORIZONTAL/VERTICAL/QUADRADA)
   const bWrap = document.getElementById('banner-master-wrap');
   const bPhotos = getItemPhotos({
     Banner_Foto: row.Banner_Foto,
@@ -1483,7 +1492,7 @@ function renderPainelDia() {
       <div id="banner-master-slider" onmouseenter="bannerPaused=true" onmouseleave="bannerPaused=false" ontouchstart="bannerPaused=true" ontouchend="setTimeout(()=>bannerPaused=false,4000)" class="relative w-full h-[220px] sm:h-[290px] bg-slate-950 overflow-hidden">
         ${bPhotos.map((src, i) => `
           <div class="banner-slide card-slide-item ${i === 0 ? 'active' : ''}">
-            ${renderSmartSingleImg(src, row.Banner_Titulo || 'Patrocinador Oficial', 1.35, true)}
+            ${renderSmartSingleImg(src, row.Banner_Titulo || 'Patrocinador Oficial', 1.45, 3.6, true)}
           </div>`).join('')}
         <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/20 pointer-events-none"></div>
         ${bPhotos.length > 1 ? `
@@ -1590,8 +1599,8 @@ function renderDestaquesHome() {
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
     return `
       <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 ring-1 ring-emerald-500/20 overflow-hidden shadow-sm flex flex-col justify-between">
-        <div class="relative">
-          ${renderCardPhotoSlider(photos, c.Nome, 'h-36', true, false)}
+        <div onclick="openComercioLightbox('destaque', ${idx})" class="relative cursor-pointer">
+          ${renderCardPhotoSlider(photos, c.Nome, 'h-36', true, photos.length > 1, 1.22, 2.5)}
           <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
           ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 z-10 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
         </div>
@@ -1632,7 +1641,7 @@ function renderAlugueisHome() {
     return `
       <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-teal-500/60 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden shadow-sm flex flex-col justify-between">
         <div onclick="openAluguelLightbox('home', ${idx})" class="relative cursor-pointer">
-          ${renderCardPhotoSlider(photos, a.Titulo, 'h-36', true, true)}
+          ${renderCardPhotoSlider(photos, a.Titulo, 'h-36', true, true, 1.22, 2.5)}
           <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-teal-500 text-slate-950 text-[10px] font-extrabold shadow">${escapeHtml(a.Tipo_Imovel || 'Aluguel')}</span>
         </div>
         <div class="p-3.5 space-y-1.5 flex-1">
@@ -1683,7 +1692,7 @@ function renderAlugueis() {
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-teal-500/60 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
         <div onclick="openAluguelLightbox('guia', ${idx})" class="relative cursor-pointer">
-          ${renderCardPhotoSlider(photos, a.Titulo, 'h-48', true, true)}
+          ${renderCardPhotoSlider(photos, a.Titulo, 'h-48', true, true, 1.22, 2.5)}
           <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-lg bg-teal-500 text-slate-950 text-[10px] font-extrabold shadow">${escapeHtml(a.Tipo_Imovel || 'Aluguel')}</span>
           ${dest ? `<span class="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>` : ''}
         </div>
@@ -1734,10 +1743,12 @@ function renderMuralHome() {
     const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
     return `
       <div onclick="openLightbox(${idx})" class="snap-card cursor-pointer w-44 sm:w-52 shrink-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
-        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" decoding="async" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
-        <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
-        <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
+        <div class="card-slide-wrap w-full h-56 bg-slate-900">
+          ${renderSmartSingleImg(img, f.Titulo || 'Mural da Galera', 0.62, 1.15, true)}
+        </div>
+        <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent pointer-events-none"></div>
+        <div class="absolute top-2 right-2 z-[3] px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 z-[3] text-white">
           <div class="text-[10px] font-bold text-emerald-300 truncate">${escapeHtml(f.Local_Evento || f.Tipo || 'Itapetinga')}</div>
           <div class="text-xs font-extrabold truncate">${escapeHtml(f.Titulo)}</div>
           <div class="text-[10px] text-slate-300 truncate">${escapeHtml(f.Autor_Ou_Contato || '')}</div>
@@ -1748,7 +1759,7 @@ function renderMuralHome() {
   setupAutoMarquee('home-mural-row', 0.45);
 }
 
-// GALERIA ESTILO CELULAR (ESTÁTICA)
+// GALERIA ESTILO CELULAR (ESTÁTICA + BLINDAGEM DE ENQUADRAMENTO)
 function renderMuralGalera() {
   const photos = getMuralPhotos();
   const grid = document.getElementById('mural-grid');
@@ -1763,9 +1774,11 @@ function renderMuralGalera() {
     const likes = Number(f.Curtidas) || 0;
     return `
       <div onclick="openLightbox(${idx})" class="cursor-pointer aspect-square rounded-lg sm:rounded-xl overflow-hidden bg-slate-900 border border-slate-200/60 dark:border-slate-800 relative group">
-        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-        ${likes > 0 ? `<div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-slate-950/65 text-white text-[9px] font-bold">❤️ ${likes}</div>` : ''}
-        <div class="hidden sm:flex absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-2 opacity-0 group-hover:opacity-100 transition">
+        <div class="card-slide-wrap w-full h-full bg-slate-900">
+          ${renderSmartSingleImg(img, f.Titulo || 'Mural da Galera', 0.78, 1.32, true)}
+        </div>
+        ${likes > 0 ? `<div class="absolute top-1.5 right-1.5 z-[3] px-1.5 py-0.5 rounded-full bg-slate-950/65 text-white text-[9px] font-bold">❤️ ${likes}</div>` : ''}
+        <div class="hidden sm:flex absolute inset-x-0 bottom-0 z-[3] bg-gradient-to-t from-slate-950/85 to-transparent p-2 opacity-0 group-hover:opacity-100 transition">
           <div class="text-[11px] font-bold text-white truncate">${escapeHtml(f.Titulo)}</div>
         </div>
       </div>`;
@@ -1773,7 +1786,7 @@ function renderMuralGalera() {
   moreBtn.classList.toggle('hidden', photos.length <= muralLimit);
 }
 
-// ==================== LIGHTBOX UNIFICADO (MURAL + GALERIA 6 FOTOS ALUGUEL) ====================
+// ==================== LIGHTBOX UNIVERSAL (TODOS OS CARDS) ====================
 function updateLightboxNav() {
   const img = document.getElementById('lb-img');
   const counter = document.getElementById('lb-counter');
@@ -1781,6 +1794,7 @@ function updateLightboxNav() {
   const next = document.getElementById('lb-next');
   const total = CURRENT_LB_PHOTOS.length;
 
+  img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
   img.src = CURRENT_LB_PHOTOS[CURRENT_LB_IDX] || FALLBACK_IMG;
   const multi = total > 1;
   counter.classList.toggle('hidden', !multi);
@@ -1793,61 +1807,33 @@ function stepLightboxPhoto(dir) {
   CURRENT_LB_IDX = (CURRENT_LB_IDX + dir + CURRENT_LB_PHOTOS.length) % CURRENT_LB_PHOTOS.length;
   updateLightboxNav();
 }
-function openLightbox(idx) {
-  const item = getMuralPhotos()[idx];
-  if (!item) return;
-  CURRENT_LB_MODE = 'mural';
-  CURRENT_LB_ITEM = item;
-  CURRENT_LB_PHOTOS = [normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG];
+function showUniversalLightbox({ mode, item, photos, local, title, desc, authorHtml, authorText, showLike, likes, waUrl, onWaClick, shareInfo }) {
+  CURRENT_LB_MODE = mode || 'generic';
+  CURRENT_LB_ITEM = item || null;
+  CURRENT_LB_PHOTOS = (photos && photos.length) ? photos : [FALLBACK_IMG];
   CURRENT_LB_IDX = 0;
+  CURRENT_LB_SHARE = shareInfo || null;
 
-  document.getElementById('lb-local').textContent = item.Local_Evento || item.Tipo || 'Itapetinga - BA';
-  document.getElementById('lb-title').textContent = item.Titulo || '';
-  document.getElementById('lb-desc').textContent = item.Descricao || '';
-  document.getElementById('lb-likes').textContent = Number(item.Curtidas) || 0;
-  document.getElementById('lb-like-btn').classList.remove('hidden');
-  document.getElementById('lb-wa-btn').classList.add('hidden');
+  document.getElementById('lb-local').textContent = local || 'Itapetinga - BA';
+  document.getElementById('lb-title').textContent = title || '';
+  document.getElementById('lb-desc').textContent = desc || '';
 
-  const autor = String(item.Autor_Ou_Contato || '').trim();
-  const authBox = document.getElementById('lb-author');
-  if (autor.startsWith('@')) {
-    authBox.innerHTML = `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" rel="noopener noreferrer" class="hover:underline">📸 Seguir ${escapeHtml(autor)}</a>`;
+  const likeBtn = document.getElementById('lb-like-btn');
+  if (showLike) {
+    document.getElementById('lb-likes').textContent = Number(likes) || 0;
+    likeBtn.classList.remove('hidden');
   } else {
-    authBox.textContent = autor ? `Por ${autor}` : '';
+    likeBtn.classList.add('hidden');
   }
 
-  updateLightboxNav();
-  const m = document.getElementById('lightbox-modal');
-  m.classList.remove('hidden'); m.classList.add('flex');
-  lockScroll(true);
-  refreshIcons();
-}
-function openAluguelLightbox(source, idx) {
-  const item = (source === 'home' ? VIEW.alugueisHome : VIEW.alugueis)[idx];
-  if (!item) return;
-  CURRENT_LB_MODE = 'aluguel';
-  CURRENT_LB_ITEM = item;
-  const photos = getItemPhotos(item, 6);
-  CURRENT_LB_PHOTOS = photos.length ? photos : [FALLBACK_IMG];
-  CURRENT_LB_IDX = 0;
-
-  const specs = [
-    item.Quartos ? `${item.Quartos} quarto(s)` : '',
-    item.Banheiros ? `${item.Banheiros} banheiro(s)` : '',
-    item.Garagem ? `Garagem: ${item.Garagem}` : ''
-  ].filter(Boolean).join(' • ');
-
-  document.getElementById('lb-local').textContent = `${item.Tipo_Imovel || 'Aluguel'} • ${item.Bairro || 'Itapetinga'}`;
-  document.getElementById('lb-title').textContent = `${item.Titulo} — ${formatRentPrice(item.Valor)}/mês`;
-  document.getElementById('lb-desc').textContent = [specs, item.Descricao].filter(Boolean).join('\n');
-  document.getElementById('lb-author').textContent = item.Data_Validade ? `Válido até ${item.Data_Validade}` : 'Aluguel em Itapetinga';
-  document.getElementById('lb-like-btn').classList.add('hidden');
+  const authBox = document.getElementById('lb-author');
+  if (authorHtml) authBox.innerHTML = authorHtml;
+  else authBox.textContent = authorText || '';
 
   const waBtn = document.getElementById('lb-wa-btn');
-  const waUrl = buildWhatsAppUrl(item.WhatsApp, `Olá! Vi o anúncio de aluguel "${item.Titulo}" (${item.Bairro || 'Itapetinga'} - ${formatRentPrice(item.Valor)}) no portal ${getSiteRefLabel()} e gostaria de mais informações.`);
-  if (waUrl) {
+  if (waUrl && isSafeUrl(waUrl)) {
     waBtn.href = waUrl;
-    waBtn.onclick = () => trackAluguelByIdx(source, idx);
+    waBtn.onclick = onWaClick || null;
     waBtn.classList.remove('hidden');
   } else {
     waBtn.classList.add('hidden');
@@ -1858,6 +1844,156 @@ function openAluguelLightbox(source, idx) {
   m.classList.remove('hidden'); m.classList.add('flex');
   lockScroll(true);
   refreshIcons();
+}
+function openLightbox(idx) {
+  const item = getMuralPhotos()[idx];
+  if (!item) return;
+  const autor = String(item.Autor_Ou_Contato || '').trim();
+  const authorHtml = autor.startsWith('@')
+    ? `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" rel="noopener noreferrer" class="hover:underline">📸 Seguir ${escapeHtml(autor)}</a>`
+    : '';
+  showUniversalLightbox({
+    mode: 'mural',
+    item,
+    photos: [normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG],
+    local: item.Local_Evento || item.Tipo || 'Itapetinga - BA',
+    title: item.Titulo || '',
+    desc: item.Descricao || '',
+    authorHtml,
+    authorText: autor ? `Por ${autor}` : '',
+    showLike: true,
+    likes: item.Curtidas,
+    shareInfo: { title: item.Titulo, text: `Olha esse clique no Mural da Galera do Itapetinga num Click: ${item.Titulo}`, url: `${CFG.DOMAIN}/#mural` }
+  });
+}
+function openComercioLightbox(source, idx) {
+  const item = (source === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx];
+  if (!item) return;
+  const photos = getItemPhotos(item, 4);
+  const open = isStoreOpenNow(item.Abre_As, item.Fecha_As, item.Dias_Funcionamento);
+  const msg = isDestaqueAtivo(item)
+    ? `Olá! Vi a ${item.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`
+    : `Olá! Encontrei a ${item.Nome} no Guia do portal ${getSiteRefLabel()} e gostaria de mais informações.`;
+  const waUrl = buildWhatsAppUrl(item.WhatsApp, msg);
+  const details = [
+    item.Etiqueta_Oferta ? `★ ${item.Etiqueta_Oferta}` : '',
+    item.Descricao || '',
+    item.Endereco ? `📍 ${item.Endereco}` : '',
+    item.Abre_As ? `⏰ ${item.Abre_As} às ${item.Fecha_As} (${item.Dias_Funcionamento || 'Seg a Sáb'})` : ''
+  ].filter(Boolean).join('\n');
+
+  showUniversalLightbox({
+    mode: 'comercio',
+    item,
+    photos,
+    local: `${item.Categoria || 'Comércio'} • ${open ? 'Aberto agora' : 'Fechado agora'}`,
+    title: item.Nome || '',
+    desc: details,
+    authorText: item.Instagram ? `Instagram: ${item.Instagram}` : 'Guia Comercial de Itapetinga',
+    waUrl,
+    onWaClick: () => trackComercioByIdx(source, idx),
+    shareInfo: { title: item.Nome, text: `🏪 Confira ${item.Nome} no Guia Comercial do Itapetinga num Click!`, url: `${CFG.DOMAIN}/#guia` }
+  });
+}
+function openAluguelLightbox(source, idx) {
+  const item = (source === 'home' ? VIEW.alugueisHome : VIEW.alugueis)[idx];
+  if (!item) return;
+  const photos = getItemPhotos(item, 6);
+  const specs = [
+    item.Quartos ? `${item.Quartos} quarto(s)` : '',
+    item.Banheiros ? `${item.Banheiros} banheiro(s)` : '',
+    item.Garagem ? `Garagem: ${item.Garagem}` : ''
+  ].filter(Boolean).join(' • ');
+  const waUrl = buildWhatsAppUrl(item.WhatsApp, `Olá! Vi o anúncio de aluguel "${item.Titulo}" (${item.Bairro || 'Itapetinga'} - ${formatRentPrice(item.Valor)}) no portal ${getSiteRefLabel()} e gostaria de mais informações.`);
+
+  showUniversalLightbox({
+    mode: 'aluguel',
+    item,
+    photos,
+    local: `${item.Tipo_Imovel || 'Aluguel'} • ${item.Bairro || 'Itapetinga'}`,
+    title: `${item.Titulo} — ${formatRentPrice(item.Valor)}/mês`,
+    desc: [specs, item.Descricao].filter(Boolean).join('\n'),
+    authorText: item.Data_Validade ? `Válido até ${item.Data_Validade}` : 'Aluguel em Itapetinga',
+    waUrl,
+    onWaClick: () => trackAluguelByIdx(source, idx),
+    shareInfo: { title: item.Titulo, text: `🏠 Aluguel em Itapetinga: ${item.Titulo} (${item.Bairro || ''}) — ${formatRentPrice(item.Valor)}/mês`, url: `${CFG.DOMAIN}/#alugueis` }
+  });
+}
+function openEventoLightbox(idx) {
+  const ev = VIEW.eventos[idx];
+  if (!ev) return;
+  const foto = normalizeDriveImage(ev.Link_Foto);
+  const waUrl = buildWhatsAppUrl(ev.WhatsApp_Info, `Olá! Vi o evento "${ev.Titulo}" na Agenda do portal ${getSiteRefLabel()} e gostaria de mais informações.`);
+  const details = [
+    `📅 ${ev.Data_Evento || ''}${ev.Horario ? ' às ' + ev.Horario : ''}`,
+    ev.Local ? `📍 ${ev.Local}` : '',
+    ev.Preco ? `🎟️ ${ev.Preco}` : '',
+    ev.Descricao || ''
+  ].filter(Boolean).join('\n');
+
+  showUniversalLightbox({
+    mode: 'evento',
+    item: ev,
+    photos: foto ? [foto] : [FALLBACK_IMG],
+    local: ev.Categoria || 'Agenda de Itapetinga',
+    title: ev.Titulo || '',
+    desc: details,
+    authorText: 'Agenda do Fim de Semana',
+    waUrl,
+    shareInfo: { title: ev.Titulo, text: `🎉 Evento em Itapetinga: ${ev.Titulo} (${ev.Data_Evento}) em ${ev.Local}`, url: `${CFG.DOMAIN}/#agenda` }
+  });
+}
+function openParabensLightbox(idx) {
+  const p = VIEW.parabens[idx];
+  if (!p) return;
+  const foto = normalizeDriveImage(p.Link_Foto);
+  showUniversalLightbox({
+    mode: 'parabens',
+    item: p,
+    photos: foto ? [foto] : [FALLBACK_IMG],
+    local: '🎉 Mural de Parabéns',
+    title: p.Homenageado || '',
+    desc: `"${p.Mensagem || ''}"`,
+    authorText: `De: ${p.De_Quem || 'Comunidade'}`,
+    shareInfo: { title: 'Parabéns!', text: `🎉 Olha a homenagem para ${p.Homenageado} no Itapetinga num Click!`, url: `${CFG.DOMAIN}/#parabens` }
+  });
+}
+function openAchadoLightbox(idx) {
+  const f = VIEW.achados[idx];
+  if (!f) return;
+  const foto = normalizeDriveImage(f.Link_Foto);
+  const isPhone = /^\d{8,}$/.test(String(f.Autor_Ou_Contato || '').replace(/\D/g, ''));
+  const waUrl = isPhone ? buildWhatsAppUrl(f.Autor_Ou_Contato, `Olá! Vi o aviso sobre "${f.Titulo}" no portal ${getSiteRefLabel()} e estou entrando em contato.`) : '';
+
+  showUniversalLightbox({
+    mode: 'achado',
+    item: f,
+    photos: foto ? [foto] : [FALLBACK_IMG],
+    local: f.Tipo || 'Pets & Achados',
+    title: f.Titulo || '',
+    desc: f.Descricao || '',
+    authorText: f.Autor_Ou_Contato ? `Contato: ${f.Autor_Ou_Contato}` : 'Utilidade Pública',
+    waUrl,
+    shareInfo: { title: f.Titulo, text: `🐾 Aviso em Itapetinga (${f.Tipo}): ${f.Titulo}`, url: `${CFG.DOMAIN}/#cidade` }
+  });
+}
+function openProfLightbox(idx) {
+  const p = VIEW.profissionais[idx];
+  if (!p) return;
+  const foto = normalizeDriveImage(p.Link_Foto);
+  const waUrl = buildWhatsAppUrl(p.WhatsApp, `Olá! Vi seu serviço de ${p.Profissao || 'profissional'} no portal ${getSiteRefLabel()} e gostaria de um orçamento.`);
+
+  showUniversalLightbox({
+    mode: 'profissional',
+    item: p,
+    photos: foto ? [foto] : [FALLBACK_IMG],
+    local: `${p.Profissao || 'Profissional'} • ${p.Bairro || 'Itapetinga'}`,
+    title: p.Nome || '',
+    desc: p.Descricao_Servico || '',
+    authorText: 'Profissionais de Itapetinga',
+    waUrl,
+    shareInfo: { title: p.Profissao, text: `🛠️ Profissional em Itapetinga: ${p.Profissao} — ${p.Nome}`, url: `${CFG.DOMAIN}/#guia` }
+  });
 }
 function closeLightbox() {
   const m = document.getElementById('lightbox-modal');
@@ -1877,12 +2013,12 @@ function likeCurrentPhoto() {
   showToast('❤️ Curtida enviada!');
 }
 function shareCurrentPhoto() {
-  if (!CURRENT_LB_ITEM) return;
-  if (CURRENT_LB_MODE === 'aluguel') {
-    shareNative(CURRENT_LB_ITEM.Titulo, `🏠 Aluguel em Itapetinga: ${CURRENT_LB_ITEM.Titulo} (${CURRENT_LB_ITEM.Bairro || ''}) — ${formatRentPrice(CURRENT_LB_ITEM.Valor)}/mês`, `${CFG.DOMAIN}/#alugueis`);
-  } else {
-    shareNative(CURRENT_LB_ITEM.Titulo, `Olha esse clique no Mural da Galera do Itapetinga num Click: ${CURRENT_LB_ITEM.Titulo}`, `${CFG.DOMAIN}/#mural`);
+  if (CURRENT_LB_SHARE) {
+    shareNative(CURRENT_LB_SHARE.title, CURRENT_LB_SHARE.text, CURRENT_LB_SHARE.url);
+    return;
   }
+  if (!CURRENT_LB_ITEM) return;
+  shareNative(CURRENT_LB_ITEM.Titulo || 'Itapetinga num Click', `Confira no Itapetinga num Click!`, `${CFG.DOMAIN}/`);
 }
 
 function renderAgenda() {
@@ -1900,7 +2036,7 @@ function renderAgenda() {
     const waUrl = buildWhatsAppUrl(ev.WhatsApp_Info, `Olá! Vi o evento "${ev.Titulo}" na Agenda do portal ${getSiteRefLabel()} e gostaria de mais informações.`);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<div class="card-slide-wrap w-full h-40 bg-slate-900">${renderSmartSingleImg(foto, ev.Titulo, 1.0, false)}</div>` : ''}
+        ${foto ? `<div onclick="openEventoLightbox(${idx})" class="card-slide-wrap cursor-pointer w-full h-44 bg-slate-900">${renderSmartSingleImg(foto, ev.Titulo, 1.22, 2.5, false)}</div>` : ''}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/15 text-purple-500 text-[11px] font-bold">${escapeHtml(ev.Categoria || 'Evento')}</span>
@@ -2011,7 +2147,7 @@ function renderComercios() {
     const waUrl = buildWhatsAppUrl(c.WhatsApp, msg);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
-        ${renderCardPhotoSlider(photos, c.Nome, 'h-40', false, false)}
+        ${photos.length ? `<div onclick="openComercioLightbox('guia', ${idx})" class="cursor-pointer">${renderCardPhotoSlider(photos, c.Nome, 'h-44', false, photos.length > 1, 1.22, 2.5)}</div>` : ''}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${escapeHtml(c.Categoria || 'Comércio')}</span>
@@ -2042,16 +2178,17 @@ function renderComercios() {
 function renderProfissionais() {
   const q = (document.getElementById('prof-search').value || '').toLowerCase();
   const list = STATE.profissionais.filter(p => !q || `${p.Nome} ${p.Profissao} ${p.Bairro} ${p.Descricao_Servico}`.toLowerCase().includes(q));
-  document.getElementById('prof-grid').innerHTML = list.map(p => {
+  VIEW.profissionais = list;
+  document.getElementById('prof-grid').innerHTML = list.map((p, idx) => {
     const waUrl = buildWhatsAppUrl(p.WhatsApp, `Olá! Vi seu serviço de ${p.Profissao || 'profissional'} no portal ${getSiteRefLabel()} e gostaria de um orçamento.`);
     const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
         <div class="flex items-start gap-3">
-          ${foto ? `<img src="${escapeHtml(foto)}" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : ''}
-          <div class="space-y-1">
+          ${foto ? `<div onclick="openProfLightbox(${idx})" class="card-slide-wrap cursor-pointer w-14 h-14 rounded-xl bg-slate-900 shrink-0">${renderSmartSingleImg(foto, p.Nome, 0.8, 1.3, false)}</div>` : ''}
+          <div class="space-y-1 min-w-0">
             <span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-500 text-[11px] font-bold">${escapeHtml(p.Profissao)}</span>
-            <h3 class="font-extrabold text-base">${escapeHtml(p.Nome)}</h3>
+            <h3 class="font-extrabold text-base truncate">${escapeHtml(p.Nome)}</h3>
             <div class="text-xs text-slate-500">📍 ${escapeHtml(p.Bairro || 'Itapetinga')}</div>
           </div>
         </div>
@@ -2087,7 +2224,7 @@ function renderParabens() {
     const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div onclick="fireConfetti()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-rose-500/10 dark:from-amber-500/10 dark:via-slate-900 dark:to-rose-500/10 border border-amber-500/30 p-5 flex flex-col justify-between gap-4 hover:scale-[1.01] transition shadow-sm">
-        ${foto ? `<div class="card-slide-wrap w-full h-48 rounded-xl bg-slate-900">${renderSmartSingleImg(foto, p.Homenageado, 1.0, false)}</div>` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
+        ${foto ? `<div onclick="event.stopPropagation(); openParabensLightbox(${idx})" class="card-slide-wrap w-full h-48 rounded-xl bg-slate-900">${renderSmartSingleImg(foto, p.Homenageado, 1.22, 2.5, false)}</div>` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
         <div class="space-y-1.5">
           <div class="text-[11px] font-extrabold uppercase text-amber-500">Toque p/ Soltar Confetes</div>
           <h3 class="text-lg font-extrabold">${escapeHtml(p.Homenageado)}</h3>
@@ -2103,13 +2240,14 @@ function renderParabens() {
 
 function renderAchados() {
   const list = STATE.fotos.filter(f => ['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
-  document.getElementById('achados-grid').innerHTML = list.map(f => {
+  VIEW.achados = list;
+  document.getElementById('achados-grid').innerHTML = list.map((f, idx) => {
     const foto = normalizeDriveImage(f.Link_Foto);
     const isPhone = /^\d{8,}$/.test(String(f.Autor_Ou_Contato || '').replace(/\D/g, ''));
     const waUrl = isPhone ? buildWhatsAppUrl(f.Autor_Ou_Contato, `Olá! Vi o aviso sobre "${f.Titulo}" no portal ${getSiteRefLabel()} e estou entrando em contato.`) : '';
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<div class="card-slide-wrap w-full h-44 bg-slate-900">${renderSmartSingleImg(foto, f.Titulo, 1.0, false)}</div>` : ''}
+        ${foto ? `<div onclick="openAchadoLightbox(${idx})" class="card-slide-wrap cursor-pointer w-full h-44 bg-slate-900">${renderSmartSingleImg(foto, f.Titulo, 1.22, 2.5, false)}</div>` : ''}
         <div class="p-4 space-y-2">
           <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${f.Tipo === 'Pet Perdido' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500'}">${escapeHtml(f.Tipo)}</span>
           <h4 class="font-extrabold text-sm">${escapeHtml(f.Titulo)}</h4>
