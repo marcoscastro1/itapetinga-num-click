@@ -1,4 +1,4 @@
-const CACHE_NAME = 'itapetinga-click-v1.2.2';
+const CACHE_NAME = 'itapetinga-click-v2.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
