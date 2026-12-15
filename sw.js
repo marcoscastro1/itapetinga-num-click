@@ -1,4 +1,4 @@
-const CACHE_NAME = 'itapetinga-click-v1.1.0';
+const CACHE_NAME = 'itapetinga-click-v1.2.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -26,7 +26,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Sempre buscar na rede dados ao vivo (Google Sheets, Clima, Mapas)
   if (url.includes('docs.google.com') || url.includes('open-meteo.com') || url.includes('openstreetmap.org')) {
     event.respondWith(fetch(event.request));
     return;

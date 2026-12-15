@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Itapetinga num Click — Vagas, Guia, Agenda, Mural e Ferramentas</title>
-  <meta name="description" content="O Super App de Itapetinga: vagas de emprego, farmácia de plantão, guia comercial ao vivo, agenda do fim de semana, mural da galera e 7 ferramentas grátis." />
+  <title>Itapetinga num Click — Vagas, Guia, Aluguéis, Agenda e Ferramentas</title>
+  <meta name="description" content="O Super App de Itapetinga: vagas de emprego, aluguéis de casas, farmácia de plantão, guia comercial ao vivo, agenda do fim de semana, mural da galera e 7 ferramentas grátis." />
   <meta name="theme-color" content="#0f172a" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://itapetinganumclick.com.br/" />
   <meta property="og:title" content="Itapetinga num Click — O Super App da Cidade" />
-  <meta property="og:description" content="Vagas, farmácia de plantão, agenda do fim de semana, mural de fotos, guia comercial e currículo PDF grátis." />
+  <meta property="og:description" content="Vagas, aluguéis, farmácia de plantão, agenda do fim de semana, mural de fotos, guia comercial e currículo PDF grátis." />
   <meta property="og:image" content="https://itapetinganumclick.com.br/og-cover.png" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -52,8 +52,13 @@
     .snap-card { scroll-snap-align: start; }
     .marquee-active { scroll-snap-type: none !important; scroll-behavior: auto !important; }
     .card-slide-wrap { position: relative; overflow: hidden; }
-    .card-slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.65s ease-in-out; }
-    .card-slide-img.active { opacity: 1; }
+    .card-slide-item { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.65s ease-in-out; pointer-events: none; }
+    .card-slide-item.active { opacity: 1; pointer-events: auto; }
+    /* Enquadramento inteligente (Horizontal preenche | Vertical usa fundo desfocado sem cortar) */
+    .smart-bg { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); object-fit: cover; filter: blur(18px) brightness(0.45); transform: scale(1.06); }
+    .smart-fg { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .smart-fg.is-portrait { object-fit: contain; }
+    .banner-glow { box-shadow: 0 12px 36px -10px rgba(245, 158, 11, 0.35), 0 0 0 1px rgba(245, 158, 11, 0.45); }
     .tab-section { display: none; animation: fadeIn 0.24s ease-out; }
     .tab-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -96,7 +101,7 @@
       <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-800">
         <button data-nav="inicio" onclick="switchTab('inicio')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Início</button>
         <button data-nav="vagas" onclick="switchTab('vagas')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Vagas</button>
-        <button data-nav="guia" onclick="switchTab('guia')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Guia & Cupons</button>
+        <button data-nav="guia" onclick="switchTab('guia')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Guia & Aluguéis</button>
         <button data-nav="agenda" onclick="switchTab('agenda')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Agenda</button>
         <button data-nav="ferramentas" onclick="switchTab('ferramentas')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Ferramentas</button>
         <button data-nav="parabens" onclick="switchTab('parabens')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Parabéns</button>
@@ -140,7 +145,7 @@
               Olá, Itapetinga! <span class="text-emerald-400">Tudo num click.</span>
             </h1>
             <p id="aviso-dia-text" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Pesquise vagas, lojas, serviços ou eventos de uma vez. Tudo atualizado pela comunidade.
+              Pesquise vagas, casas para alugar, lojas, serviços ou eventos de uma vez. Tudo atualizado pela comunidade.
             </p>
           </div>
 
@@ -157,7 +162,7 @@
               </div>
               <span id="weather-rain" class="text-[11px] text-sky-300 font-semibold shrink-0">💧 --%</span>
             </div>
-            <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openDestaqueInfo();}" target="_blank" rel="noopener noreferrer" class="group mt-0.5 flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-400/20 to-amber-400/20 hover:from-emerald-500/35 hover:to-amber-400/30 border border-emerald-400/45 shadow-sm transition">
+            <a id="clima-sponsor-link" href="#" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); openDestaqueInfo();}else{trackClimaClick();}" target="_blank" rel="noopener noreferrer" class="group mt-0.5 flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-400/20 to-amber-400/20 hover:from-emerald-500/35 hover:to-amber-400/30 border border-emerald-400/45 shadow-sm transition">
               <div class="min-w-0">
                 <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1">
                   <span>★ Oferecimento</span>
@@ -175,7 +180,7 @@
         <div class="relative z-10">
           <div class="relative flex items-center">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
-            <input id="global-search" oninput="renderGlobalSearch()" type="text" placeholder="O que você procura? Ex: eletricista, pizza, vendedor, show..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-slate-900/95 border border-white/20 focus:border-emerald-400 text-sm text-white placeholder-slate-300 outline-none transition" />
+            <input id="global-search" oninput="renderGlobalSearch()" type="text" placeholder="O que você procura? Ex: aluguel, eletricista, pizza, vendedor, show..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 focus:bg-slate-900/95 border border-white/20 focus:border-emerald-400 text-sm text-white placeholder-slate-300 outline-none transition" />
             <button id="global-search-clear" onclick="clearGlobalSearch()" class="hidden absolute right-3 p-1 rounded-lg text-slate-300 hover:text-white">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
@@ -184,6 +189,7 @@
         </div>
       </div>
 
+      <!-- BANNER MASTER (DESTAQUE PAGO — ATÉ 3 FOTOS) -->
       <div id="banner-master-wrap" class="hidden"></div>
 
       <!-- Farmácia de Plantão + Resumo -->
@@ -202,7 +208,7 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <a id="farmacia-rota-btn" href="#" target="_blank" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition">
+            <a id="farmacia-rota-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition">
               <i data-lucide="navigation" class="w-4 h-4 text-emerald-500"></i><span>Rota</span>
             </a>
             <a id="farmacia-tel-btn" href="#" class="hidden items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition shadow-sm">
@@ -218,18 +224,22 @@
               <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Como funciona
             </button>
           </div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <button onclick="switchTab('vagas')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
-              <div id="stat-vagas" class="text-xl font-extrabold text-emerald-500">-</div>
-              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Vagas</div>
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <button onclick="switchTab('vagas')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-emerald-500/15 transition">
+              <div id="stat-vagas" class="text-lg font-extrabold text-emerald-500">-</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Vagas</div>
             </button>
-            <button onclick="switchTab('guia')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-sky-500/15 transition">
-              <div id="stat-comercios" class="text-xl font-extrabold text-sky-500">-</div>
-              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lojas</div>
+            <button onclick="switchTab('guia'); switchGuiaSub('comercios')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-sky-500/15 transition">
+              <div id="stat-comercios" class="text-lg font-extrabold text-sky-500">-</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Lojas</div>
             </button>
-            <button onclick="switchTab('agenda')" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/15 transition">
-              <div id="stat-eventos" class="text-xl font-extrabold text-amber-500">-</div>
-              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Eventos</div>
+            <button onclick="switchTab('guia'); switchGuiaSub('alugueis')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-teal-500/15 transition">
+              <div id="stat-alugueis" class="text-lg font-extrabold text-teal-400">-</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Aluguéis</div>
+            </button>
+            <button onclick="switchTab('agenda')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-amber-500/15 transition">
+              <div id="stat-eventos" class="text-lg font-extrabold text-amber-500">-</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Eventos</div>
             </button>
           </div>
         </div>
@@ -246,21 +256,21 @@
             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="briefcase" class="w-5 h-5"></i></div>
             <span class="text-xs font-bold">Vagas</span>
           </button>
+          <button onclick="switchTab('guia'); switchGuiaSub('alugueis')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500/60 flex flex-col items-center gap-2 transition shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-teal-500/15 text-teal-500 flex items-center justify-center"><i data-lucide="home" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Aluguéis</span>
+          </button>
+          <button onclick="switchTab('guia'); switchGuiaSub('comercios')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i data-lucide="store" class="w-5 h-5"></i></div>
+            <span class="text-xs font-bold">Comércios</span>
+          </button>
           <button onclick="switchTab('ferramentas'); openTool('curriculo')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
             <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center"><i data-lucide="file-text" class="w-5 h-5"></i></div>
             <span class="text-xs font-bold">Currículo PDF</span>
           </button>
-          <button onclick="switchTab('guia')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center"><i data-lucide="store" class="w-5 h-5"></i></div>
-            <span class="text-xs font-bold">Comércios</span>
-          </button>
           <button onclick="switchTab('agenda')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
             <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
             <span class="text-xs font-bold">Agenda</span>
-          </button>
-          <button onclick="switchTab('parabens')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center"><i data-lucide="party-popper" class="w-5 h-5"></i></div>
-            <span class="text-xs font-bold">Parabéns</span>
           </button>
           <button onclick="switchTab('cidade'); switchCidadeSub('telefones')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 flex flex-col items-center gap-2 transition shadow-sm">
             <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center"><i data-lucide="phone-call" class="w-5 h-5"></i></div>
@@ -281,6 +291,23 @@
           <button onclick="openDestaqueInfo()" class="text-xs font-bold text-amber-500 hover:underline shrink-0">Quero destaque →</button>
         </div>
         <div id="home-destaques-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
+      </div>
+
+      <!-- Aluguéis em Destaque na Home -->
+      <div id="home-alugueis-section" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base flex items-center gap-2">
+              <i data-lucide="home" class="w-4 h-4 text-teal-500"></i> Casas & Aluguéis em Itapetinga
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Casas, kitnets e pontos comerciais disponíveis para alugar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('guia'); switchGuiaSub('alugueis')" class="text-xs font-bold text-emerald-500 hover:underline">Ver todos →</button>
+            <button onclick="openSubmission('aluguel')" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-extrabold text-xs transition">+ Anunciar</button>
+          </div>
+        </div>
+        <div id="home-alugueis-row" class="flex gap-3.5 overflow-x-auto hide-scroll snap-row pb-2"></div>
       </div>
 
       <!-- Mural da Galera -->
@@ -334,8 +361,8 @@
       <!-- CTA Anuncie / Destaque -->
       <div class="rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
         <div>
-          <h3 class="text-lg font-extrabold">Quer divulgar sua loja, vaga ou evento em Itapetinga?</h3>
-          <p class="text-xs sm:text-sm text-emerald-50 mt-0.5">O cadastro simples é 100% gratuito direto pelo site. Para aparecer na vitrine da Home, conheça o plano Destaque.</p>
+          <h3 class="text-lg font-extrabold">Quer divulgar sua loja, imóvel para alugar, vaga ou evento?</h3>
+          <p class="text-xs sm:text-sm text-emerald-50 mt-0.5">O cadastro simples é 100% gratuito direto pelo site. Para aparecer no Banner Master ou na vitrine, conheça o plano Destaque.</p>
         </div>
         <div class="flex flex-wrap gap-2 shrink-0">
           <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-extrabold text-xs hover:bg-emerald-50 transition shadow">
@@ -377,18 +404,22 @@
       <div id="vagas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== ABA 3: GUIA, PROFISSIONAIS & CUPONS ==================== -->
+    <!-- ==================== ABA 3: GUIA, PROFISSIONAIS, ALUGUÉIS & CUPONS ==================== -->
     <section id="tab-guia" class="tab-section space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="store" class="w-6 h-6 text-emerald-500"></i> Guia Comercial & Serviços</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Ative "Aberto Agora" para ver quem atende hoje, trace a rota no GPS ou toque no cupom para copiar.</p>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2"><i data-lucide="store" class="w-6 h-6 text-emerald-500"></i> Guia Comercial, Serviços & Aluguéis</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Encontre lojas abertas agora, profissionais autônomos, imóveis para alugar e cupons.</p>
         </div>
-        <button onclick="openSubmission('comercio')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition self-start sm:self-auto">+ Cadastrar Comércio</button>
+        <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+          <button onclick="openSubmission('aluguel')" class="px-3.5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-slate-950 font-extrabold text-xs transition">+ Anunciar Aluguel</button>
+          <button onclick="openSubmission('comercio')" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition">+ Cadastrar Comércio</button>
+        </div>
       </div>
 
       <div class="flex gap-2 overflow-x-auto hide-scroll pb-1">
         <button onclick="switchGuiaSub('comercios')" id="sub-btn-comercios" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0">Comércios</button>
+        <button onclick="switchGuiaSub('alugueis')" id="sub-btn-alugueis" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">🏠 Aluguéis</button>
         <button onclick="switchGuiaSub('profissionais')" id="sub-btn-profissionais" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Profissionais (Zap)</button>
         <button onclick="switchGuiaSub('cupons')" id="sub-btn-cupons" class="guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0">Clube de Cupons</button>
       </div>
@@ -406,6 +437,29 @@
           <button id="comercio-fav-filter" onclick="toggleFavFilter('comercio')" title="Ver só favoritos" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">❤️</button>
         </div>
         <div id="comercios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- SUB-ABA: ALUGUÉIS (ATÉ 6 FOTOS) -->
+      <div id="guia-sub-alugueis" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <input id="aluguel-search" oninput="renderAlugueis()" type="text" placeholder="Buscar por bairro (ex: Centro, Morumbi, Clodoaldo)..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-teal-500" />
+          <select id="aluguel-tipo" onchange="renderAlugueis()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option value="">Todos os Tipos</option>
+            <option value="Casa">Casa</option>
+            <option value="Kitnet">Kitnet</option>
+            <option value="Apartamento">Apartamento</option>
+            <option value="Ponto Comercial">Ponto Comercial</option>
+            <option value="Quarto / Cômodo">Quarto / Cômodo</option>
+          </select>
+          <select id="aluguel-preco" onchange="renderAlugueis()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">
+            <option value="">Qualquer Valor</option>
+            <option value="700">Até R$ 700/mês</option>
+            <option value="1200">Até R$ 1.200/mês</option>
+            <option value="2000">Até R$ 2.000/mês</option>
+            <option value="2001">Acima de R$ 2.000</option>
+          </select>
+        </div>
+        <div id="alugueis-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
       <div id="guia-sub-profissionais" class="hidden space-y-4">
@@ -626,11 +680,11 @@
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
         <div class="font-extrabold text-sm text-slate-900 dark:text-slate-100">Itapetinga <span class="text-emerald-500">num Click</span></div>
-        <div>Portal comunitário de utilidade pública, vagas e guia local de Itapetinga - BA.</div>
+        <div>Portal comunitário de utilidade pública, vagas, aluguéis e guia local de Itapetinga - BA.</div>
       </div>
       <div class="flex flex-wrap items-center gap-4 font-semibold">
-        <a id="footer-insta" href="https://instagram.com/itapetinganumclick" target="_blank" class="hover:text-emerald-500">@itapetinganumclick</a>
-        <a id="footer-email" href="mailto:contato@itapetinganumclick.com.br" class="hover:text-emerald-500">contato@itapetinganumclick.com.br</a>
+        <a id="footer-insta" href="https://instagram.com/itapetinganumclick" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-500">@itapetinganumclick</a>
+        <a id="footer-email" href="mailto:contato@itapetinganumclick.com.br" onclick="handleEmailClick(event)" class="hover:text-emerald-500">contato@itapetinganumclick.com.br</a>
         <button onclick="openLegalModal()" class="hover:text-emerald-500">Termos & Privacidade (LGPD)</button>
         <button onclick="reportIssue('Solicitação de Remoção / Contato')" class="hover:text-rose-500">Solicitar Remoção</button>
       </div>
@@ -665,18 +719,21 @@
           <button onclick="closeSubmissionModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="openSubmission('vaga')" data-mtype="vaga" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Vaga</button>
-          <button type="button" onclick="openSubmission('comercio')" data-mtype="comercio" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Comércio</button>
-          <button type="button" onclick="openSubmission('profissional')" data-mtype="profissional" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Profissional</button>
-          <button type="button" onclick="openSubmission('evento')" data-mtype="evento" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Evento</button>
-          <button type="button" onclick="openSubmission('parabens')" data-mtype="parabens" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Parabéns</button>
-          <button type="button" onclick="openSubmission('foto')" data-mtype="foto" class="mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center transition">Foto / Pet</button>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="openSubmission('vaga')" data-mtype="vaga" class="mtype-btn flex-1 min-w-[28%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Vaga</button>
+          <button type="button" onclick="openSubmission('comercio')" data-mtype="comercio" class="mtype-btn flex-1 min-w-[28%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Comércio</button>
+          <button type="button" onclick="openSubmission('aluguel')" data-mtype="aluguel" class="mtype-btn flex-1 min-w-[28%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">🏠 Aluguel</button>
+          <button type="button" onclick="openSubmission('profissional')" data-mtype="profissional" class="mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Serviço</button>
+          <button type="button" onclick="openSubmission('evento')" data-mtype="evento" class="mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Evento</button>
+          <button type="button" onclick="openSubmission('parabens')" data-mtype="parabens" class="mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Parabéns</button>
+          <button type="button" onclick="openSubmission('foto')" data-mtype="foto" class="mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-bold text-center transition">Foto/Pet</button>
         </div>
       </div>
 
       <form id="submission-form" onsubmit="handleSubmissionSubmit(event)" class="p-5 pt-4 space-y-3 overflow-y-auto custom-scroll flex-1">
         <input type="hidden" id="sub-type" value="comercio" />
+        <!-- Campo invisível anti-bot (Honeypot) -->
+        <input type="text" name="website_hp" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
         <div id="modal-fields" class="space-y-3"></div>
 
         <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
@@ -696,12 +753,15 @@
     </div>
   </div>
 
-  <!-- ==================== LIGHTBOX ==================== -->
+  <!-- ==================== LIGHTBOX (MURAL & GALERIA DE ALUGUÉIS) ==================== -->
   <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/92 backdrop-blur-md p-4">
     <div class="w-full max-w-xl rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl text-white max-h-[92dvh] flex flex-col">
-      <div class="relative bg-black flex items-center justify-center shrink-0">
+      <div class="relative bg-black flex items-center justify-center shrink-0 min-h-[240px]">
         <img id="lb-img" src="" alt="" class="max-h-[55dvh] w-full object-contain" />
         <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <span id="lb-counter" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 text-white text-[11px] font-extrabold">1 / 1</span>
+        <button id="lb-prev" onclick="stepLightboxPhoto(-1)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <button id="lb-next" onclick="stepLightboxPhoto(1)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-slate-950/75 hover:bg-slate-900 text-white"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3 overflow-y-auto custom-scroll">
         <div class="flex items-start justify-between gap-3">
@@ -717,8 +777,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
           <div id="lb-author" class="text-xs font-bold text-emerald-400"></div>
           <div class="flex items-center gap-2">
-            <button onclick="shareCurrentPhoto()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Compartilhar</button>
-            <button onclick="reportIssue('Foto no Mural: ' + (CURRENT_LB_ITEM?.Titulo || ''))" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-rose-400 text-[11px] font-bold">Solicitar remoção</button>
+            <a id="lb-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>
+            <button id="lb-share-btn" onclick="shareCurrentPhoto()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs">Compartilhar</button>
+            <button onclick="reportIssue('Conteúdo no Portal: ' + (CURRENT_LB_ITEM?.Titulo || ''))" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-400 hover:text-rose-400 text-[11px] font-bold">Solicitar remoção</button>
           </div>
         </div>
       </div>
@@ -753,6 +814,7 @@ const DEFAULT_TELEFONES = [
 
 const MAX_PHOTOS_BY_TYPE = {
   comercio: 4,
+  aluguel: 6,
   foto: 2,
   profissional: 1,
   evento: 1,
@@ -761,15 +823,18 @@ const MAX_PHOTOS_BY_TYPE = {
 };
 
 const STATE = {
-  vagas: [], comercios: [], profissionais: [], eventos: [],
+  vagas: [], comercios: [], alugueis: [], profissionais: [], eventos: [],
   parabens: [], fotos: [], painel: [], cupons: [], telefones: []
 };
-const VIEW = { vagas: [], comercios: [], destaques: [], eventos: [], parabens: [] };
+const VIEW = { vagas: [], comercios: [], destaques: [], alugueis: [], alugueisHome: [], eventos: [], parabens: [] };
 
 let FAVS = JSON.parse(localStorage.getItem('inc_favs_v1') || '[]');
 let LIKED_PHOTOS = JSON.parse(localStorage.getItem('inc_likes_v1') || '[]');
 let FAV_FILTER = { vaga: false, comercio: false };
 let CURRENT_LB_ITEM = null;
+let CURRENT_LB_MODE = 'mural';
+let CURRENT_LB_PHOTOS = [];
+let CURRENT_LB_IDX = 0;
 let muralLimit = 18;
 let attachedPhotos = [];
 let currentMaxPhotos = 1;
@@ -778,12 +843,18 @@ let leafletMap = null;
 let mapMarkers = [];
 const MARQUEE_CONTROLLERS = {};
 let cardSliderTimer = null;
+let bannerSliderTimer = null;
+let bannerPaused = false;
 
-// ==================== HELPERS ====================
+// ==================== SEGURANÇA & HELPERS ====================
 function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function isSafeUrl(url) {
+  if (!url) return false;
+  return /^(https?:\/\/|mailto:|tel:)/i.test(String(url).trim());
 }
 function cleanPhone(raw) {
   const d = String(raw || '').replace(/\D/g, '');
@@ -804,6 +875,7 @@ function buildWhatsAppUrl(rawPhone, message) {
 function normalizeSmartLink(raw, waMessage) {
   const s = String(raw || '').trim();
   if (!s) return '';
+  if (/^(javascript|data|vbscript):/i.test(s)) return '';
   const defaultMsg = waMessage || `Olá! Vi vocês no portal ${getSiteRefLabel()} e gostaria de mais informações.`;
 
   if (/^[\d\s()+-]{8,}$/.test(s)) {
@@ -835,9 +907,25 @@ function formatPhoneMask(input) {
   else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
   input.value = v;
 }
+function parseNumericPrice(val) {
+  if (!val) return 0;
+  const s = String(val).replace(/[^\d.,]/g, '');
+  if (!s) return 0;
+  const clean = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/\./g, '');
+  return parseFloat(clean) || 0;
+}
+function formatRentPrice(val) {
+  if (!val) return 'A combinar';
+  const s = String(val).trim();
+  if (/r\$/i.test(s)) return s;
+  const num = parseNumericPrice(s);
+  if (!num) return s;
+  return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
 function normalizeDriveImage(url) {
   if (!url) return '';
   const s = String(url).trim();
+  if (/^(javascript|vbscript):/i.test(s)) return '';
   const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
   const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
   const id = (m1 && m1[1]) || (m2 && m2[1]);
@@ -848,8 +936,9 @@ function getItemPhotos(item, maxCount = 4) {
   if (!item) return [];
   const rawList = [];
   const candidates = [
-    item.Link_Foto, item.Link_Foto_2, item.Link_Foto_3, item.Link_Foto_4,
-    item.Foto_2, item.Foto_3, item.Foto_4
+    item.Link_Foto, item.Link_Foto_2, item.Link_Foto_3, item.Link_Foto_4, item.Link_Foto_5, item.Link_Foto_6,
+    item.Foto_2, item.Foto_3, item.Foto_4, item.Foto_5, item.Foto_6,
+    item.Banner_Foto, item.Banner_Foto_2, item.Banner_Foto_3
   ];
   candidates.forEach(val => {
     if (!val) return;
@@ -860,36 +949,82 @@ function getItemPhotos(item, maxCount = 4) {
   });
   return rawList.slice(0, maxCount);
 }
-function renderCardPhotoSlider(photos, alt, heightClass, useFallback = false) {
+function handleSmartImg(img, minLandscapeRatio = 1.0) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) return;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  if (ratio < minLandscapeRatio) {
+    img.classList.add('is-portrait');
+  } else {
+    img.classList.remove('is-portrait');
+  }
+}
+function renderSmartSingleImg(src, alt, ratioThreshold = 1.0, useFallback = true) {
+  const safeSrc = escapeHtml(src);
+  const safeAlt = escapeHtml(alt);
+  const onErr = useFallback ? `this.src='${FALLBACK_IMG}';this.previousElementSibling.style.display='none'` : `this.parentElement.style.display='none'`;
+  return `
+    <img src="${safeSrc}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.display='none'" class="smart-bg" />
+    <img src="${safeSrc}" alt="${safeAlt}" loading="lazy" decoding="async" onload="handleSmartImg(this, ${ratioThreshold})" onerror="${onErr}" class="smart-fg" />`;
+}
+function renderCardPhotoSlider(photos, alt, heightClass, useFallback = false, showCounter = false) {
   const list = photos.length ? photos : (useFallback ? [FALLBACK_IMG] : []);
   if (!list.length) return '';
   if (list.length === 1) {
-    return `<img src="${escapeHtml(list[0])}" onerror="${useFallback ? `this.src='${FALLBACK_IMG}'` : `this.style.display='none'`}" alt="${escapeHtml(alt)}" loading="lazy" class="w-full ${heightClass} object-cover bg-slate-800" />`;
+    return `
+      <div class="card-slide-wrap w-full ${heightClass} bg-slate-900">
+        ${renderSmartSingleImg(list[0], alt, 1.0, useFallback)}
+      </div>`;
   }
   return `
-    <div class="card-slide-wrap w-full ${heightClass} bg-slate-800" data-slider="1" data-slide-idx="0">
-      ${list.map((src, i) => `<img src="${escapeHtml(src)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(alt)}" loading="lazy" class="card-slide-img ${i === 0 ? 'active' : ''}" />`).join('')}
+    <div class="card-slide-wrap w-full ${heightClass} bg-slate-900" data-slider="1" data-slide-idx="0" data-slide-total="${list.length}">
+      ${list.map((src, i) => `
+        <div class="card-slide-item ${i === 0 ? 'active' : ''}">
+          ${renderSmartSingleImg(src, alt, 1.0, true)}
+        </div>`).join('')}
+      ${showCounter ? `<span data-slide-counter class="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-slate-950/75 text-white text-[10px] font-extrabold backdrop-blur-sm">📷 1/${list.length}</span>` : ''}
       <div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-slate-950/60 backdrop-blur-sm">
-        ${list.map((_, i) => `<span data-slide-dot="${i}" class="w-1.5 h-1.5 rounded-full transition-all ${i === 0 ? 'bg-emerald-400 w-3' : 'bg-white/50'}"></span>`).join('')}
+        ${list.map((_, i) => `<span data-slide-dot="${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'bg-emerald-400 w-3' : 'bg-white/50 w-1.5'}"></span>`).join('')}
       </div>
     </div>`;
 }
 function startCardPhotoSliders() {
   if (cardSliderTimer) clearInterval(cardSliderTimer);
   cardSliderTimer = setInterval(() => {
+    if (document.hidden || isAnyModalOpen()) return;
     document.querySelectorAll('[data-slider="1"]').forEach(wrap => {
-      const imgs = wrap.querySelectorAll('.card-slide-img');
-      if (imgs.length < 2) return;
+      const items = wrap.querySelectorAll('.card-slide-item');
+      if (items.length < 2) return;
       const dots = wrap.querySelectorAll('[data-slide-dot]');
+      const counter = wrap.querySelector('[data-slide-counter]');
       let cur = Number(wrap.dataset.slideIdx || 0);
-      imgs[cur].classList.remove('active');
+      items[cur].classList.remove('active');
       if (dots[cur]) dots[cur].className = 'w-1.5 h-1.5 rounded-full transition-all bg-white/50';
-      cur = (cur + 1) % imgs.length;
-      imgs[cur].classList.add('active');
+      cur = (cur + 1) % items.length;
+      items[cur].classList.add('active');
       if (dots[cur]) dots[cur].className = 'w-3 h-1.5 rounded-full transition-all bg-emerald-400';
+      if (counter) counter.textContent = `📷 ${cur + 1}/${items.length}`;
       wrap.dataset.slideIdx = String(cur);
     });
-  }, 3500);
+  }, 3600);
+}
+function startBannerMasterSlider(total) {
+  if (bannerSliderTimer) clearInterval(bannerSliderTimer);
+  if (total < 2) return;
+  let cur = 0;
+  bannerSliderTimer = setInterval(() => {
+    const tabInicio = document.getElementById('tab-inicio');
+    if (document.hidden || bannerPaused || isAnyModalOpen() || !tabInicio?.classList.contains('active')) return;
+    const wrap = document.getElementById('banner-master-slider');
+    if (!wrap) return;
+    const slides = wrap.querySelectorAll('.banner-slide');
+    const bars = wrap.querySelectorAll('.banner-bar');
+    if (slides.length < 2) return;
+    slides[cur].classList.remove('active');
+    if (bars[cur]) bars[cur].className = 'banner-bar h-1 flex-1 rounded-full bg-white/30 transition-all';
+    cur = (cur + 1) % slides.length;
+    slides[cur].classList.add('active');
+    if (bars[cur]) bars[cur].className = 'banner-bar h-1 flex-1 rounded-full bg-amber-400 transition-all';
+  }, 4500);
 }
 function isAnyModalOpen() {
   return ['submit-modal', 'lightbox-modal', 'info-modal'].some(id => {
@@ -1026,6 +1161,15 @@ function trackAction(payload) {
   if (!endpoint) return;
   fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).catch(() => {});
 }
+function trackClimaClick() { trackAction({ acao: 'clique_clima' }); }
+function trackBannerClick() { trackAction({ acao: 'clique_banner' }); }
+function handleEmailClick(e) {
+  const email = CFG.EMAIL_CONTATO || 'contato@itapetinganumclick.com.br';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(email).catch(() => {});
+  }
+  showToast('📧 E-mail copiado! Cole no seu e-mail ou aguarde abrir o app.');
+}
 function lockScroll(lock) {
   document.body.style.overflow = lock ? 'hidden' : '';
 }
@@ -1037,6 +1181,10 @@ function refreshIcons() {
 function trackComercioByIdx(source, idx) {
   const item = (source === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx];
   if (item?.Nome) trackAction({ acao: 'clique_comercio', nome: item.Nome });
+}
+function trackAluguelByIdx(source, idx) {
+  const item = (source === 'home' ? VIEW.alugueisHome : VIEW.alugueis)[idx];
+  if (item?.Titulo) trackAction({ acao: 'clique_aluguel', titulo: item.Titulo });
 }
 function toggleFavByIdx(type, idx) {
   const item = (type === 'vaga' ? VIEW.vagas : VIEW.comercios)[idx];
@@ -1052,6 +1200,9 @@ function shareByIdx(type, idx) {
   if (type === 'vaga') {
     const v = VIEW.vagas[idx]; if (!v) return;
     shareNative(v.Cargo, `💼 Vaga em Itapetinga: ${v.Cargo} na ${v.Empresa}`, `${CFG.DOMAIN}/#vagas`);
+  } else if (type === 'aluguel') {
+    const a = VIEW.alugueis[idx]; if (!a) return;
+    shareNative(a.Titulo, `🏠 Aluguel em Itapetinga: ${a.Titulo} (${a.Bairro || 'Itapetinga'}) — ${formatRentPrice(a.Valor)}/mês`, `${CFG.DOMAIN}/#alugueis`);
   } else if (type === 'evento') {
     const ev = VIEW.eventos[idx]; if (!ev) return;
     shareNative(ev.Titulo, `🎉 Evento em Itapetinga: ${ev.Titulo} (${ev.Data_Evento}) em ${ev.Local}`, `${CFG.DOMAIN}/#agenda`);
@@ -1064,6 +1215,10 @@ function reportVagaByIdx(idx) {
   const v = VIEW.vagas[idx]; if (!v) return;
   reportIssue(`Vaga encerrada/erro: ${v.Cargo} - ${v.Empresa}`);
 }
+function reportAluguelByIdx(idx) {
+  const a = VIEW.alugueis[idx]; if (!a) return;
+  reportIssue(`Imóvel já alugado/erro: ${a.Titulo} (${a.Bairro || ''})`);
+}
 
 // ==================== THEME, PWA & GREETING ====================
 function initGreeting() {
@@ -1075,7 +1230,10 @@ function initFooterConfig() {
   const insta = document.getElementById('footer-insta');
   if (insta && CFG.INSTAGRAM) { insta.textContent = CFG.INSTAGRAM; insta.href = CFG.INSTAGRAM_URL || '#'; }
   const mail = document.getElementById('footer-email');
-  if (mail && CFG.EMAIL_CONTATO) { mail.textContent = CFG.EMAIL_CONTATO; mail.href = 'mailto:' + CFG.EMAIL_CONTATO; }
+  if (mail && CFG.EMAIL_CONTATO) {
+    mail.textContent = CFG.EMAIL_CONTATO;
+    mail.href = `mailto:${CFG.EMAIL_CONTATO}?subject=${encodeURIComponent('Contato pelo portal Itapetinga num Click')}`;
+  }
 }
 function initTheme() {
   const isLight = localStorage.getItem('inc_theme') === 'light';
@@ -1129,6 +1287,8 @@ function handleHashRoute() {
   if (!hash) return;
   if (['curriculo', 'msgvaga', 'recibo', 'churrasco', 'placa', 'qrcode', 'calculadoras'].includes(hash)) {
     switchTab('ferramentas', false); openTool(hash);
+  } else if (hash === 'alugueis' || hash === 'imoveis') {
+    switchTab('guia', false); switchGuiaSub('alugueis');
   } else if (hash === 'mural') {
     switchTab('cidade', false); switchCidadeSub('mural');
   } else if (hash === 'telefones') {
@@ -1139,9 +1299,10 @@ function handleHashRoute() {
 }
 
 function switchGuiaSub(sub) {
-  ['comercios', 'profissionais', 'cupons'].forEach(k => {
+  ['comercios', 'alugueis', 'profissionais', 'cupons'].forEach(k => {
     document.getElementById('guia-sub-' + k).classList.toggle('hidden', k !== sub);
     const btn = document.getElementById('sub-btn-' + k);
+    if (!btn) return;
     btn.className = k === sub
       ? 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 shrink-0'
       : 'guia-sub-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shrink-0';
@@ -1163,7 +1324,7 @@ function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.remove('hidden');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3400);
 }
 
 function isFav(key) { return FAVS.includes(key); }
@@ -1176,7 +1337,7 @@ function toggleFavFilter(type) {
   if (type === 'vaga') renderVagas(); else renderComercios();
 }
 
-// ==================== GOOGLE SHEETS CONNECTOR (COM headers=1) ====================
+// ==================== GOOGLE SHEETS CONNECTOR ====================
 function renderSkeletons() {
   const sk = `<div class="h-24 rounded-2xl skeleton"></div>`;
   document.getElementById('home-vagas-list').innerHTML = sk + sk;
@@ -1213,13 +1374,14 @@ async function loadAllSheets(manual = false) {
   if (!manual && !STATE.vagas.length) renderSkeletons();
 
   try {
-    const [vagas, comercios, profs, eventos, parabens, fotos, painel, cupons, telefones] = await Promise.all([
-      fetchSheetTab('Vagas'), fetchSheetTab('Comercios'), fetchSheetTab('Profissionais'),
-      fetchSheetTab('Eventos'), fetchSheetTab('Parabens'), fetchSheetTab('Fotos_Achados'),
-      fetchSheetTab('Painel_Dia'), fetchSheetTab('Cupons'), fetchSheetTab('Telefones_Uteis')
+    const [vagas, comercios, alugueis, profs, eventos, parabens, fotos, painel, cupons, telefones] = await Promise.all([
+      fetchSheetTab('Vagas'), fetchSheetTab('Comercios'), fetchSheetTab('Alugueis'),
+      fetchSheetTab('Profissionais'), fetchSheetTab('Eventos'), fetchSheetTab('Parabens'),
+      fetchSheetTab('Fotos_Achados'), fetchSheetTab('Painel_Dia'), fetchSheetTab('Cupons'), fetchSheetTab('Telefones_Uteis')
     ]);
     STATE.vagas = vagas.filter(r => isApproved(r) && isNotExpired(r.Data_Validade)).reverse();
     STATE.comercios = comercios.filter(isApproved);
+    STATE.alugueis = alugueis.filter(r => isApproved(r) && isNotExpired(r.Data_Validade)).reverse();
     STATE.profissionais = profs.filter(isApproved).reverse();
     STATE.eventos = eventos
       .filter(r => isApproved(r) && isNotExpired(r.Data_Evento))
@@ -1233,10 +1395,12 @@ async function loadAllSheets(manual = false) {
     renderPainelDia();
     populateFilters();
     renderDestaquesHome();
+    renderAlugueisHome();
     renderMuralHome();
     renderAgenda();
     renderVagas();
     renderComercios();
+    renderAlugueis();
     renderProfissionais();
     renderCupons();
     renderParabens();
@@ -1286,21 +1450,58 @@ function renderPainelDia() {
   if (sponsorName) document.getElementById('clima-sponsor-name').textContent = sponsorName;
   const climaWaMsg = `Olá! Vi o anúncio de ${sponsorName || 'vocês'} no Clima do portal ${getSiteRefLabel()} e gostaria de mais informações!`;
   const sponsorLink = normalizeSmartLink(row.Link_Patrocinador, climaWaMsg);
-  if (sponsorLink) document.getElementById('clima-sponsor-link').href = sponsorLink;
+  if (sponsorLink && isSafeUrl(sponsorLink)) document.getElementById('clima-sponsor-link').href = sponsorLink;
 
+  // BANNER MASTER PREMIUM (ATÉ 3 FOTOS + PROTEÇÃO HORIZONTAL/VERTICAL)
   const bWrap = document.getElementById('banner-master-wrap');
-  if ((row.Banner_Titulo || row.Banner_Foto) && isNotExpired(row.Banner_Validade)) {
-    const bFoto = normalizeDriveImage(row.Banner_Foto);
-    const bannerWaMsg = `Olá! Vi o destaque "${row.Banner_Titulo || 'Patrocinador Oficial'}" no portal ${getSiteRefLabel()} e gostaria de mais informações!`;
+  const bPhotos = getItemPhotos({
+    Banner_Foto: row.Banner_Foto,
+    Banner_Foto_2: row.Banner_Foto_2,
+    Banner_Foto_3: row.Banner_Foto_3
+  }, 3);
+
+  if ((row.Banner_Titulo || bPhotos.length) && isNotExpired(row.Banner_Validade)) {
+    const bannerWaMsg = `Olá! Vi o destaque "${row.Banner_Titulo || 'Patrocinador Oficial'}" no Banner Principal do portal ${getSiteRefLabel()} e gostaria de mais informações!`;
     const bLink = normalizeSmartLink(row.Banner_Link, bannerWaMsg);
-    const inner = `
-      ${bFoto ? `<img src="${escapeHtml(bFoto)}" onerror="this.style.display='none'" class="w-full max-h-44 object-cover" />` : ''}
-      ${row.Banner_Titulo ? `<div class="p-4 flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Patrocinador Oficial</span><div class="font-extrabold text-base">${escapeHtml(row.Banner_Titulo)}</div></div>${bLink ? '<span class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs shrink-0">Conferir →</span>' : ''}</div>` : ''}`;
-    bWrap.innerHTML = bLink
-      ? `<a href="${escapeHtml(bLink)}" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg hover:scale-[1.005] transition">${inner}</a>`
-      : `<div class="rounded-3xl overflow-hidden border border-amber-500/40 bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-lg">${inner}</div>`;
+    const hasLink = bLink && isSafeUrl(bLink);
+    const hasPhotos = bPhotos.length > 0;
+
+    const mediaHtml = hasPhotos ? `
+      <div id="banner-master-slider" onmouseenter="bannerPaused=true" onmouseleave="bannerPaused=false" ontouchstart="bannerPaused=true" ontouchend="setTimeout(()=>bannerPaused=false,4000)" class="relative w-full h-[220px] sm:h-[290px] bg-slate-950 overflow-hidden">
+        ${bPhotos.map((src, i) => `
+          <div class="banner-slide card-slide-item ${i === 0 ? 'active' : ''}">
+            ${renderSmartSingleImg(src, row.Banner_Titulo || 'Patrocinador Oficial', 1.35, true)}
+          </div>`).join('')}
+        <div class="absolute inset-0 z-[2] bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/20 pointer-events-none"></div>
+        ${bPhotos.length > 1 ? `
+          <div class="absolute top-3 left-4 right-4 z-[4] flex gap-1.5 pointer-events-none">
+            ${bPhotos.map((_, i) => `<div class="banner-bar h-1 flex-1 rounded-full ${i === 0 ? 'bg-amber-400' : 'bg-white/30'} transition-all"></div>`).join('')}
+          </div>` : ''}
+        <div class="absolute top-6 left-4 z-[4] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+          <span>★ Patrocinador Oficial</span>
+        </div>
+        <div class="absolute bottom-4 left-4 right-4 z-[4] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="min-w-0">
+            ${row.Banner_Titulo ? `<div class="font-extrabold text-lg sm:text-2xl text-white leading-tight drop-shadow">${escapeHtml(row.Banner_Titulo)}</div>` : ''}
+          </div>
+          ${hasLink ? `<span class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shrink-0 shadow-lg transition">Conferir agora →</span>` : ''}
+        </div>
+      </div>` : `
+      <div class="relative p-6 sm:p-8 bg-gradient-to-r from-amber-500/20 via-slate-900 to-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">★ Patrocinador Oficial</span>
+          <div class="font-extrabold text-xl sm:text-2xl text-white">${escapeHtml(row.Banner_Titulo)}</div>
+        </div>
+        ${hasLink ? `<span class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shrink-0 shadow-lg">Conferir agora →</span>` : ''}
+      </div>`;
+
+    bWrap.innerHTML = hasLink
+      ? `<a href="${escapeHtml(bLink)}" onclick="trackBannerClick()" target="_blank" rel="noopener noreferrer" class="block rounded-3xl overflow-hidden banner-glow bg-slate-950 text-white hover:scale-[1.005] transition">${mediaHtml}</a>`
+      : `<div class="rounded-3xl overflow-hidden banner-glow bg-slate-950 text-white">${mediaHtml}</div>`;
     bWrap.classList.remove('hidden');
+    startBannerMasterSlider(bPhotos.length);
   } else {
+    if (bannerSliderTimer) clearInterval(bannerSliderTimer);
     bWrap.classList.add('hidden');
   }
 }
@@ -1308,6 +1509,7 @@ function renderPainelDia() {
 function updateStats() {
   document.getElementById('stat-vagas').textContent = STATE.vagas.length;
   document.getElementById('stat-comercios').textContent = STATE.comercios.length;
+  document.getElementById('stat-alugueis').textContent = STATE.alugueis.length;
   document.getElementById('stat-eventos').textContent = STATE.eventos.length;
 }
 
@@ -1331,6 +1533,9 @@ function renderGlobalSearch() {
   if (q.length < 2) { box.classList.add('hidden'); return; }
 
   const hits = [];
+  STATE.alugueis.filter(a => `${a.Titulo} ${a.Tipo_Imovel} ${a.Bairro} ${a.Descricao} aluguel casa`.toLowerCase().includes(q)).slice(0, 4).forEach(a =>
+    hits.push({ badge: 'Aluguel', title: `${a.Titulo} — ${formatRentPrice(a.Valor)}`, sub: `${a.Tipo_Imovel || 'Imóvel'} • ${a.Bairro || 'Itapetinga'}`, action: () => { switchTab('guia'); switchGuiaSub('alugueis'); document.getElementById('aluguel-search').value = a.Bairro || a.Titulo; renderAlugueis(); clearGlobalSearch(); } })
+  );
   STATE.comercios.filter(c => `${c.Nome} ${c.Categoria} ${c.Descricao}`.toLowerCase().includes(q)).slice(0, 4).forEach(c =>
     hits.push({ badge: 'Comércio', title: c.Nome, sub: c.Categoria, action: () => { switchTab('guia'); switchGuiaSub('comercios'); document.getElementById('comercio-search').value = c.Nome; renderComercios(); clearGlobalSearch(); } })
   );
@@ -1373,7 +1578,7 @@ function renderDestaquesHome() {
     return `
       <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/50 ring-1 ring-emerald-500/20 overflow-hidden shadow-sm flex flex-col justify-between">
         <div class="relative">
-          ${renderCardPhotoSlider(photos, c.Nome, 'h-36', true)}
+          ${renderCardPhotoSlider(photos, c.Nome, 'h-36', true, false)}
           <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>
           ${c.Etiqueta_Oferta ? `<span class="absolute bottom-2 left-2 right-2 z-10 px-2.5 py-1 rounded-lg bg-slate-950/80 text-emerald-300 text-[11px] font-bold truncate">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
         </div>
@@ -1395,6 +1600,108 @@ function renderDestaquesHome() {
   setupAutoMarquee('home-destaques-row', 0.55);
 }
 
+// ==================== ALUGUÉIS (HOME + SUB-ABA COMPLETA COM ATÉ 6 FOTOS) ====================
+function renderAlugueisHome() {
+  const sorted = [...STATE.alugueis].sort((a, b) => (isDestaqueAtivo(b) ? 1 : 0) - (isDestaqueAtivo(a) ? 1 : 0));
+  const list = sorted.slice(0, 8);
+  VIEW.alugueisHome = list;
+  const sec = document.getElementById('home-alugueis-section');
+  if (!list.length) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+
+  document.getElementById('home-alugueis-row').innerHTML = list.map((a, idx) => {
+    const photos = getItemPhotos(a, 6);
+    const dest = isDestaqueAtivo(a);
+    const waUrl = buildWhatsAppUrl(a.WhatsApp, `Olá! Vi o anúncio de aluguel "${a.Titulo}" (${a.Bairro || 'Itapetinga'} - ${formatRentPrice(a.Valor)}) no portal ${getSiteRefLabel()} e gostaria de saber se ainda está disponível.`);
+    return `
+      <div class="snap-card w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-teal-500/60 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden shadow-sm flex flex-col justify-between">
+        <div onclick="openAluguelLightbox('home', ${idx})" class="relative cursor-pointer">
+          ${renderCardPhotoSlider(photos, a.Titulo, 'h-36', true, true)}
+          <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-teal-500 text-slate-950 text-[10px] font-extrabold shadow">${escapeHtml(a.Tipo_Imovel || 'Aluguel')}</span>
+        </div>
+        <div class="p-3.5 space-y-1.5 flex-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-base font-extrabold text-emerald-500">${escapeHtml(formatRentPrice(a.Valor))}<span class="text-[10px] font-semibold text-slate-400">/mês</span></span>
+            <span class="text-[10px] font-bold text-slate-500 truncate">📍 ${escapeHtml(a.Bairro || 'Itapetinga')}</span>
+          </div>
+          <h4 class="font-extrabold text-sm truncate">${escapeHtml(a.Titulo)}</h4>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+            ${a.Quartos ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">🛏️ ${escapeHtml(a.Quartos)} qto</span>` : ''}
+            ${a.Banheiros ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">🚿 ${escapeHtml(a.Banheiros)} ban</span>` : ''}
+            ${a.Garagem ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">🚗 ${escapeHtml(a.Garagem)}</span>` : ''}
+          </div>
+        </div>
+        <div class="p-3.5 pt-0 flex gap-1.5">
+          ${waUrl ? `<a href="${waUrl}" onclick="trackAluguelByIdx('home', ${idx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>` : ''}
+          <button onclick="openAluguelLightbox('home', ${idx})" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Fotos</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderAlugueis() {
+  const q = (document.getElementById('aluguel-search').value || '').toLowerCase();
+  const tipo = document.getElementById('aluguel-tipo').value;
+  const preco = Number(document.getElementById('aluguel-preco').value || 0);
+
+  const sorted = [...STATE.alugueis].sort((a, b) => (isDestaqueAtivo(b) ? 1 : 0) - (isDestaqueAtivo(a) ? 1 : 0));
+  const list = sorted.filter(a => {
+    const valNum = parseNumericPrice(a.Valor);
+    const matchPrice = !preco ? true : (preco === 2001 ? valNum > 2000 : (valNum > 0 && valNum <= preco));
+    return (!q || `${a.Titulo} ${a.Bairro} ${a.Tipo_Imovel} ${a.Descricao}`.toLowerCase().includes(q))
+      && (!tipo || a.Tipo_Imovel === tipo)
+      && matchPrice;
+  });
+  VIEW.alugueis = list;
+
+  const grid = document.getElementById('alugueis-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-slate-500 font-semibold">Nenhum imóvel para alugar encontrado.</div><button onclick="openSubmission('aluguel')" class="px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-extrabold text-xs">+ Anunciar Aluguel Grátis</button></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((a, idx) => {
+    const photos = getItemPhotos(a, 6);
+    const dest = isDestaqueAtivo(a);
+    const waUrl = buildWhatsAppUrl(a.WhatsApp, `Olá! Vi o anúncio de aluguel "${a.Titulo}" (${a.Bairro || 'Itapetinga'} - ${formatRentPrice(a.Valor)}) no portal ${getSiteRefLabel()} e gostaria de saber se ainda está disponível.`);
+    return `
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-teal-500/60 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
+        <div onclick="openAluguelLightbox('guia', ${idx})" class="relative cursor-pointer">
+          ${renderCardPhotoSlider(photos, a.Titulo, 'h-48', true, true)}
+          <span class="absolute top-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-lg bg-teal-500 text-slate-950 text-[10px] font-extrabold shadow">${escapeHtml(a.Tipo_Imovel || 'Aluguel')}</span>
+          ${dest ? `<span class="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">★ DESTAQUE</span>` : ''}
+        </div>
+        <div class="p-4 space-y-2.5 flex-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-xl font-extrabold text-emerald-500">${escapeHtml(formatRentPrice(a.Valor))}<span class="text-xs font-semibold text-slate-400">/mês</span></div>
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">📍 ${escapeHtml(a.Bairro || 'Itapetinga')}</span>
+          </div>
+          <h3 class="font-extrabold text-base leading-snug">${escapeHtml(a.Titulo)}</h3>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            ${a.Quartos ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">🛏️ ${escapeHtml(a.Quartos)} quarto(s)</span>` : ''}
+            ${a.Banheiros ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">🚿 ${escapeHtml(a.Banheiros)} banh.</span>` : ''}
+            ${a.Garagem ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">🚗 Garagem: ${escapeHtml(a.Garagem)}</span>` : ''}
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">${escapeHtml(a.Descricao || '')}</p>
+        </div>
+        <div class="p-4 pt-0 space-y-2">
+          <div class="flex gap-2">
+            ${waUrl ? `<a href="${waUrl}" onclick="trackAluguelByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs">Chamar no Zap</a>` : ''}
+            <button onclick="openAluguelLightbox('guia', ${idx})" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Ver ${photos.length || 1} foto${photos.length > 1 ? 's' : ''}</button>
+            <button onclick="shareByIdx('aluguel', ${idx})" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Enviar</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span>Válido até ${escapeHtml(a.Data_Validade || '-')}</span>
+            <button onclick="reportAluguelByIdx(${idx})" class="hover:text-rose-400">⚠️ Avisar que já foi alugado</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function getMuralPhotos() {
   return STATE.fotos.filter(f => !['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
 }
@@ -1414,7 +1721,7 @@ function renderMuralHome() {
     const img = normalizeDriveImage(f.Link_Foto) || FALLBACK_IMG;
     return `
       <div onclick="openLightbox(${idx})" class="snap-card cursor-pointer w-44 sm:w-52 shrink-0 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800 relative group shadow-sm">
-        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300" />
+        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" decoding="async" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300" />
         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
         <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/70 text-white text-[10px] font-bold">❤️ ${Number(f.Curtidas) || 0}</div>
         <div class="absolute bottom-2.5 left-2.5 right-2.5 text-white">
@@ -1428,7 +1735,7 @@ function renderMuralHome() {
   setupAutoMarquee('home-mural-row', 0.45);
 }
 
-// GALERIA ESTILO CELULAR (ESTÁTICA, SEM PASSAR AUTOMÁTICO)
+// GALERIA ESTILO CELULAR (ESTÁTICA)
 function renderMuralGalera() {
   const photos = getMuralPhotos();
   const grid = document.getElementById('mural-grid');
@@ -1443,7 +1750,7 @@ function renderMuralGalera() {
     const likes = Number(f.Curtidas) || 0;
     return `
       <div onclick="openLightbox(${idx})" class="cursor-pointer aspect-square rounded-lg sm:rounded-xl overflow-hidden bg-slate-900 border border-slate-200/60 dark:border-slate-800 relative group">
-        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+        <img src="${escapeHtml(img)}" onerror="this.src='${FALLBACK_IMG}'" alt="${escapeHtml(f.Titulo)}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
         ${likes > 0 ? `<div class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-slate-950/65 text-white text-[9px] font-bold">❤️ ${likes}</div>` : ''}
         <div class="hidden sm:flex absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-2 opacity-0 group-hover:opacity-100 transition">
           <div class="text-[11px] font-bold text-white truncate">${escapeHtml(f.Titulo)}</div>
@@ -1453,24 +1760,87 @@ function renderMuralGalera() {
   moreBtn.classList.toggle('hidden', photos.length <= muralLimit);
 }
 
+// ==================== LIGHTBOX UNIFICADO (MURAL + GALERIA 6 FOTOS ALUGUEL) ====================
+function updateLightboxNav() {
+  const img = document.getElementById('lb-img');
+  const counter = document.getElementById('lb-counter');
+  const prev = document.getElementById('lb-prev');
+  const next = document.getElementById('lb-next');
+  const total = CURRENT_LB_PHOTOS.length;
+
+  img.src = CURRENT_LB_PHOTOS[CURRENT_LB_IDX] || FALLBACK_IMG;
+  const multi = total > 1;
+  counter.classList.toggle('hidden', !multi);
+  prev.classList.toggle('hidden', !multi);
+  next.classList.toggle('hidden', !multi);
+  if (multi) counter.textContent = `${CURRENT_LB_IDX + 1} / ${total}`;
+}
+function stepLightboxPhoto(dir) {
+  if (CURRENT_LB_PHOTOS.length < 2) return;
+  CURRENT_LB_IDX = (CURRENT_LB_IDX + dir + CURRENT_LB_PHOTOS.length) % CURRENT_LB_PHOTOS.length;
+  updateLightboxNav();
+}
 function openLightbox(idx) {
   const item = getMuralPhotos()[idx];
   if (!item) return;
+  CURRENT_LB_MODE = 'mural';
   CURRENT_LB_ITEM = item;
-  document.getElementById('lb-img').src = normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG;
+  CURRENT_LB_PHOTOS = [normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG];
+  CURRENT_LB_IDX = 0;
+
   document.getElementById('lb-local').textContent = item.Local_Evento || item.Tipo || 'Itapetinga - BA';
   document.getElementById('lb-title').textContent = item.Titulo || '';
   document.getElementById('lb-desc').textContent = item.Descricao || '';
   document.getElementById('lb-likes').textContent = Number(item.Curtidas) || 0;
+  document.getElementById('lb-like-btn').classList.remove('hidden');
+  document.getElementById('lb-wa-btn').classList.add('hidden');
 
   const autor = String(item.Autor_Ou_Contato || '').trim();
   const authBox = document.getElementById('lb-author');
   if (autor.startsWith('@')) {
-    authBox.innerHTML = `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" class="hover:underline">📸 Seguir ${escapeHtml(autor)}</a>`;
+    authBox.innerHTML = `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" rel="noopener noreferrer" class="hover:underline">📸 Seguir ${escapeHtml(autor)}</a>`;
   } else {
     authBox.textContent = autor ? `Por ${autor}` : '';
   }
 
+  updateLightboxNav();
+  const m = document.getElementById('lightbox-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  lockScroll(true);
+  refreshIcons();
+}
+function openAluguelLightbox(source, idx) {
+  const item = (source === 'home' ? VIEW.alugueisHome : VIEW.alugueis)[idx];
+  if (!item) return;
+  CURRENT_LB_MODE = 'aluguel';
+  CURRENT_LB_ITEM = item;
+  const photos = getItemPhotos(item, 6);
+  CURRENT_LB_PHOTOS = photos.length ? photos : [FALLBACK_IMG];
+  CURRENT_LB_IDX = 0;
+
+  const specs = [
+    item.Quartos ? `${item.Quartos} quarto(s)` : '',
+    item.Banheiros ? `${item.Banheiros} banheiro(s)` : '',
+    item.Garagem ? `Garagem: ${item.Garagem}` : ''
+  ].filter(Boolean).join(' • ');
+
+  document.getElementById('lb-local').textContent = `${item.Tipo_Imovel || 'Aluguel'} • ${item.Bairro || 'Itapetinga'}`;
+  document.getElementById('lb-title').textContent = `${item.Titulo} — ${formatRentPrice(item.Valor)}/mês`;
+  document.getElementById('lb-desc').textContent = [specs, item.Descricao].filter(Boolean).join('\n');
+  document.getElementById('lb-author').textContent = item.Data_Validade ? `Válido até ${item.Data_Validade}` : 'Aluguel em Itapetinga';
+  document.getElementById('lb-like-btn').classList.add('hidden');
+
+  const waBtn = document.getElementById('lb-wa-btn');
+  const waUrl = buildWhatsAppUrl(item.WhatsApp, `Olá! Vi o anúncio de aluguel "${item.Titulo}" (${item.Bairro || 'Itapetinga'} - ${formatRentPrice(item.Valor)}) no portal ${getSiteRefLabel()} e gostaria de mais informações.`);
+  if (waUrl) {
+    waBtn.href = waUrl;
+    waBtn.onclick = () => trackAluguelByIdx(source, idx);
+    waBtn.classList.remove('hidden');
+  } else {
+    waBtn.classList.add('hidden');
+  }
+
+  updateLightboxNav();
   const m = document.getElementById('lightbox-modal');
   m.classList.remove('hidden'); m.classList.add('flex');
   lockScroll(true);
@@ -1482,7 +1852,7 @@ function closeLightbox() {
   lockScroll(false);
 }
 function likeCurrentPhoto() {
-  if (!CURRENT_LB_ITEM) return;
+  if (!CURRENT_LB_ITEM || CURRENT_LB_MODE !== 'mural') return;
   const key = CURRENT_LB_ITEM.Link_Foto || CURRENT_LB_ITEM.Titulo;
   if (LIKED_PHOTOS.includes(key)) { showToast('Você já curtiu essa foto!'); return; }
   LIKED_PHOTOS.push(key);
@@ -1495,7 +1865,11 @@ function likeCurrentPhoto() {
 }
 function shareCurrentPhoto() {
   if (!CURRENT_LB_ITEM) return;
-  shareNative(CURRENT_LB_ITEM.Titulo, `Olha esse clique no Mural da Galera do Itapetinga num Click: ${CURRENT_LB_ITEM.Titulo}`, `${CFG.DOMAIN}/#mural`);
+  if (CURRENT_LB_MODE === 'aluguel') {
+    shareNative(CURRENT_LB_ITEM.Titulo, `🏠 Aluguel em Itapetinga: ${CURRENT_LB_ITEM.Titulo} (${CURRENT_LB_ITEM.Bairro || ''}) — ${formatRentPrice(CURRENT_LB_ITEM.Valor)}/mês`, `${CFG.DOMAIN}/#alugueis`);
+  } else {
+    shareNative(CURRENT_LB_ITEM.Titulo, `Olha esse clique no Mural da Galera do Itapetinga num Click: ${CURRENT_LB_ITEM.Titulo}`, `${CFG.DOMAIN}/#mural`);
+  }
 }
 
 function renderAgenda() {
@@ -1513,7 +1887,7 @@ function renderAgenda() {
     const waUrl = buildWhatsAppUrl(ev.WhatsApp_Info, `Olá! Vi o evento "${ev.Titulo}" na Agenda do portal ${getSiteRefLabel()} e gostaria de mais informações.`);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-40 object-cover" />` : ''}
+        ${foto ? `<div class="card-slide-wrap w-full h-40 bg-slate-900">${renderSmartSingleImg(foto, ev.Titulo, 1.0, false)}</div>` : ''}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/15 text-purple-500 text-[11px] font-bold">${escapeHtml(ev.Categoria || 'Evento')}</span>
@@ -1624,7 +1998,7 @@ function renderComercios() {
     const waUrl = buildWhatsAppUrl(c.WhatsApp, msg);
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border ${dest ? 'border-emerald-500/60 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} overflow-hidden flex flex-col justify-between shadow-sm">
-        ${renderCardPhotoSlider(photos, c.Nome, 'h-40', false)}
+        ${renderCardPhotoSlider(photos, c.Nome, 'h-40', false, false)}
         <div class="p-4 space-y-2 flex-1">
           <div class="flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold">${escapeHtml(c.Categoria || 'Comércio')}</span>
@@ -1661,7 +2035,7 @@ function renderProfissionais() {
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3">
         <div class="flex items-start gap-3">
-          ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : ''}
+          ${foto ? `<img src="${escapeHtml(foto)}" loading="lazy" decoding="async" onerror="this.style.display='none'" class="w-12 h-12 rounded-xl object-cover shrink-0" />` : ''}
           <div class="space-y-1">
             <span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-500 text-[11px] font-bold">${escapeHtml(p.Profissao)}</span>
             <h3 class="font-extrabold text-base">${escapeHtml(p.Nome)}</h3>
@@ -1700,7 +2074,7 @@ function renderParabens() {
     const foto = normalizeDriveImage(p.Link_Foto);
     return `
       <div onclick="fireConfetti()" class="cursor-pointer rounded-2xl bg-gradient-to-br from-amber-500/10 via-white to-rose-500/10 dark:from-amber-500/10 dark:via-slate-900 dark:to-rose-500/10 border border-amber-500/30 p-5 flex flex-col justify-between gap-4 hover:scale-[1.01] transition shadow-sm">
-        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-48 object-cover rounded-xl" />` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
+        ${foto ? `<div class="card-slide-wrap w-full h-48 rounded-xl bg-slate-900">${renderSmartSingleImg(foto, p.Homenageado, 1.0, false)}</div>` : '<div class="w-full h-24 rounded-xl bg-amber-500/15 flex items-center justify-center text-4xl">🎂🎉</div>'}
         <div class="space-y-1.5">
           <div class="text-[11px] font-extrabold uppercase text-amber-500">Toque p/ Soltar Confetes</div>
           <h3 class="text-lg font-extrabold">${escapeHtml(p.Homenageado)}</h3>
@@ -1722,7 +2096,7 @@ function renderAchados() {
     const waUrl = isPhone ? buildWhatsAppUrl(f.Autor_Ou_Contato, `Olá! Vi o aviso sobre "${f.Titulo}" no portal ${getSiteRefLabel()} e estou entrando em contato.`) : '';
     return `
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col justify-between shadow-sm">
-        ${foto ? `<img src="${escapeHtml(foto)}" onerror="this.style.display='none'" loading="lazy" class="w-full h-44 object-cover" />` : ''}
+        ${foto ? `<div class="card-slide-wrap w-full h-44 bg-slate-900">${renderSmartSingleImg(foto, f.Titulo, 1.0, false)}</div>` : ''}
         <div class="p-4 space-y-2">
           <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${f.Tipo === 'Pet Perdido' ? 'bg-rose-500/15 text-rose-500' : 'bg-amber-500/15 text-amber-500'}">${escapeHtml(f.Tipo)}</span>
           <h4 class="font-extrabold text-sm">${escapeHtml(f.Titulo)}</h4>
@@ -1756,7 +2130,7 @@ function renderTelefones() {
   }).join('');
 }
 
-// ==================== MODAL DE ENVIO + MÚLTIPLAS FOTOS ====================
+// ==================== MODAL DE ENVIO + MÚLTIPLAS FOTOS (COM SANITIZAÇÃO) ====================
 function getPhotoFieldHtml(maxPhotos) {
   const label = maxPhotos > 1
     ? `Tocar para escolher até ${maxPhotos} fotos da galeria`
@@ -1768,7 +2142,7 @@ function getPhotoFieldHtml(maxPhotos) {
       </label>
       <input id="photo-file-input" type="file" accept="image/*" ${maxPhotos > 1 ? 'multiple' : ''} onchange="handlePhotoSelected(event)" class="hidden" />
       <div id="photo-counter" class="hidden text-[11px] font-bold text-emerald-600 dark:text-emerald-400 text-center"></div>
-      <div id="photo-preview-box" class="hidden grid grid-cols-4 gap-2 pt-1"></div>
+      <div id="photo-preview-box" class="hidden grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1"></div>
     </div>`;
 }
 
@@ -1818,6 +2192,37 @@ const MODAL_SCHEMAS = {
       </div>
       <textarea name="descricao" rows="2" placeholder="O que vocês oferecem? (Produtos, delivery...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
       ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.comercio)}`
+  },
+  aluguel: {
+    title: 'Anunciar Imóvel para Alugar',
+    fields: () => `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <select name="tipo_imovel" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold outline-none">
+          <option value="Casa">Casa</option>
+          <option value="Kitnet">Kitnet</option>
+          <option value="Apartamento">Apartamento</option>
+          <option value="Ponto Comercial">Ponto Comercial</option>
+          <option value="Quarto / Cômodo">Quarto / Cômodo</option>
+        </select>
+        <input name="valor" required placeholder="Valor mensal (ex: R$ 900) *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <input name="titulo" required placeholder="Título curto (ex: Casa 2 quartos com quintal) *" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <input name="bairro" required placeholder="Bairro em Itapetinga *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="whatsapp" oninput="formatPhoneMask(this)" type="tel" required placeholder="WhatsApp (77) 99999-0000 *" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <input name="quartos" type="number" min="0" placeholder="Quartos" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <input name="banheiros" type="number" min="0" placeholder="Banheiros" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+        <select name="garagem" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold outline-none">
+          <option value="">Garagem?</option>
+          <option value="Sim">Com garagem</option>
+          <option value="Não">Sem garagem</option>
+          <option value="Moto">Só moto</option>
+        </select>
+      </div>
+      <textarea name="descricao" rows="2" placeholder="Detalhes do imóvel (forro, quintal, água/luz inclusa, ponto de referência)..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none"></textarea>
+      ${getPhotoFieldHtml(MAX_PHOTOS_BY_TYPE.aluguel)}`
   },
   profissional: {
     title: 'Cadastrar Serviço Autônomo',
@@ -1911,8 +2316,9 @@ function renderPhotoPreviews() {
       <button type="button" onclick="removeAttachedPhoto(${idx})" title="Remover foto" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">×</button>
     </div>`).join('');
 }
-function compressImageToBase64(file, maxWidth = 960, quality = 0.76) {
+function compressImageToBase64(file, maxWidth = 880, quality = 0.74) {
   return new Promise((resolve, reject) => {
+    if (!file.type || !file.type.startsWith('image/')) { reject(new Error('invalid')); return; }
     const reader = new FileReader();
     reader.onerror = reject;
     reader.onload = () => {
@@ -1948,12 +2354,15 @@ async function handlePhotoSelected(e) {
     showToast(toProcess.length > 1 ? 'Otimizando fotos...' : 'Otimizando foto...');
   }
 
+  const maxW = currentMaxPhotos >= 6 ? 800 : 920;
+  const qual = currentMaxPhotos >= 6 ? 0.70 : 0.76;
+
   for (const file of toProcess) {
     try {
-      const res = await compressImageToBase64(file);
+      const res = await compressImageToBase64(file, maxW, qual);
       attachedPhotos.push(res);
     } catch {
-      showToast('Uma imagem não pôde ser lida. Tente JPG ou PNG.');
+      showToast('Uma imagem não pôde ser lida. Envie apenas JPG ou PNG.');
     }
   }
   renderPhotoPreviews();
@@ -1971,8 +2380,8 @@ function openSubmission(type) {
   document.querySelectorAll('.mtype-btn').forEach(btn => {
     const active = btn.dataset.mtype === t;
     btn.className = active
-      ? 'mtype-btn py-2 px-2 rounded-xl text-xs font-extrabold text-center bg-emerald-500 text-slate-950 transition'
-      : 'mtype-btn py-2 px-2 rounded-xl text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      ? 'mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-extrabold text-center bg-emerald-500 text-slate-950 transition'
+      : 'mtype-btn flex-1 min-w-[22%] py-2 px-2 rounded-xl text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
   });
   const m = document.getElementById('submit-modal');
   m.classList.remove('hidden'); m.classList.add('flex');
@@ -1997,6 +2406,12 @@ async function handleSubmissionSubmit(e) {
   fd.forEach((v, k) => { basePayload[k] = String(v).trim(); });
   basePayload.termos = document.getElementById('sub-termos').checked;
 
+  // Bloqueio silencioso de robôs (Honeypot)
+  if (basePayload.website_hp) {
+    closeSubmissionModal();
+    return;
+  }
+
   if (type === 'foto' && ['Mural da Galera', 'Foto da Cidade'].includes(basePayload.subtipo) && !attachedPhotos.length) {
     showToast('Escolha pelo menos 1 foto da galeria para enviar ao Mural!');
     return;
@@ -2014,13 +2429,8 @@ async function handleSubmissionSubmit(e) {
 
   try {
     if (type === 'foto' && attachedPhotos.length > 1) {
-      // Envia cada foto do Mural como registro separado para aprovação independente
       for (let i = 0; i < attachedPhotos.length; i++) {
-        const p = {
-          ...basePayload,
-          fotoBase64: attachedPhotos[i].base64,
-          fotoMime: attachedPhotos[i].mime
-        };
+        const p = { ...basePayload, fotoBase64: attachedPhotos[i].base64, fotoMime: attachedPhotos[i].mime };
         await fetch(CFG.APPS_SCRIPT_URL, {
           method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2078,27 +2488,26 @@ function closeInfoModal() {
   if (document.getElementById('submit-modal').classList.contains('hidden')) lockScroll(false);
 }
 function openDestaqueInfo() {
-  const url = buildWhatsAppUrl(CFG.WHATSAPP_PORTAL || '5577991571592', `Olá! Quero saber os valores do Plano Destaque no ${getSiteRefLabel()}.`);
-  openInfoModal('★ Plano Destaque para Empresas', `
-    <p>Coloque sua loja na frente de toda Itapetinga todos os dias:</p>
+  const url = buildWhatsAppUrl(CFG.WHATSAPP_PORTAL || '5577991571592', `Olá! Quero saber os valores do Plano Destaque e Banner Master no ${getSiteRefLabel()}.`);
+  openInfoModal('★ Planos de Destaque para Empresas', `
+    <p>Coloque sua marca na frente de toda Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
-      <li><strong>Vitrine na Tela Inicial:</strong> sua marca aparece no carrossel principal logo que o morador abre o portal.</li>
-      <li><strong>Até 4 fotos passando no card:</strong> mostre seu espaço, produtos e promoções em destaque.</li>
-      <li><strong>Topo do Guia e da Busca:</strong> prioridade máxima nas pesquisas da sua categoria.</li>
-      <li><strong>Faixa de Oferta + Cupom:</strong> destaque promoções do dia e cupons exclusivos.</li>
-      <li><strong>Relatório de Cliques:</strong> acompanhe quantas pessoas chamaram sua loja pelo portal.</li>
+      <li><strong>Banner Master na Home:</strong> destaque principal de ponta a ponta com até 3 fotos rotativas.</li>
+      <li><strong>Vitrine de Destaques:</strong> sua loja no carrossel principal com até 4 fotos passando no card.</li>
+      <li><strong>Aluguéis em Destaque:</strong> até 6 fotos em galeria para casas, kitnets e pontos comerciais.</li>
+      <li><strong>Relatório de Cliques:</strong> acompanhe quantas pessoas chamaram você pelo portal.</li>
     </ul>
     <a href="${url}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
 }
 function openHowItWorks() {
   openInfoModal('Como funciona o Portal?', `
-    <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Evento, Parabéns ou Foto) e anexe as fotos direto da sua galeria.</p>
+    <p><strong>1. Envie em 30 segundos:</strong> toque em <em>Divulgar</em>, escolha o tipo (Vaga, Comércio, Aluguel, Evento, Parabéns ou Foto) e anexe as fotos direto da sua galeria.</p>
     <p><strong>2. Moderação rápida:</strong> nossa equipe confere o texto e as imagens para manter o portal seguro, livre de golpes e conteúdo impróprio.</p>
     <p><strong>3. No ar para toda a cidade:</strong> assim que aprovado, seu conteúdo aparece automaticamente para os moradores de Itapetinga.</p>`);
 }
 function openLegalModal() {
   openInfoModal('Termos de Uso & Privacidade (LGPD)', `
-    <p><strong>Natureza do Portal:</strong> O <em>Itapetinga num Click</em> é um mural informativo e guia comunitário. Não intermediamos pagamentos, não realizamos processos seletivos e não nos responsabilizamos por negociações entre usuários e anunciantes.</p>
+    <p><strong>Natureza do Portal:</strong> O <em>Itapetinga num Click</em> é um mural informativo e guia comunitário. Não intermediamos pagamentos, contratos de locação ou processos seletivos e não nos responsabilizamos por negociações entre usuários e anunciantes.</p>
     <p><strong>Dados Pessoais (LGPD):</strong> Informações como nome, telefone, Instagram e fotos são fornecidas voluntariamente pelo usuário com a finalidade exclusiva de divulgação pública no portal. Não vendemos nem compartilhamos dados com terceiros.</p>
     <p><strong>Direito de Imagem e Remoção Rápida:</strong> Caso alguma foto ou dado seu tenha sido publicado sem sua autorização ou deseje excluir um registro, solicite a remoção imediata pelo e-mail <strong>${escapeHtml(CFG.EMAIL_CONTATO || 'contato@itapetinganumclick.com.br')}</strong> ou pelo botão abaixo.</p>
     <button onclick="reportIssue('Solicitação de Remoção LGPD / Imagem')" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-extrabold text-xs">Solicitar Remoção Imediata</button>`);
@@ -2244,6 +2653,10 @@ function fireConfetti() {
 // ==================== INIT ====================
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeSubmissionModal(); closeLightbox(); closeInfoModal(); }
+  if (!document.getElementById('lightbox-modal').classList.contains('hidden')) {
+    if (e.key === 'ArrowRight') stepLightboxPhoto(1);
+    if (e.key === 'ArrowLeft') stepLightboxPhoto(-1);
+  }
 });
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
