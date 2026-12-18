@@ -810,12 +810,13 @@
   <!-- ==================== LIGHTBOX UNIVERSAL ==================== -->
   <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
     <div class="w-full max-w-xl rounded-xl bg-zinc-900 border border-zinc-800 overflow-hidden shadow-2xl text-white max-h-[92dvh] flex flex-col">
-      <div id="lb-img-wrap" ontouchstart="lbTouchStartX=event.changedTouches[0].screenX" ontouchend="handleLbSwipe(event.changedTouches[0].screenX)" class="relative bg-black flex items-center justify-center shrink-0 min-h-[240px] select-none">
-        <img id="lb-img" src="" alt="" class="max-h-[55dvh] w-full object-contain" />
-        <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-full bg-black/75 hover:bg-black text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-        <span id="lb-counter" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded bg-black/75 text-white text-[11px] font-bold">1 / 1</span>
-        <button id="lb-prev" onclick="stepLightboxPhoto(-1)" aria-label="Foto anterior" class="hidden absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/75 hover:bg-zinc-800 text-white transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-        <button id="lb-next" onclick="stepLightboxPhoto(1)" aria-label="Próxima foto" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/75 hover:bg-zinc-800 text-white transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+      <div id="lb-img-wrap" ontouchstart="lbTouchStartX=event.changedTouches[0].screenX" ontouchend="handleLbSwipe(event.changedTouches[0].screenX)" class="relative bg-zinc-950 flex items-center justify-center shrink-0 min-h-[240px] overflow-hidden select-none">
+        <img id="lb-img-bg" src="" alt="" aria-hidden="true" onerror="this.style.display='none'" class="smart-bg" />
+        <img id="lb-img" src="" alt="" class="relative z-[1] max-h-[55dvh] w-full object-contain" />
+        <button onclick="closeLightbox()" class="absolute top-3 right-3 z-10 p-2 rounded-full bg-black/75 hover:bg-black text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <span id="lb-counter" class="hidden absolute top-3 left-3 z-10 px-2.5 py-1 rounded bg-black/75 text-white text-[11px] font-bold">1 / 1</span>
+        <button id="lb-prev" onclick="stepLightboxPhoto(-1)" aria-label="Foto anterior" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/75 hover:bg-zinc-800 text-white transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <button id="lb-next" onclick="stepLightboxPhoto(1)" aria-label="Próxima foto" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-black/75 hover:bg-zinc-800 text-white transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
       </div>
       <div class="p-5 space-y-3 overflow-y-auto custom-scroll">
         <div class="flex items-start justify-between gap-3">
@@ -2101,7 +2102,7 @@ function renderFotoDestaqueHome() {
   sec.innerHTML = `
     <div class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-400/70 dark:border-amber-500/40 ring-1 ring-amber-400/20 overflow-hidden shadow-sm">
       <div class="grid grid-cols-1 md:grid-cols-12">
-        <div onclick="openFotoDestaqueLightbox()" class="md:col-span-5 relative h-64 md:h-auto md:min-h-[260px] bg-zinc-900 cursor-pointer overflow-hidden group">
+        <div onclick="openFotoDestaqueLightbox()" class="md:col-span-5 relative h-64 md:h-72 bg-zinc-900 cursor-pointer overflow-hidden group">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(leader.Titulo || 'Foto Destaque')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="mural-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none"></div>
           <span class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
@@ -2319,7 +2320,6 @@ async function generateStoryCardForItem(item) {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Fundo editorial verde-escuro degradê
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#065f46');
     bg.addColorStop(0.45, '#064e3b');
@@ -2327,7 +2327,6 @@ async function generateStoryCardForItem(item) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Topo: marca do portal
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 54px Inter, Arial, sans-serif';
     ctx.textAlign = 'center';
@@ -2337,7 +2336,6 @@ async function generateStoryCardForItem(item) {
     ctx.font = '700 24px Inter, Arial, sans-serif';
     ctx.fillText('O PORTAL DA CIDADE', W / 2, 174);
 
-    // Selo dourado
     const isLeader = CURRENT_DESTAQUE_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_DESTAQUE_FOTO);
     const badgeText = isLeader ? '🏆 FOTO DESTAQUE DA SEMANA' : '📸 MURAL DA GALERA';
     ctx.fillStyle = '#fbbf24';
@@ -2347,7 +2345,6 @@ async function generateStoryCardForItem(item) {
     ctx.font = '900 28px Inter, Arial, sans-serif';
     ctx.fillText(badgeText, W / 2, 256);
 
-    // Moldura da foto (cover com foco inteligente)
     const fx = 76, fy = 325, fw = W - 152, fh = 1040;
     ctx.save();
     drawRoundedRect(ctx, fx, fy, fw, fh, 36);
@@ -2360,13 +2357,11 @@ async function generateStoryCardForItem(item) {
     ctx.drawImage(photo, dx, dy, dw, dh);
     ctx.restore();
 
-    // Borda sutil na foto
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.lineWidth = 4;
     drawRoundedRect(ctx, fx, fy, fw, fh, 36);
     ctx.stroke();
 
-    // Pílula de curtidas
     const likesTxt = `❤️ ${Number(item.Curtidas) || 0} curtidas`;
     ctx.fillStyle = 'rgba(9,9,11,0.82)';
     drawRoundedRect(ctx, fx + fw - 270, fy + 28, 242, 60, 30);
@@ -2375,7 +2370,6 @@ async function generateStoryCardForItem(item) {
     ctx.font = '800 28px Inter, Arial, sans-serif';
     ctx.fillText(likesTxt, fx + fw - 149, fy + 68);
 
-    // Título, local e autor
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 44px Inter, Arial, sans-serif';
     ctx.fillText(String(item.Titulo || 'Registro de Itapetinga').slice(0, 36), W / 2, 1455);
@@ -2387,7 +2381,6 @@ async function generateStoryCardForItem(item) {
       ctx.fillText(sub.slice(0, 48), W / 2, 1515);
     }
 
-    // Rodapé CTA
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
     drawRoundedRect(ctx, 110, 1600, W - 220, 195, 28);
     ctx.fill();
@@ -2441,6 +2434,7 @@ function handleLbSwipe(endX) {
 
 function updateLightboxNav() {
   const img = document.getElementById('lb-img');
+  const bgImg = document.getElementById('lb-img-bg');
   const counter = document.getElementById('lb-counter');
   const prev = document.getElementById('lb-prev');
   const next = document.getElementById('lb-next');
@@ -2448,9 +2442,14 @@ function updateLightboxNav() {
   const isMuralGallery = CURRENT_LB_MODE === 'mural' && CURRENT_MURAL_LIST.length > 1;
   const total = isMuralGallery ? CURRENT_MURAL_LIST.length : CURRENT_LB_PHOTOS.length;
   const curIdx = isMuralGallery ? CURRENT_MURAL_IDX : CURRENT_LB_IDX;
+  const src = CURRENT_LB_PHOTOS[CURRENT_LB_IDX] || FALLBACK_IMG;
 
   img.onerror = () => { img.onerror = null; img.src = FALLBACK_IMG; };
-  img.src = CURRENT_LB_PHOTOS[CURRENT_LB_IDX] || FALLBACK_IMG;
+  img.src = src;
+  if (bgImg) {
+    bgImg.style.display = '';
+    bgImg.src = src;
+  }
 
   const multi = total > 1;
   counter.classList.toggle('hidden', !multi);
