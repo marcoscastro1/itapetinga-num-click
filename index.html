@@ -54,9 +54,9 @@
     .card-slide-wrap { position: relative; overflow: hidden; }
     .card-slide-item { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.65s ease-in-out; pointer-events: none; }
     .card-slide-item.active { opacity: 1; pointer-events: auto; }
-    /* Carrossel Banner Master deslizando da direita para a esquerda */
-    .banner-track { display: flex; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
-    .banner-pane { min-width: 100%; width: 100%; position: relative; }
+    /* Carrossel deslizando da direita para a esquerda (Banner Master e Profissionais Recomendados) */
+    .banner-track, .prof-track { display: flex; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .banner-pane, .prof-pane { min-width: 100%; width: 100%; position: relative; }
     /* Blindagem universal de imagens (Horizontal, Vertical e Quadrada 1:1 sem cortar) */
     .smart-bg { position: absolute; inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); object-fit: cover; filter: blur(18px) brightness(0.45); transform: scale(1.06); pointer-events: none; }
     .smart-fg { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
@@ -64,20 +64,15 @@
     /* Preenchimento inteligente estilo Instagram para Mural e Foto Destaque */
     .mural-cover { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform 0.45s ease; }
     .group:hover .mural-cover { transform: scale(1.04); }
-    /* Animações ultra-leves (GPU-only) para a Foto Destaque da Semana */
-    .destaque-kenburns { animation: kenBurnsSoft 14s ease-in-out infinite alternate; will-change: transform; }
-    @keyframes kenBurnsSoft { from { transform: scale(1); } to { transform: scale(1.065); } }
+    /* Animações ultra-leves (GPU-only) para o Mural */
     .badge-sheen { position: relative; overflow: hidden; }
     .badge-sheen::after { content: ''; position: absolute; top: 0; left: -120%; width: 70%; height: 100%; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.65) 50%, transparent 80%); animation: sheenSlide 4.5s ease-in-out infinite; pointer-events: none; }
     @keyframes sheenSlide { 0%, 62% { transform: translateX(0); } 100% { transform: translateX(420%); } }
-    .destaque-card-glow { position: relative; }
-    .destaque-card-glow::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(251, 191, 36, 0.7); opacity: 0.35; animation: goldPulse 3.6s ease-in-out infinite; pointer-events: none; z-index: 5; }
-    @keyframes goldPulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
     /* Corações leves ao curtir */
     .like-heart-float { position: fixed; pointer-events: none; z-index: 110; font-size: 16px; animation: floatHeart 0.85s ease-out forwards; will-change: transform, opacity; }
     @keyframes floatHeart { 0% { opacity: 1; transform: translate(0, 0) scale(0.75); } 100% { opacity: 0; transform: translate(var(--hx, 0px), -64px) scale(1.25); } }
     @media (prefers-reduced-motion: reduce) {
-      .destaque-kenburns, .badge-sheen::after, .destaque-card-glow::before { animation: none !important; }
+      .badge-sheen::after { animation: none !important; }
     }
     .section-kicker { border-left: 4px solid #047857; padding-left: 10px; }
     .tab-section { display: none; animation: fadeIn 0.2s ease-out; }
@@ -307,7 +302,7 @@
 
       <!-- ==================== ZONA COMERCIAL: SERVIÇOS & NEGÓCIOS ==================== -->
 
-      <!-- PROFISSIONAIS RECOMENDADOS (PALCO PREMIUM — APARECE QUANDO HÁ PLANO DESTAQUE ATIVO) -->
+      <!-- PROFISSIONAIS RECOMENDADOS (VITRINE EDITORIAL COM SLIDE AUTOMÁTICO — APARECE QUANDO HÁ PLANO DESTAQUE ATIVO) -->
       <div id="home-prof-destaque-section" class="hidden space-y-3 pt-2"></div>
 
       <!-- DESTAQUES COMERCIAIS -->
@@ -863,8 +858,8 @@
             <div id="lb-author" class="text-xs font-bold text-emerald-400 flex flex-wrap items-center gap-2"></div>
             <div class="flex flex-wrap items-center gap-2">
               <a id="lb-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">Chamar no WhatsApp</a>
-              <button id="lb-story-btn" onclick="generateStoryCardFromLightbox()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 hover:opacity-95 text-white font-extrabold text-xs transition shadow-sm">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Card p/ Stories</span>
+              <button id="lb-story-btn" onclick="generateStoryCardFromLightbox()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-extrabold text-xs transition shadow-sm">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Card p/ Stories</span>
               </button>
               <button id="lb-share-btn" onclick="shareCurrentPhoto()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">
                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span id="lb-share-label">Compartilhar</span>
@@ -1968,7 +1963,7 @@ function stepHomeTaxi(dir) {
   paintHomeTaxiSlide(homeTaxiIdx + dir);
 }
 
-// ==================== PROFISSIONAIS RECOMENDADOS (PALCO PREMIUM NA HOME — ARTE 100% LIMPA) ====================
+// ==================== PROFISSIONAIS RECOMENDADOS (EDITORIAL LIMPO + SLIDE DIREITA -> ESQUERDA) ====================
 function renderHomeProfDestaque() {
   const sec = document.getElementById('home-prof-destaque-section');
   if (!sec) return;
@@ -1977,6 +1972,7 @@ function renderHomeProfDestaque() {
   const pagos = STATE.profissionais.filter(isDestaqueAtivo);
   VIEW.profsHome = pagos;
   homeProfIdx = 0;
+  homeProfPhotoIdx = 0;
 
   if (!pagos.length) {
     sec.classList.add('hidden');
@@ -1999,28 +1995,41 @@ function renderHomeProfDestaque() {
   sec.classList.remove('hidden');
   paintHomeProfSlide(0);
 
-  if (pagos.length > 1) {
+  const hasAnyMultiPhoto = pagos.some(p => getItemPhotos(p, 3).length > 1);
+  if (pagos.length > 1 || hasAnyMultiPhoto) {
     homeProfTimer = setInterval(() => {
       const tabInicio = document.getElementById('tab-inicio');
       if (document.hidden || homeProfPaused || isAnyModalOpen() || !tabInicio?.classList.contains('active')) return;
-      stepHomeProf(1);
-    }, 6200);
+      const curProf = VIEW.profsHome[homeProfIdx];
+      const curPhotos = getItemPhotos(curProf, 3);
+      if (curPhotos.length > 1 && homeProfPhotoIdx < curPhotos.length - 1) {
+        selectHomeProfPhoto(homeProfPhotoIdx + 1, false);
+      } else if (VIEW.profsHome.length > 1) {
+        stepHomeProf(1);
+      } else if (curPhotos.length > 1) {
+        selectHomeProfPhoto(0, false);
+      }
+    }, 4200);
   }
 }
 
-function selectHomeProfPhoto(photoIdx) {
+function selectHomeProfPhoto(photoIdx, fromUser = true) {
   const p = VIEW.profsHome[homeProfIdx];
   if (!p) return;
   const photos = getItemPhotos(p, 3);
   if (!photos[photoIdx]) return;
   homeProfPhotoIdx = photoIdx;
-  homeProfPaused = true;
-  const img = document.getElementById('home-prof-main-img');
-  if (img) img.src = photos[photoIdx];
+  if (fromUser) {
+    homeProfPaused = true;
+    clearTimeout(window._profResumeTimer);
+    window._profResumeTimer = setTimeout(() => { homeProfPaused = false; }, 5500);
+  }
+  const track = document.getElementById('home-prof-track');
+  if (track) track.style.transform = `translateX(-${photoIdx * 100}%)`;
   document.querySelectorAll('[data-prof-photo-btn]').forEach((btn, i) => {
     btn.className = i === photoIdx
-      ? 'px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-600 text-white transition'
-      : 'px-2.5 py-1 rounded text-[11px] font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition';
+      ? 'px-2.5 py-1 rounded text-[11px] font-bold bg-[#065F46] text-white transition'
+      : 'px-2.5 py-1 rounded text-[11px] font-semibold bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition';
   });
 }
 
@@ -2036,70 +2045,80 @@ function paintHomeProfSlide(idx) {
   const waUrl = buildWhatsAppUrl(p.WhatsApp, `Olá ${p.Nome}! Vi seu perfil de ${p.Profissao || 'profissional'} em destaque no portal ${getSiteRefLabel()} e gostaria de pedir um orçamento.`);
   const multi = pool.length > 1;
 
+  const photoSlidesHtml = photos.length
+    ? `<div id="home-prof-track" class="prof-track h-full">
+        ${photos.map((src, i) => `
+          <div class="prof-pane h-full flex items-center justify-center p-2.5">
+            <img src="${escapeHtml(src)}" alt="${escapeHtml(p.Nome)} — Foto ${i + 1}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-contain rounded" />
+          </div>`).join('')}
+       </div>`
+    : `<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-emerald-700/70 dark:text-emerald-400/80"><i data-lucide="wrench" class="w-10 h-10"></i><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">${escapeHtml(p.Profissao || 'Serviço Especializado')}</span></div>`;
+
   box.innerHTML = `
-    <div onmouseenter="homeProfPaused=true" onmouseleave="homeProfPaused=false" class="rounded-xl bg-zinc-900 text-white border border-zinc-800 border-t-4 border-t-[#065F46] overflow-hidden shadow-md">
+    <div onmouseenter="homeProfPaused=true" onmouseleave="homeProfPaused=false" ontouchstart="homeProfPaused=true" ontouchend="setTimeout(()=>homeProfPaused=false,4500)" class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-l-4 border-l-[#065F46] overflow-hidden shadow-sm">
+      <!-- FAIXA EDITORIAL DISCRETA NO TOPO DO CARD -->
+      <div class="px-4 sm:px-5 py-2.5 bg-emerald-50/90 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#065F46] dark:text-emerald-400">
+          <i data-lucide="badge-check" class="w-4 h-4"></i>
+          <span>Profissional Recomendado</span>
+        </span>
+        <div class="flex items-center gap-2 shrink-0">
+          ${multi ? `
+            <span class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">${homeProfIdx + 1}/${pool.length}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="stepHomeProf(-1)" aria-label="Profissional anterior" class="p-1 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 transition"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="stepHomeProf(1)" aria-label="Próximo profissional" class="p-1 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 transition"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+            </div>` : `<span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Parceiro verificado</span>`}
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-12">
-        <!-- PALCO DA FOTO 100% LIMPO (ZERO SELO OU TEXTO EM CIMA DA ARTE) -->
-        <div class="md:col-span-5 bg-zinc-950 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-800">
-          <div onclick="openProfLightbox('home', ${homeProfIdx})" class="relative h-[340px] sm:h-[380px] w-full flex items-center justify-center p-2.5 cursor-pointer overflow-hidden">
-            ${photos.length
-              ? `<img id="home-prof-main-img" src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.Nome)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-contain rounded" />`
-              : `<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-emerald-400/80"><i data-lucide="wrench" class="w-10 h-10"></i><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">${escapeHtml(p.Profissao || 'Serviço Especializado')}</span></div>`}
+        <!-- ÁREA DA FOTO 100% LIMPA EM FUNDO NEUTRO + TRILHO DESLIZANTE -->
+        <div class="md:col-span-5 bg-zinc-100 dark:bg-zinc-950 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 dark:border-zinc-800">
+          <div onclick="openProfLightbox('home', ${homeProfIdx})" class="relative h-[340px] sm:h-[380px] w-full cursor-pointer overflow-hidden">
+            ${photoSlidesHtml}
           </div>
           ${photos.length > 1 ? `
-            <div class="px-3 py-2 bg-zinc-950 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+            <div class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900/90 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                ${photos.map((_, i) => `<button type="button" data-prof-photo-btn onclick="selectHomeProfPhoto(${i})" class="${i === 0 ? 'px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-600 text-white transition' : 'px-2.5 py-1 rounded text-[11px] font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition'}">Foto ${i + 1}</button>`).join('')}
+                ${photos.map((_, i) => `<button type="button" data-prof-photo-btn onclick="selectHomeProfPhoto(${i}, true)" class="${i === 0 ? 'px-2.5 py-1 rounded text-[11px] font-bold bg-[#065F46] text-white transition' : 'px-2.5 py-1 rounded text-[11px] font-semibold bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition'}">Foto ${i + 1}</button>`).join('')}
               </div>
-              <button type="button" onclick="openProfLightbox('home', ${homeProfIdx})" class="text-[11px] font-semibold text-zinc-400 hover:text-white transition">Ampliar</button>
+              <button type="button" onclick="openProfLightbox('home', ${homeProfIdx})" class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hover:text-[#065F46] dark:hover:text-emerald-400 transition">Ampliar</button>
             </div>` : ''}
         </div>
 
         <!-- COLUNA EDITORIAL DO ANUNCIANTE -->
         <div class="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
           <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-950/90 border border-emerald-700/70 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">
-                <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
-                <span>Profissional Recomendado</span>
-              </span>
-              ${multi ? `
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="text-[11px] font-bold text-zinc-400">${homeProfIdx + 1}/${pool.length}</span>
-                  <button type="button" onclick="stepHomeProf(-1)" aria-label="Profissional anterior" class="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" onclick="stepHomeProf(1)" aria-label="Próximo profissional" class="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
-                </div>` : ''}
-            </div>
-
             <div class="space-y-1">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 ${escapeHtml(p.Profissao || 'Serviço Profissional')}
               </div>
-              <h4 onclick="openProfLightbox('home', ${homeProfIdx})" class="cursor-pointer text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight hover:text-emerald-300 transition">
+              <h4 onclick="openProfLightbox('home', ${homeProfIdx})" class="cursor-pointer text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-white leading-tight hover:text-emerald-700 dark:hover:text-emerald-400 transition">
                 ${escapeHtml(p.Nome)}
               </h4>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 text-zinc-300 font-medium">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <span class="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-300 font-medium">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"></i>
                 <span>${escapeHtml(p.Bairro || 'Itapetinga e região')}</span>
               </span>
-              ${p.Etiqueta_Oferta ? `<span class="px-2.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-emerald-300 text-[11px] font-bold">${escapeHtml(p.Etiqueta_Oferta)}</span>` : ''}
+              ${p.Etiqueta_Oferta ? `<span class="px-2.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-bold">${escapeHtml(p.Etiqueta_Oferta)}</span>` : ''}
             </div>
 
-            <p class="text-sm text-zinc-300 leading-relaxed">
+            <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
               ${escapeHtml(p.Descricao_Servico || 'Atendimento profissional com qualidade e compromisso em Itapetinga.')}
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-800">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-zinc-100 dark:border-zinc-800">
             <div class="flex flex-wrap items-center gap-2">
-              ${waUrl ? `<a href="${waUrl}" onclick="trackProfByIdx('home', ${homeProfIdx})" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shadow-sm"><i data-lucide="message-circle" class="w-4 h-4"></i><span>Pedir Orçamento no WhatsApp</span></a>` : ''}
-              ${photos.length ? `<button type="button" onclick="openProfLightbox('home', ${homeProfIdx})" class="px-3.5 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-xs transition">Ver ${photos.length} foto${photos.length > 1 ? 's' : ''}</button>` : ''}
-              <button type="button" onclick="shareByIdx('profHome', ${homeProfIdx})" class="px-3.5 py-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-xs transition">Enviar</button>
+              ${waUrl ? `<a href="${waUrl}" onclick="trackProfByIdx('home', ${homeProfIdx})" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm"><i data-lucide="message-circle" class="w-4 h-4"></i><span>Pedir Orçamento no WhatsApp</span></a>` : ''}
+              ${photos.length ? `<button type="button" onclick="openProfLightbox('home', ${homeProfIdx})" class="px-3.5 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-bold text-xs transition">Ver ${photos.length} foto${photos.length > 1 ? 's' : ''}</button>` : ''}
+              <button type="button" onclick="shareByIdx('profHome', ${homeProfIdx})" class="px-3.5 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-bold text-xs transition">Enviar</button>
             </div>
-            <button type="button" onclick="openDestaqueInfo()" class="text-[11px] font-semibold text-zinc-400 hover:text-amber-400 transition">Destacar meu serviço</button>
+            <button type="button" onclick="openDestaqueInfo()" class="text-[11px] font-semibold text-zinc-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition">Destacar meu serviço</button>
           </div>
         </div>
       </div>
@@ -2410,7 +2429,7 @@ function renderAlugueis() {
   }).join('');
 }
 
-// ==================== MURAL DA GALERA + FOTO DESTAQUE DA SEMANA (QUADRO COMPACTO) ====================
+// ==================== MURAL DA GALERA + FOTO DESTAQUE DA SEMANA (300x240 PROPORCIONAL) ====================
 function getMuralPhotos() {
   return STATE.fotos.filter(f => !['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
 }
@@ -2495,34 +2514,37 @@ function renderFotoDestaqueHome() {
     : '';
 
   sec.innerHTML = `
-    <div class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/30 p-3.5 sm:p-4 shadow-sm">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-        <div onclick="openFotoDestaqueLightbox()" class="relative w-full sm:w-44 h-48 sm:h-36 rounded-lg bg-zinc-900 cursor-pointer overflow-hidden shrink-0 group">
+    <div class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/30 overflow-hidden shadow-sm">
+      <div class="flex flex-col sm:flex-row items-stretch">
+        <div onclick="openFotoDestaqueLightbox()" class="relative w-full sm:w-[300px] h-60 bg-zinc-900 cursor-pointer overflow-hidden shrink-0 group">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(leader.Titulo || 'Foto Destaque')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="mural-cover" />
-          <span class="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 text-white text-[11px] font-extrabold">
+          <span class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-white text-xs font-extrabold shadow">
             ❤️ ${likes}
           </span>
         </div>
 
-        <div class="flex-1 min-w-0 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">
-              🏆 Foto Destaque da Semana
-            </span>
-            <span data-mural-countdown class="text-[11px] font-bold text-amber-700 dark:text-amber-400">${getWeeklyCountdownText()}</span>
-          </div>
+        <div class="flex-1 min-w-0 p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">
+                🏆 Foto Destaque da Semana
+              </span>
+              <span data-mural-countdown class="text-[11px] font-bold text-amber-700 dark:text-amber-400">${getWeeklyCountdownText()}</span>
+            </div>
 
-          <div>
-            <h4 onclick="openFotoDestaqueLightbox()" class="cursor-pointer text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 dark:text-white leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 transition truncate">
-              ${escapeHtml(leader.Titulo || 'Registro de Itapetinga')}
-            </h4>
-            <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              ${escapeHtml(leader.Local_Evento || 'Itapetinga')} • Por ${autorHtml}${moreAuthorBtn}
+            <div>
+              <h4 onclick="openFotoDestaqueLightbox()" class="cursor-pointer text-lg sm:text-xl font-black tracking-tight text-zinc-900 dark:text-white leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 transition">
+                ${escapeHtml(leader.Titulo || 'Registro de Itapetinga')}
+              </h4>
+              ${leader.Descricao ? `<p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 mt-1">${escapeHtml(leader.Descricao)}</p>` : ''}
+              <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
+                ${escapeHtml(leader.Local_Evento || 'Itapetinga')} • Por ${autorHtml}${moreAuthorBtn}
+              </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button onclick="likeDestaquePhoto(event)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-extrabold text-xs transition ${liked ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'}">
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+            <button onclick="likeDestaquePhoto(event)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-extrabold text-xs transition ${liked ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'}">
               <i data-lucide="heart" class="w-3.5 h-3.5 ${liked ? 'fill-current' : ''}"></i>
               <span>${liked ? 'Curtido' : 'Curtir'} · ${likes}</span>
             </button>
@@ -3382,11 +3404,11 @@ function renderProfissionais() {
       return `
         <div class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-t-4 border-t-[#065F46] overflow-hidden flex flex-col justify-between shadow-sm">
           ${photos.length
-            ? `<div onclick="openProfLightbox('guia', ${idx})" class="h-56 bg-zinc-950 p-2 flex items-center justify-center cursor-pointer overflow-hidden"><img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.Nome)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-contain rounded" /></div>`
+            ? `<div onclick="openProfLightbox('guia', ${idx})" class="h-56 bg-zinc-100 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 p-2 flex items-center justify-center cursor-pointer overflow-hidden"><img src="${escapeHtml(photos[0])}" alt="${escapeHtml(p.Nome)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="w-full h-full object-contain rounded" /></div>`
             : ''}
           <div class="p-4 space-y-2 flex-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#065F46] text-white text-[10px] font-extrabold uppercase tracking-wide"><i data-lucide="badge-check" class="w-3 h-3"></i> Recomendado</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-[#065F46] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-extrabold uppercase tracking-wide"><i data-lucide="badge-check" class="w-3 h-3"></i> Recomendado</span>
               ${photos.length > 1 ? `<button onclick="openProfLightbox('guia', ${idx})" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">${photos.length} fotos</button>` : ''}
             </div>
             <div>
@@ -3394,7 +3416,7 @@ function renderProfissionais() {
               <h3 class="font-extrabold text-base text-zinc-900 dark:text-white leading-snug mt-0.5">${escapeHtml(p.Nome)}</h3>
               <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">${escapeHtml(p.Bairro || 'Itapetinga')}</div>
             </div>
-            ${p.Etiqueta_Oferta ? `<div class="inline-block px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[11px] font-bold">${escapeHtml(p.Etiqueta_Oferta)}</div>` : ''}
+            ${p.Etiqueta_Oferta ? `<div class="inline-block px-2.5 py-1 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px] font-bold">${escapeHtml(p.Etiqueta_Oferta)}</div>` : ''}
             <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3">${escapeHtml(p.Descricao_Servico || '')}</p>
           </div>
           <div class="p-4 pt-0 flex gap-2">
@@ -3409,7 +3431,7 @@ function renderProfissionais() {
     return `
       <div class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col justify-between gap-3 shadow-sm">
         <div class="flex items-start gap-3">
-          ${foto ? `<div onclick="openProfLightbox('guia', ${idx})" class="card-slide-wrap cursor-pointer w-14 h-14 rounded-lg bg-zinc-900 shrink-0">${renderSmartSingleImg(foto, p.Nome, 0.8, 1.3, false)}</div>` : ''}
+          ${foto ? `<div onclick="openProfLightbox('guia', ${idx})" class="card-slide-wrap cursor-pointer w-14 h-14 rounded-lg bg-zinc-100 dark:bg-zinc-900 shrink-0">${renderSmartSingleImg(foto, p.Nome, 0.8, 1.3, false)}</div>` : ''}
           <div class="space-y-1 min-w-0">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">${escapeHtml(p.Profissao)}</span>
             <h3 class="font-extrabold text-base text-zinc-900 dark:text-white truncate">${escapeHtml(p.Nome)}</h3>
@@ -3850,7 +3872,7 @@ function openPostPhotoSentModal() {
         Ela entrará no ar logo após uma breve aprovação. Siga <strong>${escapeHtml(instaHandle)}</strong> no Instagram para acompanhar os destaques da semana e já pegar o link direto da sua foto para chamar a galera pra curtir!
       </p>
       <div class="flex flex-col sm:flex-row gap-2 pt-2">
-        <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 hover:opacity-95 text-white font-extrabold text-xs transition shadow-sm">
+        <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm">
           <i data-lucide="instagram" class="w-4 h-4"></i>
           <span>Seguir ${escapeHtml(instaHandle)}</span>
         </a>
@@ -3981,7 +4003,7 @@ function openDestaqueInfo() {
     <p>Coloque sua marca ou serviço na frente dos moradores de Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
       <li><strong>Banner Master na Capa:</strong> destaque principal em carrossel rotativo com relatório de cliques individual.</li>
-      <li><strong>Profissional Recomendado:</strong> palco exclusivo na capa + topo da aba Profissionais com até 3 fotos do seu trabalho e contador de cliques.</li>
+      <li><strong>Profissional Recomendado:</strong> vitrine exclusiva na capa + topo da aba Profissionais com até 3 fotos do seu trabalho e contador de cliques.</li>
       <li><strong>Táxi & Mobilidade (Super Destaque):</strong> foto do veículo + foto do condutor na capa da Home e fixado no topo da lista.</li>
       <li><strong>Vitrine do Comércio & Aluguéis:</strong> sua loja ou imóvel no topo com galeria de fotos e link direto para WhatsApp.</li>
     </ul>
