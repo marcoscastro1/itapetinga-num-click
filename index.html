@@ -701,6 +701,7 @@
       </div>
 
       <div id="cidade-sub-mural" class="space-y-4">
+        <div id="mural-campea-section" class="hidden"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-zinc-900 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
           <div class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 flex flex-wrap items-center gap-2">
             <span>🏆 A mais curtida da semana fica em destaque!</span>
@@ -845,6 +846,7 @@
               <span id="lb-rank-badge" class="hidden px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wide"></span>
             </div>
             <h4 id="lb-title" class="text-lg font-extrabold mt-0.5 leading-snug"></h4>
+            <div id="lb-date" class="hidden text-[11px] font-medium text-zinc-400 mt-0.5"></div>
             <div id="lb-gap-hint" class="hidden text-[11px] font-bold text-amber-300 mt-1"></div>
           </div>
           <button id="lb-like-btn" onclick="likeCurrentPhoto(event)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-rose-500/20 border border-zinc-700 hover:border-rose-500/50 text-rose-400 font-extrabold text-xs shrink-0 transition">
@@ -933,6 +935,7 @@ let CURRENT_LB_SHARE = null;
 let CURRENT_MURAL_LIST = [];
 let CURRENT_MURAL_IDX = -1;
 let CURRENT_DESTAQUE_FOTO = null;
+let CURRENT_CAMPEA_FOTO = null;
 let PENDING_PHOTO_ID = null;
 let HAS_CACHED_DATA = false;
 let IS_LOADING_SHEETS = false;
@@ -1383,6 +1386,52 @@ function parseBrDate(val) {
   if (m3) return new Date(Number(m3[1]), Number(m3[2]), Number(m3[3]), 23, 59, 59);
   return null;
 }
+function parseBrDateTime(val) {
+  if (!val) return null;
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    const yr = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+    const hh = m[4] !== undefined ? Number(m[4]) : 12;
+    const mm = m[5] !== undefined ? Number(m[5]) : 0;
+    const ss = m[6] !== undefined ? Number(m[6]) : 0;
+    return new Date(yr, Number(m[2]) - 1, Number(m[1]), hh, mm, ss);
+  }
+  const m2 = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m2) {
+    const hh = m2[4] !== undefined ? Number(m2[4]) : 12;
+    const mm = m2[5] !== undefined ? Number(m2[5]) : 0;
+    const ss = m2[6] !== undefined ? Number(m2[6]) : 0;
+    return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]), hh, mm, ss);
+  }
+  const m3 = s.match(/Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/);
+  if (m3) {
+    return new Date(Number(m3[1]), Number(m3[2]), Number(m3[3]), Number(m3[4] || 12), Number(m3[5] || 0), Number(m3[6] || 0));
+  }
+  return null;
+}
+function formatPhotoDateTimeLabel(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (m) {
+    const dd = m[1].padStart(2, '0');
+    const mo = m[2].padStart(2, '0');
+    const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+    if (m[4] !== undefined && m[5] !== undefined) {
+      return `Enviada em ${dd}/${mo}/${yr} às ${m[4].padStart(2, '0')}:${m[5]}`;
+    }
+    return `Enviada em ${dd}/${mo}/${yr}`;
+  }
+  const dt = parseBrDateTime(val);
+  if (!dt) return '';
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mo = String(dt.getMonth() + 1).padStart(2, '0');
+  const yr = dt.getFullYear();
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mi = String(dt.getMinutes()).padStart(2, '0');
+  return `Enviada em ${dd}/${mo}/${yr} às ${hh}:${mi}`;
+}
 function isSameDay(val, refDate) {
   const dt = parseBrDate(val);
   if (!dt) return false;
@@ -1390,7 +1439,7 @@ function isSameDay(val, refDate) {
 }
 function isWithinLastDays(dateStr, days = 7) {
   if (!dateStr) return false;
-  const dt = parseBrDate(dateStr);
+  const dt = parseBrDateTime(dateStr) || parseBrDate(dateStr);
   if (!dt) return false;
   const diff = Date.now() - dt.getTime();
   return diff <= days * 24 * 60 * 60 * 1000;
@@ -1770,6 +1819,7 @@ function renderAllSections() {
   renderDestaquesHome();
   renderAlugueisHome();
   renderFotoDestaqueHome();
+  renderMuralCampea();
   renderMuralHome();
   renderAgenda();
   renderVagas();
@@ -2588,17 +2638,50 @@ function renderAlugueis() {
   }).join('');
 }
 
-// ==================== MURAL DA GALERA + FOTO DESTAQUE DA SEMANA (300x240 PROPORCIONAL) ====================
+// ==================== MURAL DA GALERA + CICLO FECHADO (DOMINGO 20H) + CAMPEÃ DA SEMANA ====================
 function getMuralPhotos() {
   return STATE.fotos.filter(f => !['Pet Perdido', 'Achados e Perdidos'].includes(f.Tipo));
+}
+
+function getWeeklyCycleBounds(ref = new Date()) {
+  const start = new Date(ref);
+  start.setDate(ref.getDate() - ref.getDay());
+  start.setHours(20, 0, 0, 0);
+  if (ref.getTime() < start.getTime()) {
+    start.setDate(start.getDate() - 7);
+  }
+  const end = new Date(start.getTime() + 7 * 86400000);
+  const prevStart = new Date(start.getTime() - 7 * 86400000);
+  const prevEnd = new Date(start.getTime());
+  return { start, end, prevStart, prevEnd };
+}
+
+function formatShortBrDate(dt) {
+  return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function getMuralWeeklyRanked() {
   const all = getMuralPhotos();
   if (!all.length) return [];
-  const weekPool = all.filter(f => isWithinLastDays(f.Data_Envio, 7));
-  const pool = weekPool.length ? weekPool : all;
-  return [...pool].sort((a, b) => (Number(b.Curtidas) || 0) - (Number(a.Curtidas) || 0));
+  const { start, end } = getWeeklyCycleBounds();
+  const cyclePool = all.filter(f => {
+    const dt = parseBrDateTime(f.Data_Envio);
+    return dt && dt.getTime() >= start.getTime() && dt.getTime() < end.getTime();
+  });
+  return [...cyclePool].sort((a, b) => (Number(b.Curtidas) || 0) - (Number(a.Curtidas) || 0));
+}
+
+function getMuralPrevCycleChampion() {
+  const all = getMuralPhotos();
+  if (!all.length) return null;
+  const { prevStart, prevEnd } = getWeeklyCycleBounds();
+  const prevPool = all.filter(f => {
+    const dt = parseBrDateTime(f.Data_Envio);
+    return dt && dt.getTime() >= prevStart.getTime() && dt.getTime() < prevEnd.getTime();
+  });
+  if (!prevPool.length) return null;
+  const sorted = [...prevPool].sort((a, b) => (Number(b.Curtidas) || 0) - (Number(a.Curtidas) || 0));
+  return sorted[0] || null;
 }
 
 function getFotoDestaqueSemana() {
@@ -2624,6 +2707,9 @@ function getTopBadgeHtml(item) {
   }
   if (rank === 3 && likes > 0) {
     return `<div class="absolute top-2 left-2 z-[3] px-2 py-0.5 rounded bg-amber-700 text-white text-[10px] font-black shadow">🥉 3º</div>`;
+  }
+  if (CURRENT_CAMPEA_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_CAMPEA_FOTO)) {
+    return `<div class="absolute top-2 left-2 z-[3] px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[9px] font-black uppercase tracking-wide shadow">🏆 Campeã</div>`;
   }
   if (isWithinLastDays(item.Data_Envio, 2)) {
     return `<div class="absolute top-2 left-2 z-[3] px-2 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-extrabold uppercase tracking-wider shadow">NOVA</div>`;
@@ -2653,17 +2739,25 @@ function clearMuralAuthorFilter() {
 function renderFotoDestaqueHome() {
   const sec = document.getElementById('home-foto-destaque-section');
   if (!sec) return;
+
   const leader = getFotoDestaqueSemana();
+  const prevChamp = getMuralPrevCycleChampion();
   CURRENT_DESTAQUE_FOTO = leader;
-  if (!leader) {
+  CURRENT_CAMPEA_FOTO = prevChamp;
+
+  const shown = leader || prevChamp;
+  if (!shown) {
     sec.classList.add('hidden');
     return;
   }
 
-  const img = normalizeDriveImage(leader.Link_Foto) || FALLBACK_IMG;
-  const likes = Number(leader.Curtidas) || 0;
-  const liked = LIKED_PHOTOS.includes(getPhotoUniqueKey(leader));
-  const autor = String(leader.Autor_Ou_Contato || '').trim();
+  const isNewCycleWaiting = !leader && !!prevChamp;
+  const { prevStart, prevEnd } = getWeeklyCycleBounds();
+  const cyclePeriod = `${formatShortBrDate(prevStart)} a ${formatShortBrDate(prevEnd)}`;
+  const img = normalizeDriveImage(shown.Link_Foto) || FALLBACK_IMG;
+  const likes = Number(shown.Curtidas) || 0;
+  const liked = LIKED_PHOTOS.includes(getPhotoUniqueKey(shown));
+  const autor = String(shown.Autor_Ou_Contato || '').trim();
   const autorCount = getAuthorPhotosCount(autor);
   const autorHtml = autor.startsWith('@')
     ? `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 dark:text-emerald-400 hover:underline font-extrabold">${escapeHtml(autor)}</a>`
@@ -2671,13 +2765,14 @@ function renderFotoDestaqueHome() {
   const moreAuthorBtn = autor && autorCount > 1
     ? `<button onclick="filterMuralByAuthor('${escapeHtml(autor).replace(/'/g, "\\'")}')" class="ml-1.5 text-[11px] font-bold text-zinc-500 hover:text-emerald-700 dark:hover:text-emerald-400 underline">Ver ${autorCount} fotos</button>`
     : '';
+  const openFn = isNewCycleWaiting ? 'openMuralCampeaLightbox()' : 'openFotoDestaqueLightbox()';
 
   sec.innerHTML = `
     <div class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/30 overflow-hidden shadow-sm">
       <div class="flex flex-col sm:flex-row items-stretch">
-        <div onclick="openFotoDestaqueLightbox()" class="relative w-full sm:w-[300px] h-60 bg-zinc-900 cursor-pointer overflow-hidden shrink-0 group">
-          <img src="${escapeHtml(img)}" alt="${escapeHtml(leader.Titulo || 'Foto Destaque')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="mural-cover" />
-          <span class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-white text-xs font-extrabold shadow">
+        <div onclick="${openFn}" class="relative w-full sm:w-[300px] h-60 bg-zinc-900 cursor-pointer overflow-hidden shrink-0 group">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(shown.Titulo || 'Foto Destaque')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="mural-cover" />
+          <span class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-white text-xs font-extrabold shadow">
             ❤️ ${likes}
           </span>
         </div>
@@ -2686,32 +2781,107 @@ function renderFotoDestaqueHome() {
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">
-                🏆 Foto Destaque da Semana
+                ${isNewCycleWaiting ? `🏆 Campeã da Semana (${cyclePeriod})` : '🏆 Foto Destaque da Semana'}
               </span>
               <span data-mural-countdown class="text-[11px] font-bold text-amber-700 dark:text-amber-400">${getWeeklyCountdownText()}</span>
             </div>
 
+            ${isNewCycleWaiting ? `
+              <div class="px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                Novo ciclo aberto! Envie a primeira foto desta semana e assuma a liderança.
+              </div>` : ''}
+
             <div>
-              <h4 onclick="openFotoDestaqueLightbox()" class="cursor-pointer text-lg sm:text-xl font-black tracking-tight text-zinc-900 dark:text-white leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 transition">
-                ${escapeHtml(leader.Titulo || 'Registro de Itapetinga')}
+              <h4 onclick="${openFn}" class="cursor-pointer text-lg sm:text-xl font-black tracking-tight text-zinc-900 dark:text-white leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 transition">
+                ${escapeHtml(shown.Titulo || 'Registro de Itapetinga')}
               </h4>
-              ${leader.Descricao ? `<p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 mt-1">${escapeHtml(leader.Descricao)}</p>` : ''}
+              ${shown.Descricao ? `<p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 mt-1">${escapeHtml(shown.Descricao)}</p>` : ''}
               <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
-                ${escapeHtml(leader.Local_Evento || 'Itapetinga')} • Por ${autorHtml}${moreAuthorBtn}
+                ${escapeHtml(shown.Local_Evento || 'Itapetinga')} • Por ${autorHtml}${moreAuthorBtn}
               </div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-            <button onclick="likeDestaquePhoto(event)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-extrabold text-xs transition ${liked ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'}">
-              <i data-lucide="heart" class="w-3.5 h-3.5 ${liked ? 'fill-current' : ''}"></i>
-              <span>${liked ? 'Curtido' : 'Curtir'} · ${likes}</span>
-            </button>
-            <button onclick="shareDestaqueWhatsApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">
-              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-              <span>Pedir curtida</span>
-            </button>
-            <button onclick="generateStoryCardFromDestaque()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs transition">
+            ${isNewCycleWaiting ? `
+              <button onclick="openSubmission('foto')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>+ Enviar foto desta semana</span>
+              </button>
+              <button onclick="openMuralCampeaLightbox()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition">
+                <span>Ver foto campeã</span>
+              </button>` : `
+              <button onclick="likeDestaquePhoto(event)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-extrabold text-xs transition ${liked ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60'}">
+                <i data-lucide="heart" class="w-3.5 h-3.5 ${liked ? 'fill-current' : ''}"></i>
+                <span>${liked ? 'Curtido' : 'Curtir'} · ${likes}</span>
+              </button>
+              <button onclick="shareDestaqueWhatsApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>Pedir curtida</span>
+              </button>
+              <button onclick="generateStoryCardFromDestaque()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs transition">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span>Card p/ Stories</span>
+              </button>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  sec.classList.remove('hidden');
+  refreshIcons();
+}
+
+function renderMuralCampea() {
+  const sec = document.getElementById('mural-campea-section');
+  if (!sec) return;
+  const champ = getMuralPrevCycleChampion();
+  CURRENT_CAMPEA_FOTO = champ;
+  if (!champ) {
+    sec.classList.add('hidden');
+    sec.innerHTML = '';
+    return;
+  }
+
+  const { prevStart, prevEnd } = getWeeklyCycleBounds();
+  const cyclePeriod = `${formatShortBrDate(prevStart)} a ${formatShortBrDate(prevEnd)}`;
+  const img = normalizeDriveImage(champ.Link_Foto) || FALLBACK_IMG;
+  const likes = Number(champ.Curtidas) || 0;
+  const autor = String(champ.Autor_Ou_Contato || '').trim();
+  const autorHtml = autor.startsWith('@')
+    ? `<a href="https://instagram.com/${encodeURIComponent(autor.replace('@',''))}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 dark:text-emerald-400 hover:underline font-extrabold">${escapeHtml(autor)}</a>`
+    : `<span class="font-bold text-zinc-700 dark:text-zinc-200">${escapeHtml(autor || 'Comunidade de Itapetinga')}</span>`;
+  const dateLabel = formatPhotoDateTimeLabel(champ.Data_Envio);
+
+  sec.innerHTML = `
+    <div class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/30 overflow-hidden shadow-sm">
+      <div class="flex flex-col sm:flex-row items-stretch">
+        <div onclick="openMuralCampeaLightbox()" class="relative w-full sm:w-[240px] h-48 bg-zinc-900 cursor-pointer overflow-hidden shrink-0 group">
+          <img src="${escapeHtml(img)}" alt="${escapeHtml(champ.Titulo || 'Campeã da Semana')}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'" class="mural-cover" />
+          <span class="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-white text-xs font-extrabold shadow">
+            ❤️ ${likes}
+          </span>
+        </div>
+
+        <div class="flex-1 min-w-0 p-4 flex flex-col justify-between gap-2.5">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">
+                🏆 Campeã da Semana Anterior
+              </span>
+              <span class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">Ciclo ${cyclePeriod}</span>
+            </div>
+            <h4 onclick="openMuralCampeaLightbox()" class="cursor-pointer text-base sm:text-lg font-black tracking-tight text-zinc-900 dark:text-white leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 transition">
+              ${escapeHtml(champ.Titulo || 'Registro de Itapetinga')}
+            </h4>
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">
+              ${escapeHtml(champ.Local_Evento || 'Itapetinga')} • Por ${autorHtml}
+            </div>
+            ${dateLabel ? `<div class="text-[11px] text-zinc-400">${escapeHtml(dateLabel)}</div>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            <button onclick="openMuralCampeaLightbox()" class="px-3.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition">Ver foto</button>
+            <button onclick="generateStoryCardForItem(CURRENT_CAMPEA_FOTO)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 text-white font-bold text-xs transition">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
               <span>Card p/ Stories</span>
             </button>
@@ -2849,6 +3019,7 @@ function likePhotoItem(item, ev = null) {
     link_foto: item.Link_Foto || ''
   });
   renderFotoDestaqueHome();
+  renderMuralCampea();
   renderMuralHome();
   renderMuralGalera();
   showToast('Curtida registrada! ❤️');
@@ -2929,7 +3100,8 @@ async function generateStoryCardForItem(item) {
     ctx.fillText('O PORTAL DA CIDADE', W / 2, 174);
 
     const isLeader = CURRENT_DESTAQUE_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_DESTAQUE_FOTO);
-    const badgeText = isLeader ? '🏆 FOTO DESTAQUE DA SEMANA' : '📸 MURAL DA GALERA';
+    const isChamp = CURRENT_CAMPEA_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_CAMPEA_FOTO);
+    const badgeText = isLeader ? '🏆 FOTO DESTAQUE DA SEMANA' : (isChamp ? '🏆 CAMPEÃ DA SEMANA' : '📸 MURAL DA GALERA');
     ctx.fillStyle = '#fbbf24';
     drawRoundedRect(ctx, W / 2 - 290, 215, 580, 62, 31);
     ctx.fill();
@@ -3074,7 +3246,7 @@ function paintLightboxLikeButton(item) {
     : 'flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-rose-500/20 border border-zinc-700 hover:border-rose-500/50 text-rose-400 font-extrabold text-xs shrink-0 transition';
 }
 
-function showUniversalLightbox({ mode, item, photos, local, rankText, gapText, title, desc, authorHtml, authorText, showLike, likes, waUrl, onWaClick, shareInfo }) {
+function showUniversalLightbox({ mode, item, photos, local, rankText, dateText, gapText, title, desc, authorHtml, authorText, showLike, likes, waUrl, onWaClick, shareInfo }) {
   CURRENT_LB_MODE = mode || 'generic';
   CURRENT_LB_ITEM = item || null;
   CURRENT_LB_PHOTOS = (photos && photos.length) ? photos : [FALLBACK_IMG];
@@ -3092,6 +3264,16 @@ function showUniversalLightbox({ mode, item, photos, local, rankText, gapText, t
       rankEl.classList.remove('hidden');
     } else {
       rankEl.classList.add('hidden');
+    }
+  }
+
+  const dateEl = document.getElementById('lb-date');
+  if (dateEl) {
+    if (dateText) {
+      dateEl.textContent = dateText;
+      dateEl.classList.remove('hidden');
+    } else {
+      dateEl.classList.add('hidden');
     }
   }
 
@@ -3155,16 +3337,19 @@ function openMuralPhotoInLightbox(list, idx) {
     : (autor ? `<span>Por ${escapeHtml(autor)}</span>${moreBtn}` : '');
 
   const isLeader = CURRENT_DESTAQUE_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_DESTAQUE_FOTO);
+  const isChamp = CURRENT_CAMPEA_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_CAMPEA_FOTO);
   const rank = getMuralRankOf(item);
   const likes = Number(item.Curtidas) || 0;
   const leaderLikes = Number(CURRENT_DESTAQUE_FOTO?.Curtidas) || 0;
   const rankText = isLeader
     ? '🏆 Foto Destaque'
-    : (rank === 2 && likes > 0 ? '🥈 2º lugar' : (rank === 3 && likes > 0 ? '🥉 3º lugar' : ''));
+    : (rank === 2 && likes > 0 ? '🥈 2º lugar' : (rank === 3 && likes > 0 ? '🥉 3º lugar' : (isChamp ? '🏆 Campeã da Semana' : '')));
+  const inCurrentCycle = rank > 0;
   const diff = leaderLikes - likes + 1;
-  const gapText = !isLeader && CURRENT_DESTAQUE_FOTO && diff > 0
+  const gapText = inCurrentCycle && !isLeader && CURRENT_DESTAQUE_FOTO && diff > 0
     ? `🔥 ${diff === 1 ? 'Falta 1 curtida' : `Faltam ${diff} curtidas`} para assumir o destaque da semana!`
     : '';
+  const dateText = formatPhotoDateTimeLabel(item.Data_Envio);
 
   showUniversalLightbox({
     mode: 'mural',
@@ -3172,6 +3357,7 @@ function openMuralPhotoInLightbox(list, idx) {
     photos: [normalizeDriveImage(item.Link_Foto) || FALLBACK_IMG],
     local: item.Local_Evento || item.Tipo || 'Itapetinga - BA',
     rankText,
+    dateText,
     gapText,
     title: item.Titulo || '',
     desc: item.Descricao || '',
@@ -3192,6 +3378,14 @@ function openFotoDestaqueLightbox() {
   if (!CURRENT_DESTAQUE_FOTO) return;
   const list = getMuralPhotos();
   const key = getPhotoUniqueKey(CURRENT_DESTAQUE_FOTO);
+  const idx = list.findIndex(f => getPhotoUniqueKey(f) === key);
+  openMuralPhotoInLightbox(list, idx >= 0 ? idx : 0);
+}
+
+function openMuralCampeaLightbox() {
+  if (!CURRENT_CAMPEA_FOTO) return;
+  const list = getMuralPhotos();
+  const key = getPhotoUniqueKey(CURRENT_CAMPEA_FOTO);
   const idx = list.findIndex(f => getPhotoUniqueKey(f) === key);
   openMuralPhotoInLightbox(list, idx >= 0 ? idx : 0);
 }
@@ -4566,12 +4760,22 @@ function fireConfetti() {
   })();
 }
 
+let lastCycleStartMs = getWeeklyCycleBounds().start.getTime();
 function startMuralCountdownTimer() {
   if (muralCountdownTimer) clearInterval(muralCountdownTimer);
   updateMuralCountdowns();
   muralCountdownTimer = setInterval(() => {
-    if (!document.hidden) updateMuralCountdowns();
-  }, 60000);
+    if (document.hidden) return;
+    updateMuralCountdowns();
+    const curStartMs = getWeeklyCycleBounds().start.getTime();
+    if (curStartMs !== lastCycleStartMs) {
+      lastCycleStartMs = curStartMs;
+      renderFotoDestaqueHome();
+      renderMuralCampea();
+      renderMuralHome();
+      renderMuralGalera();
+    }
+  }, 30000);
 }
 
 // ==================== INIT (COM HIDRATAÇÃO INSTANTÂNEA DO CACHE) ====================
