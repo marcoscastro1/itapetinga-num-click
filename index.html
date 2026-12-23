@@ -304,7 +304,7 @@
       <!-- PROFISSIONAIS RECOMENDADOS (ZERO CORTE + SLIDE AUTOMÁTICO + ALTURA COMPACTA NO CELULAR) -->
       <div id="home-prof-destaque-section" class="hidden space-y-3 pt-2"></div>
 
-      <!-- DESTAQUES DO COMÉRCIO (VITRINE PREMIUM EM LARGURA TOTAL + INSTAGRAM + SLIDE AUTOMÁTICO) -->
+      <!-- DESTAQUES DO COMÉRCIO (VITRINE PREMIUM EM LARGURA TOTAL + OFERTAS & PREÇOS + WHATSAPP + INSTAGRAM) -->
       <div id="home-destaques-section" class="hidden space-y-3 pt-2"></div>
 
       <!-- ALUGUÉIS EM ITAPETINGA -->
@@ -882,6 +882,7 @@
 <script>
 const CFG = window.PORTAL_CONFIG || {};
 const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect fill='%2327272a' width='600' height='400'/><text fill='%23a1a1aa' font-family='sans-serif' font-size='22' font-weight='bold' x='50%25' y='50%25' text-anchor='middle'>Itapetinga num Click</text></svg>";
+const INSTAGRAM_SVG_ICON = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`;
 const PORTAL_CACHE_KEY = 'inc_portal_cache_v1';
 
 const DEFAULT_TELEFONES = [
@@ -1001,6 +1002,21 @@ function formatInstagramHandle(raw) {
   const m = s.match(/(?:instagram\.com|instagr\.am)\/([^/?#]+)/i);
   if (m && m[1]) return '@' + m[1].replace(/^@+/, '');
   return s.startsWith('@') ? s : '@' + s;
+}
+function parsePromocaoPrecos(raw) {
+  if (!raw) return [];
+  return String(raw)
+    .split(/[|\n;]+/)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(entry => {
+      const m = entry.match(/^(.+?)\s*(?:[-–—:]|\s+(?=R\$))\s*(R\$\s*[\d.,]+.*)$/i);
+      if (m) return { item: m[1].trim(), price: m[2].trim() };
+      const dash = entry.lastIndexOf(' - ');
+      if (dash > 0) return { item: entry.slice(0, dash).trim(), price: entry.slice(dash + 3).trim() };
+      return { item: entry, price: '' };
+    })
+    .filter(x => x.item);
 }
 function normalizeSmartLink(raw, waMessage) {
   const s = String(raw || '').trim();
@@ -1568,13 +1584,15 @@ function shareByIdx(type, idx) {
     const c = (type === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx]; if (!c) return;
     const photos = getItemPhotos(c, 4);
     const activePhoto = type === 'destaque' ? (photos[homeDestPhotoIdx] || photos[0] || '') : (photos[0] || '');
+    const promos = parsePromocaoPrecos(c.Promocao_Precos);
+    const promoSummary = promos.slice(0, 3).map(pr => pr.price ? `${pr.item} (${pr.price})` : pr.item).join(' • ');
     shareCardWithBrandFooter({
       photoUrl: activePhoto,
       categoryLabel: type === 'destaque' ? 'Comércio em Destaque' : 'Guia Comercial',
       title: c.Nome,
       subtitle: c.Categoria,
       location: c.Endereco || 'Itapetinga - BA',
-      description: [c.Etiqueta_Oferta, c.Descricao].filter(Boolean).join(' • '),
+      description: [c.Etiqueta_Oferta, promoSummary || c.Descricao].filter(Boolean).join(' • '),
       contact: c.WhatsApp || formatInstagramHandle(c.Instagram),
       url: `${dom}/#guia`
     });
@@ -2477,7 +2495,7 @@ function renderGlobalSearch() {
   STATE.alugueis.filter(a => `${a.Titulo} ${a.Tipo_Imovel} ${a.Bairro} ${a.Descricao} aluguel casa`.toLowerCase().includes(q)).slice(0, 4).forEach(a =>
     hits.push({ badge: 'Aluguel', title: `${a.Titulo} — ${formatRentPrice(a.Valor)}`, sub: `${a.Tipo_Imovel || 'Imóvel'} • ${a.Bairro || 'Itapetinga'}`, action: () => { switchTab('guia'); switchGuiaSub('alugueis'); document.getElementById('aluguel-search').value = a.Bairro || a.Titulo; renderAlugueis(); clearGlobalSearch(); } })
   );
-  STATE.comercios.filter(c => `${c.Nome} ${c.Categoria} ${c.Descricao}`.toLowerCase().includes(q)).slice(0, 4).forEach(c =>
+  STATE.comercios.filter(c => `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Promocao_Precos || ''}`.toLowerCase().includes(q)).slice(0, 4).forEach(c =>
     hits.push({ badge: 'Comércio', title: c.Nome, sub: c.Categoria, action: () => { switchTab('guia'); switchGuiaSub('comercios'); document.getElementById('comercio-search').value = c.Nome; renderComercios(); clearGlobalSearch(); } })
   );
   STATE.vagas.filter(v => `${v.Cargo} ${v.Empresa} ${v.Area}`.toLowerCase().includes(q)).slice(0, 4).forEach(v =>
@@ -2503,7 +2521,7 @@ function renderGlobalSearch() {
   if (boxM) { boxM.innerHTML = html; boxM.classList.remove('hidden'); }
 }
 
-// ==================== DESTAQUES DO COMÉRCIO (VITRINE PREMIUM EM LARGURA TOTAL + INSTAGRAM + SLIDE) ====================
+// ==================== DESTAQUES DO COMÉRCIO (VITRINE DE LOJA + OFERTAS & PREÇOS + WHATSAPP + INSTAGRAM) ====================
 function renderDestaquesHome() {
   const sec = document.getElementById('home-destaques-section');
   if (!sec) return;
@@ -2525,7 +2543,7 @@ function renderDestaquesHome() {
     <div class="flex items-end justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
       <div class="section-kicker">
         <h3 class="font-extrabold text-lg tracking-tight leading-none">Destaques do Comércio</h3>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Empresas parceiras em destaque em Itapetinga. Toque na foto para ampliar.</p>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Lojas parceiras com ofertas e atendimento direto em Itapetinga.</p>
       </div>
       <div class="flex items-center gap-3 shrink-0">
         <button onclick="switchTab('guia'); switchGuiaSub('comercios')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">Ver todos (${STATE.comercios.length}) →</button>
@@ -2584,9 +2602,10 @@ function paintHomeDestSlide(idx) {
   const c = pool[homeDestIdx];
   const photos = getItemPhotos(c, 4);
   const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
-  const waUrl = buildWhatsAppUrl(c.WhatsApp, `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`);
+  const waUrl = buildWhatsAppUrl(c.WhatsApp, `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de fazer um pedido / saber mais informações.`);
   const instaUrl = normalizeInstagramUrl(c.Instagram);
   const instaHandle = formatInstagramHandle(c.Instagram);
+  const promos = parsePromocaoPrecos(c.Promocao_Precos);
   const multi = pool.length > 1;
 
   const photoSlidesHtml = photos.length
@@ -2597,6 +2616,28 @@ function paintHomeDestSlide(idx) {
           </div>`).join('')}
        </div>`
     : `<div class="w-full h-full flex flex-col items-center justify-center gap-2 bg-zinc-100 dark:bg-zinc-900 text-amber-600/80"><i data-lucide="store" class="w-10 h-10"></i><span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">${escapeHtml(c.Categoria || 'Comércio Local')}</span></div>`;
+
+  const promosHtml = promos.length ? `
+    <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/90 dark:border-amber-800/60 p-3 sm:p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+          <i data-lucide="tag" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+          <span>Ofertas & Preços em Destaque</span>
+        </span>
+        ${c.Etiqueta_Oferta ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wide">${escapeHtml(c.Etiqueta_Oferta)}</span>` : ''}
+      </div>
+      <div class="grid grid-cols-1 ${promos.length > 2 ? 'sm:grid-cols-2' : ''} gap-1.5">
+        ${promos.slice(0, 6).map(pr => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900/90 border border-amber-200/60 dark:border-zinc-800 shadow-2xs">
+            <span class="text-xs font-bold text-zinc-800 dark:text-zinc-100 truncate">${escapeHtml(pr.item)}</span>
+            ${pr.price ? `<span class="text-xs font-black text-[#065F46] dark:text-emerald-400 whitespace-nowrap shrink-0">${escapeHtml(pr.price)}</span>` : ''}
+          </div>`).join('')}
+      </div>
+    </div>` : (c.Etiqueta_Oferta ? `
+      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300/70 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs font-extrabold">
+        <i data-lucide="tag" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>${escapeHtml(c.Etiqueta_Oferta)}</span>
+      </div>` : '');
 
   box.innerHTML = `
     <div onmouseenter="homeDestPaused=true" onmouseleave="homeDestPaused=false" ontouchstart="homeDestPaused=true" ontouchend="setTimeout(()=>homeDestPaused=false,4500)" class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/35 border-l-4 border-l-amber-500 overflow-hidden shadow-sm">
@@ -2635,8 +2676,8 @@ function paintHomeDestSlide(idx) {
             </div>` : ''}
         </div>
 
-        <!-- COLUNA COMERCIAL DA LOJA -->
-        <div class="flex-1 min-w-0 p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-5">
+        <!-- COLUNA VITRINE DE LOJA -->
+        <div class="flex-1 min-w-0 p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4">
           <div class="space-y-2.5 sm:space-y-3">
             <div class="space-y-0.5 sm:space-y-1">
               <div class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
@@ -2647,15 +2688,11 @@ function paintHomeDestSlide(idx) {
               </h4>
             </div>
 
-            ${c.Etiqueta_Oferta ? `
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300/70 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs font-extrabold">
-                <i data-lucide="tag" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>${escapeHtml(c.Etiqueta_Oferta)}</span>
-              </div>` : ''}
-
-            <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3 sm:line-clamp-none">
+            <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-2 sm:line-clamp-none">
               ${escapeHtml(c.Descricao || 'Confira os produtos e novidades deste comércio parceiro em Itapetinga.')}
             </p>
+
+            ${promosHtml}
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-500 dark:text-zinc-400 pt-0.5">
               ${c.Endereco ? `
@@ -2673,8 +2710,8 @@ function paintHomeDestSlide(idx) {
 
           <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              ${waUrl ? `<a href="${waUrl}" onclick="trackComercioByIdx('destaque', ${homeDestIdx})" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp</span></a>` : ''}
-              ${instaUrl ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('destaque', ${homeDestIdx})" target="_blank" rel="noopener noreferrer" class="${!waUrl ? 'flex-1 sm:flex-initial bg-[#065F46] hover:bg-[#047857] text-white shadow-sm' : 'bg-pink-50 dark:bg-pink-950/50 hover:bg-pink-100 dark:hover:bg-pink-950 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800/60'} inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg font-extrabold text-xs transition"><i data-lucide="instagram" class="w-4 h-4"></i><span>${escapeHtml(instaHandle || 'Instagram')}</span></a>` : ''}
+              ${waUrl ? `<a href="${waUrl}" onclick="trackComercioByIdx('destaque', ${homeDestIdx})" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm"><i data-lucide="message-circle" class="w-4 h-4"></i><span>Chamar no WhatsApp</span></a>` : ''}
+              ${instaUrl ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('destaque', ${homeDestIdx})" target="_blank" rel="noopener noreferrer" class="${!waUrl ? 'flex-1 sm:flex-initial bg-[#065F46] hover:bg-[#047857] text-white shadow-sm' : 'bg-pink-50 dark:bg-pink-950/50 hover:bg-pink-100 dark:hover:bg-pink-950 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800/60'} inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg font-extrabold text-xs transition">${INSTAGRAM_SVG_ICON}<span>${escapeHtml(instaHandle || 'Instagram')}</span></a>` : ''}
               <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('destaque', ${homeDestIdx})" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3.5 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-bold text-xs transition"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>Rota</span></a>
               <button type="button" onclick="shareByIdx('destaque', ${homeDestIdx})" title="Indicar loja com foto e marca do portal" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 font-bold text-xs transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Indicar</span></button>
             </div>
@@ -3487,7 +3524,7 @@ function openMuralPhotoInLightbox(list, idx) {
     ? `<button type="button" onclick="filterMuralByAuthor('${escapeHtml(autor).replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-zinc-400 hover:text-white underline">Ver ${autorCount} fotos</button>`
     : '';
   const authorHtml = autor.startsWith('@')
-    ? `<a href="${escapeHtml(normalizeInstagramUrl(autor))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/70 transition"><i data-lucide="instagram" class="w-3.5 h-3.5"></i><span>Seguir ${escapeHtml(autor)}</span></a>${moreBtn}`
+    ? `<a href="${escapeHtml(normalizeInstagramUrl(autor))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-950/70 border border-emerald-700/60 text-emerald-300 hover:bg-emerald-900/70 transition">${INSTAGRAM_SVG_ICON}<span>Seguir ${escapeHtml(autor)}</span></a>${moreBtn}`
     : (autor ? `<span>Por ${escapeHtml(autor)}</span>${moreBtn}` : '');
 
   const isLeader = CURRENT_DESTAQUE_FOTO && getPhotoUniqueKey(item) === getPhotoUniqueKey(CURRENT_DESTAQUE_FOTO);
@@ -3583,17 +3620,22 @@ function openComercioLightbox(source, idx) {
   const photos = getItemPhotos(item, 4);
   const open = isStoreOpenNow(item.Abre_As, item.Fecha_As, item.Dias_Funcionamento);
   const msg = isDestaqueAtivo(item)
-    ? `Olá! Vi a ${item.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`
+    ? `Olá! Vi a ${item.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de fazer um pedido / saber mais informações.`
     : `Olá! Encontrei a ${item.Nome} no Guia do portal ${getSiteRefLabel()} e gostaria de mais informações.`;
   const waUrl = buildWhatsAppUrl(item.WhatsApp, msg);
   const instaUrl = normalizeInstagramUrl(item.Instagram);
   const instaHandle = formatInstagramHandle(item.Instagram);
+  const promos = parsePromocaoPrecos(item.Promocao_Precos);
+  const promoLines = promos.length
+    ? 'Ofertas & Preços:\n' + promos.map(pr => pr.price ? `• ${pr.item} — ${pr.price}` : `• ${pr.item}`).join('\n')
+    : '';
   const authorHtml = instaUrl
-    ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('${source}', ${idx})" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-pink-950/60 border border-pink-700/60 text-pink-300 hover:bg-pink-900/60 transition"><i data-lucide="instagram" class="w-3.5 h-3.5"></i><span>${escapeHtml(instaHandle || 'Instagram')}</span></a>`
+    ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('${source}', ${idx})" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-pink-950/60 border border-pink-700/60 text-pink-300 hover:bg-pink-900/60 transition">${INSTAGRAM_SVG_ICON}<span>${escapeHtml(instaHandle || 'Instagram')}</span></a>`
     : '';
   const details = [
-    item.Etiqueta_Oferta ? `Oferta: ${item.Etiqueta_Oferta}` : '',
+    item.Etiqueta_Oferta ? `Destaque: ${item.Etiqueta_Oferta}` : '',
     item.Descricao || '',
+    promoLines,
     item.Endereco ? `Endereço: ${item.Endereco}` : '',
     item.Abre_As ? `Horário: ${item.Abre_As} às ${item.Fecha_As} (${item.Dias_Funcionamento || 'Seg a Sáb'})` : ''
   ].filter(Boolean).join('\n');
@@ -3909,7 +3951,7 @@ function renderComercios() {
   const list = sorted.filter(c => {
     const open = isStoreOpenNow(c.Abre_As, c.Fecha_As, c.Dias_Funcionamento);
     const favKey = `comercio:${c.Nome}`;
-    return (!q || `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Endereco}`.toLowerCase().includes(q))
+    return (!q || `${c.Nome} ${c.Categoria} ${c.Descricao} ${c.Endereco} ${c.Promocao_Precos || ''}`.toLowerCase().includes(q))
       && (!cat || c.Categoria === cat) && (!onlyOpen || open) && (!FAV_FILTER.comercio || isFav(favKey));
   });
   VIEW.comercios = list;
@@ -3927,10 +3969,23 @@ function renderComercios() {
     const favKey = `comercio:${c.Nome}`;
     const saved = isFav(favKey);
     const msg = dest
-      ? `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de mais informações.`
+      ? `Olá! Vi a ${c.Nome} em destaque no portal ${getSiteRefLabel()} e gostaria de fazer um pedido / saber mais informações.`
       : `Olá! Encontrei a ${c.Nome} no Guia do portal ${getSiteRefLabel()} e gostaria de mais informações.`;
     const waUrl = buildWhatsAppUrl(c.WhatsApp, msg);
     const instaUrl = normalizeInstagramUrl(c.Instagram);
+    const promos = parsePromocaoPrecos(c.Promocao_Precos);
+    const promosBox = promos.length ? `
+      <div class="rounded-lg bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/50 p-2.5 space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">Ofertas & Preços</div>
+        <div class="space-y-1">
+          ${promos.slice(0, 3).map(pr => `
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-semibold text-zinc-700 dark:text-zinc-200 truncate">${escapeHtml(pr.item)}</span>
+              ${pr.price ? `<span class="font-black text-[#065F46] dark:text-emerald-400 whitespace-nowrap shrink-0">${escapeHtml(pr.price)}</span>` : ''}
+            </div>`).join('')}
+        </div>
+      </div>` : '';
+
     return `
       <div class="rounded-xl bg-white dark:bg-zinc-900 border ${dest ? 'border-emerald-700/60 border-t-4 border-t-amber-500' : 'border-zinc-200 dark:border-zinc-800'} overflow-hidden flex flex-col justify-between shadow-sm">
         ${photos.length ? `<div onclick="openComercioLightbox('guia', ${idx})" class="cursor-pointer bg-zinc-900">${renderCardPhotoSlider(photos, c.Nome, 'h-48', false, photos.length > 1)}</div>` : ''}
@@ -3947,6 +4002,7 @@ function renderComercios() {
           </h3>
           ${dest && c.Etiqueta_Oferta ? `<div class="inline-block px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold">${escapeHtml(c.Etiqueta_Oferta)}</div>` : ''}
           <p class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(c.Descricao || '')}</p>
+          ${promosBox}
           <div class="text-xs text-zinc-500 dark:text-zinc-400 space-y-0.5 pt-1">
             <div>${escapeHtml(c.Endereco || 'Itapetinga - BA')}</div>
             ${c.Abre_As ? `<div class="text-[11px]">${escapeHtml(c.Abre_As)} às ${escapeHtml(c.Fecha_As)} (${escapeHtml(c.Dias_Funcionamento || 'Seg a Sáb')})</div>` : ''}
@@ -3954,7 +4010,7 @@ function renderComercios() {
         </div>
         <div class="p-4 pt-0 flex gap-1.5">
           ${waUrl ? `<a href="${waUrl}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">WhatsApp</a>` : ''}
-          ${instaUrl ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="${!waUrl ? 'flex-1 text-center bg-[#065F46] hover:bg-[#047857] text-white' : 'bg-zinc-100 dark:bg-zinc-800'} px-3 py-2 rounded-lg text-xs font-bold transition">Insta</a>` : ''}
+          ${instaUrl ? `<a href="${escapeHtml(instaUrl)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="${!waUrl ? 'flex-1 justify-center bg-[#065F46] hover:bg-[#047857] text-white' : 'bg-pink-50 dark:bg-pink-950/40 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800/50'} inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-bold transition">${INSTAGRAM_SVG_ICON}<span>Insta</span></a>` : ''}
           <a href="${mapsUrl(c.Endereco || c.Nome)}" onclick="trackComercioByIdx('guia', ${idx})" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold">Rota</a>
           <button onclick="shareByIdx('comercio', ${idx})" title="Indicar loja com foto e marca do portal" class="px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-bold">Indicar</button>
         </div>
@@ -4457,7 +4513,7 @@ function openPostPhotoSentModal() {
       </p>
       <div class="flex flex-col sm:flex-row gap-2 pt-2">
         <a href="${escapeHtml(instaUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm">
-          <i data-lucide="instagram" class="w-4 h-4"></i>
+          ${INSTAGRAM_SVG_ICON}
           <span>Seguir ${escapeHtml(instaHandle)}</span>
         </a>
         <button type="button" onclick="closeInfoModal()" class="py-2.5 px-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 font-bold text-xs">
@@ -4587,9 +4643,9 @@ function openDestaqueInfo() {
     <p>Coloque sua marca ou serviço na frente dos moradores de Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
       <li><strong>Banner Master na Capa:</strong> destaque principal em carrossel rotativo com relatório de cliques individual.</li>
+      <li><strong>Vitrine de Loja (Comércio em Destaque):</strong> card em largura total na capa com até 4 fotos, quadro de ofertas e preços, WhatsApp e Instagram clicáveis.</li>
       <li><strong>Profissional Recomendado:</strong> vitrine exclusiva na capa + topo da aba Profissionais com até 3 fotos do seu trabalho e contador de cliques.</li>
       <li><strong>Táxi & Mobilidade (Super Destaque):</strong> foto do veículo + foto do condutor na capa da Home e fixado no topo da lista.</li>
-      <li><strong>Vitrine do Comércio & Aluguéis:</strong> sua loja ou imóvel no topo com galeria de fotos e link direto para WhatsApp.</li>
     </ul>
     <a href="${url}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
 }
