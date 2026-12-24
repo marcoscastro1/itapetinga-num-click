@@ -929,6 +929,7 @@ let CURRENT_MURAL_IDX = -1;
 let CURRENT_DESTAQUE_FOTO = null;
 let CURRENT_CAMPEA_FOTO = null;
 let PENDING_PHOTO_ID = null;
+let PENDING_ENTITY = null;
 let HAS_CACHED_DATA = false;
 let IS_LOADING_SHEETS = false;
 let muralSortMode = 'recent';
@@ -979,6 +980,20 @@ function getSiteRefLabel() {
   const name = CFG.SITE_NAME || 'Itapetinga num Click';
   const dom = (CFG.DOMAIN || 'itapetinganumclick.com.br').replace(/^https?:\/\//i, '').replace(/\/$/, '');
   return `${name} (${dom})`;
+}
+function slugifyText(str) {
+  return String(str || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+}
+function getEntityDirectUrl(kind, name) {
+  const dom = (CFG.DOMAIN || 'https://itapetinganumclick.com.br').replace(/\/$/, '');
+  const slug = slugifyText(name);
+  if (!slug) return `${dom}/#${kind === 'loja' ? 'guia' : (kind === 'taxi' ? 'taxis' : 'profissionais')}`;
+  return `${dom}/#${kind}=${encodeURIComponent(slug)}`;
 }
 function buildWhatsAppUrl(rawPhone, message) {
   const zap = cleanPhone(rawPhone);
@@ -1253,12 +1268,10 @@ async function buildBrandedShareFile(photoUrl, categoryLabel) {
   canvas.height = imgH + footerH;
   const ctx = canvas.getContext('2d');
 
-  // Foto 100% intacta sem nada tampando
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, imgH + footerH);
   ctx.drawImage(img, 0, 0, w, imgH);
 
-  // Faixa comercial editorial logo ABAIXO da foto
   ctx.fillStyle = '#065f46';
   ctx.fillRect(0, imgH, w, footerH);
 
@@ -1299,7 +1312,6 @@ async function shareCardWithBrandFooter({ photoUrl, categoryLabel, title, subtit
   try {
     const { blob, file } = await buildBrandedShareFile(photoUrl, categoryLabel || 'Itapetinga num Click');
 
-    // Celular: envio nativo com Foto + Legenda juntas (escolhe WhatsApp e manda)
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
@@ -1309,7 +1321,6 @@ async function shareCardWithBrandFooter({ photoUrl, categoryLabel, title, subtit
       return;
     }
 
-    // Computador: baixa a foto com a faixa do portal + copia legenda + abre WhatsApp Web
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `itapetinga-num-click-${(title || 'anuncio').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 28)}.jpg`;
@@ -1509,6 +1520,7 @@ function trackAction(payload) {
   fetch(endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }).catch(() => {});
 }
 function trackClimaClick() { trackAction({ acao: 'clique_clima' }); }
+function trackFarmaciaClick(nome) { trackAction({ acao: 'clique_farmacia', nome: nome || '' }); }
 function trackBannerByIdx(idx) {
   const b = VIEW.banners[idx];
   trackAction({ acao: 'clique_banner', titulo: b?.Titulo || '' });
@@ -1527,7 +1539,7 @@ function refreshIcons() {
   if (window.lucide) lucide.createIcons();
 }
 
-// ==================== AÇÕES SEGURAS POR ÍNDICE ====================
+// ==================== AÇÕES SEGURAS POR ÍNDICE (COM LINKS DIRETOS #loja= / #taxi= / #prof=) ====================
 function trackComercioByIdx(source, idx) {
   const item = (source === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx];
   if (item?.Nome) trackAction({ acao: 'clique_comercio', nome: item.Nome });
@@ -1578,7 +1590,7 @@ function shareByIdx(type, idx) {
       location: p.Bairro || 'Itapetinga e região',
       description: [p.Etiqueta_Oferta, p.Descricao_Servico].filter(Boolean).join(' • '),
       contact: p.WhatsApp,
-      url: `${dom}/#profissionais`
+      url: getEntityDirectUrl('prof', p.Nome)
     });
   } else if (type === 'destaque' || type === 'comercio') {
     const c = (type === 'destaque' ? VIEW.destaques : VIEW.comercios)[idx]; if (!c) return;
@@ -1594,7 +1606,7 @@ function shareByIdx(type, idx) {
       location: c.Endereco || 'Itapetinga - BA',
       description: [c.Etiqueta_Oferta, promoSummary || c.Descricao].filter(Boolean).join(' • '),
       contact: c.WhatsApp || formatInstagramHandle(c.Instagram),
-      url: `${dom}/#guia`
+      url: getEntityDirectUrl('loja', c.Nome)
     });
   } else if (type === 'aluguel' || type === 'aluguelHome') {
     const a = (type === 'aluguelHome' ? VIEW.alugueisHome : VIEW.alugueis)[idx]; if (!a) return;
@@ -1614,13 +1626,13 @@ function shareByIdx(type, idx) {
     const photos = getTaxiPhotosList(t);
     shareCardWithBrandFooter({
       photoUrl: photos[0] || '',
-      categoryLabel: 'Táxi & Mobilidade',
+      categoryLabel: `${t.Tipo || 'Táxi'} & Mobilidade`,
       title: t.Nome,
       subtitle: [t.Tipo || 'Táxi', t.Veiculo].filter(Boolean).join(' • '),
       location: 'Itapetinga - BA',
       description: t.Servicos_Ou_Ponto,
       contact: t.WhatsApp || t.Telefone,
-      url: `${dom}/#taxis`
+      url: getEntityDirectUrl('taxi', t.Nome)
     });
   } else if (type === 'evento') {
     const ev = VIEW.eventos[idx]; if (!ev) return;
@@ -1729,6 +1741,30 @@ function handleHashRoute() {
     if (STATE.fotos.length) tryOpenPendingPhoto();
     return;
   }
+  if (lower.startsWith('loja=') || lower.startsWith('comercio=')) {
+    const slug = decodeURIComponent(rawHash.split('=').slice(1).join('=')).trim();
+    PENDING_ENTITY = { type: 'loja', slug: slugifyText(slug) };
+    switchTab('guia', false);
+    switchGuiaSub('comercios');
+    if (STATE.comercios.length) tryOpenPendingEntity();
+    return;
+  }
+  if (lower.startsWith('taxi=')) {
+    const slug = decodeURIComponent(rawHash.slice(5)).trim();
+    PENDING_ENTITY = { type: 'taxi', slug: slugifyText(slug) };
+    switchTab('guia', false);
+    switchGuiaSub('taxis');
+    if (STATE.taxis.length) tryOpenPendingEntity();
+    return;
+  }
+  if (lower.startsWith('prof=') || lower.startsWith('profissional=')) {
+    const slug = decodeURIComponent(rawHash.split('=').slice(1).join('=')).trim();
+    PENDING_ENTITY = { type: 'prof', slug: slugifyText(slug) };
+    switchTab('guia', false);
+    switchGuiaSub('profissionais');
+    if (STATE.profissionais.length) tryOpenPendingEntity();
+    return;
+  }
   if (lower === 'enviar-foto' || lower === 'enviarfoto') {
     switchTab('cidade', false);
     switchCidadeSub('mural');
@@ -1762,6 +1798,21 @@ function tryOpenPendingPhoto() {
     openMuralPhotoInLightbox(list, idx);
   } else {
     showToast('Foto não encontrada no Mural (pode ter sido removida).');
+  }
+}
+
+function tryOpenPendingEntity() {
+  if (!PENDING_ENTITY || !PENDING_ENTITY.slug) return;
+  const { type, slug } = PENDING_ENTITY;
+  if (type === 'loja') {
+    const idx = VIEW.comercios.findIndex(c => slugifyText(c.Nome) === slug);
+    if (idx >= 0) { PENDING_ENTITY = null; openComercioLightbox('guia', idx); }
+  } else if (type === 'taxi') {
+    const idx = VIEW.taxis.findIndex(t => slugifyText(t.Nome) === slug);
+    if (idx >= 0) { PENDING_ENTITY = null; openTaxiLightbox('guia', idx); }
+  } else if (type === 'prof') {
+    const idx = VIEW.profissionais.findIndex(p => slugifyText(p.Nome) === slug);
+    if (idx >= 0) { PENDING_ENTITY = null; openProfLightbox('guia', idx); }
   }
 }
 
@@ -1939,6 +1990,7 @@ async function loadAllSheets(manual = false) {
       savePortalCache();
       renderAllSections();
       tryOpenPendingPhoto();
+      tryOpenPendingEntity();
       const now = new Date();
       const hora = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       if (statusEl) {
@@ -1963,7 +2015,7 @@ async function loadAllSheets(manual = false) {
   }
 }
 
-// ==================== PAINEL DO DIA (AVISO + PATROCINADOR CLIMA) ====================
+// ==================== PAINEL DO DIA (AVISO + CLIMA + FARMÁCIA DE PLANTÃO) ====================
 function renderPainelDia() {
   const now = new Date();
   const todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
@@ -1979,6 +2031,44 @@ function renderPainelDia() {
   const climaWaMsg = `Olá! Vi o anúncio de ${sponsorName || 'vocês'} no Clima do portal ${getSiteRefLabel()} e gostaria de mais informações!`;
   const sponsorLink = normalizeSmartLink(row.Link_Patrocinador, climaWaMsg);
   if (sponsorLink && isSafeUrl(sponsorLink)) document.getElementById('clima-sponsor-link').href = sponsorLink;
+
+  // Farmácia de Plantão do Dia (aparece automaticamente se Farmacia_Plantao estiver preenchida em Painel_Dia)
+  let farmWrap = document.getElementById('farmacia-plantao-wrap');
+  const bannerWrap = document.getElementById('banner-master-wrap');
+  if (!farmWrap && bannerWrap && bannerWrap.parentNode) {
+    farmWrap = document.createElement('div');
+    farmWrap.id = 'farmacia-plantao-wrap';
+    bannerWrap.parentNode.insertBefore(farmWrap, bannerWrap);
+  }
+  if (farmWrap) {
+    const farmNome = String(row.Farmacia_Plantao || '').trim();
+    if (!farmNome) {
+      farmWrap.className = 'hidden';
+      farmWrap.innerHTML = '';
+    } else {
+      const farmEnd = String(row.Farmacia_Endereco || '').trim();
+      const farmWa = buildWhatsAppUrl(
+        row.Farmacia_WhatsApp,
+        `Olá! Vi que a ${farmNome} está de plantão hoje no portal ${getSiteRefLabel()} e gostaria de uma informação.`
+      );
+      farmWrap.className = 'rounded-xl bg-white dark:bg-zinc-900 border border-red-200 dark:border-red-900/50 border-l-4 border-l-red-600 px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+      farmWrap.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+            <i data-lucide="cross" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400">Farmácia de Plantão Hoje</div>
+            <div class="font-black text-sm sm:text-base text-zinc-900 dark:text-white truncate">${escapeHtml(farmNome)}</div>
+            ${farmEnd ? `<div class="text-xs text-zinc-500 dark:text-zinc-400 truncate">${escapeHtml(farmEnd)}</div>` : ''}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          ${farmWa ? `<a href="${farmWa}" onclick="trackFarmaciaClick('${escapeHtml(farmNome).replace(/'/g, "\\'")}')" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WhatsApp</span></a>` : ''}
+          ${farmEnd ? `<a href="${mapsUrl(farmEnd)}" onclick="trackFarmaciaClick('${escapeHtml(farmNome).replace(/'/g, "\\'")}')" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>Rota</span></a>` : ''}
+        </div>`;
+    }
+  }
 }
 // ==================== BANNER MASTER MULTI-ANUNCIANTES (DESLIZE DIREITA -> ESQUERDA) ====================
 function buildBannerItemsList() {
@@ -2094,7 +2184,7 @@ function goBannerMaster(idx) {
 }
 function stepBannerMaster(dir) { goBannerMaster(bannerCurrentIdx + dir); }
 
-// ==================== TÁXI & MOBILIDADE (HOME SUPER DESTAQUE + LISTA COMPLETA) ====================
+// ==================== TÁXI & MOBILIDADE (SUPER CARD ESTILO APP DE CORRIDA + LISTA COMPLETA) ====================
 function getTaxiPhotosList(t) {
   const arr = [];
   const fv = normalizeDriveImage(t.Foto_Veiculo);
@@ -2151,46 +2241,84 @@ function paintHomeTaxiSlide(idx) {
   const t = pool[homeTaxiIdx];
   const fotoVeiculo = normalizeDriveImage(t.Foto_Veiculo);
   const fotoCondutor = normalizeDriveImage(t.Foto_Condutor);
+  const mainPhoto = fotoVeiculo || fotoCondutor;
   const dest = isDestaqueAtivo(t);
-  const waUrl = buildWhatsAppUrl(t.WhatsApp || t.Telefone, `Olá ${t.Nome}! Encontrei seu contato de ${t.Tipo || 'Táxi'} no portal ${getSiteRefLabel()} e gostaria de solicitar uma corrida.`);
+  const tipoRaw = String(t.Tipo || 'Táxi').trim();
+  const destaqueLabel = dest ? `${tipoRaw} em Destaque` : `${tipoRaw} & Mobilidade`;
+  const ctaLabel = /motot[áa]xi/i.test(tipoRaw)
+    ? 'Chamar Mototáxi'
+    : (/viag/i.test(tipoRaw) ? 'Pedir Viagem' : 'Chamar no WhatsApp');
+  const waUrl = buildWhatsAppUrl(
+    t.WhatsApp || t.Telefone,
+    `Olá ${t.Nome}! Encontrei seu contato de ${tipoRaw} no portal ${getSiteRefLabel()} e gostaria de solicitar uma corrida.`
+  );
   const telDig = String(t.Telefone || t.WhatsApp || '').replace(/\D/g, '');
   const multi = pool.length > 1;
 
   box.innerHTML = `
-    <div onmouseenter="homeTaxiPaused=true" onmouseleave="homeTaxiPaused=false" class="flex flex-col sm:flex-row h-full">
-      <div onclick="openTaxiLightbox('home', ${homeTaxiIdx})" class="relative sm:w-44 h-44 sm:h-auto shrink-0 bg-zinc-900 cursor-pointer overflow-hidden">
-        ${fotoVeiculo
-          ? `<div class="card-slide-wrap w-full h-full bg-zinc-900">${renderSmartSingleImg(fotoVeiculo, t.Veiculo || t.Nome, true)}</div>`
-          : (fotoCondutor
-            ? `<div class="card-slide-wrap w-full h-full bg-zinc-900">${renderSmartSingleImg(fotoCondutor, t.Nome, true)}</div>`
-            : `<div class="w-full h-full flex items-center justify-center text-amber-400 bg-zinc-900"><i data-lucide="car-taxi-front" class="w-10 h-10"></i></div>`)}
-        <span class="absolute top-2 left-2 z-[4] px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wide shadow">${escapeHtml(t.Tipo || 'Táxi')}</span>
-        ${fotoCondutor && fotoVeiculo ? `
-          <img src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.style.display='none'" class="absolute bottom-2 left-2 z-[4] w-12 h-12 rounded-full object-cover border-2 border-white shadow-md bg-zinc-800" />` : ''}
+    <div onmouseenter="homeTaxiPaused=true" onmouseleave="homeTaxiPaused=false" class="flex flex-col h-full">
+      <!-- FAIXA SUPERIOR DINÂMICA -->
+      <div class="px-3.5 py-2 bg-amber-50/95 dark:bg-amber-950/35 border-b border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 truncate">
+          <i data-lucide="car-taxi-front" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"></i>
+          <span class="truncate">${escapeHtml(destaqueLabel)}</span>
+        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${multi ? `
+            <span class="text-[10px] font-bold text-zinc-500 dark:text-zinc-400">${homeTaxiIdx + 1}/${pool.length}</span>
+            <button type="button" onclick="stepHomeTaxi(-1)" aria-label="Anterior" class="p-1 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+            <button type="button" onclick="stepHomeTaxi(1)" aria-label="Próximo" class="p-1 rounded bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>` : ''}
+          <button type="button" onclick="switchTab('guia'); switchGuiaSub('taxis')" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap">Ver todos (${STATE.taxis.length})</button>
+        </div>
       </div>
 
-      <div class="p-4 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
-        <div class="space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider ${dest ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}">
-              ${dest ? 'Táxi em Destaque' : 'Táxi & Mobilidade'}
-            </span>
-            <div class="flex items-center gap-1">
-              ${multi ? `
-                <button type="button" onclick="stepHomeTaxi(-1)" aria-label="Anterior" class="p-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="stepHomeTaxi(1)" aria-label="Próximo" class="p-1 rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>` : ''}
-              <button type="button" onclick="switchTab('guia'); switchGuiaSub('taxis')" class="ml-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline whitespace-nowrap">Ver todos (${STATE.taxis.length})</button>
-            </div>
-          </div>
-          <h2 class="text-base font-black text-zinc-900 dark:text-white truncate">${escapeHtml(t.Nome)}</h2>
-          <div class="text-xs font-semibold text-zinc-600 dark:text-zinc-300 truncate">${escapeHtml(t.Veiculo || 'Veículo cadastrado')}</div>
-          ${t.Servicos_Ou_Ponto ? `<div class="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">${escapeHtml(t.Servicos_Ou_Ponto)}</div>` : ''}
+      <!-- CORPO EQUILIBRADO (ALTURA TRAVADA PARA QUALQUER LAYOUT DE FOTO) -->
+      <div class="flex flex-col sm:flex-row flex-1">
+        <div onclick="openTaxiLightbox('home', ${homeTaxiIdx})" class="relative w-full sm:w-44 md:w-48 h-48 sm:h-[224px] shrink-0 bg-zinc-900 cursor-pointer overflow-hidden group">
+          ${mainPhoto
+            ? `<div class="absolute inset-0 overflow-hidden bg-zinc-900">${renderSmartSingleImg(mainPhoto, t.Veiculo || t.Nome, true)}</div>`
+            : `<div class="absolute inset-0 flex items-center justify-center text-amber-400 bg-zinc-900"><i data-lucide="car-taxi-front" class="w-10 h-10"></i></div>`}
+          <span class="absolute top-2 left-2 z-[4] px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-black uppercase tracking-wide shadow">${escapeHtml(tipoRaw)}</span>
+          ${mainPhoto ? `<span class="absolute bottom-2 right-2 z-[4] px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold">Ampliar</span>` : ''}
         </div>
 
-        <div class="flex items-center gap-2 pt-1">
-          ${waUrl ? `<a href="${waUrl}" onclick="trackTaxiByIdx('home', ${homeTaxiIdx})" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-bold text-xs transition">WhatsApp</a>` : ''}
-          ${telDig ? `<a href="tel:${telDig}" onclick="trackTaxiByIdx('home', ${homeTaxiIdx})" class="px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition">Ligar</a>` : ''}
-          <button type="button" onclick="shareByIdx('taxiHome', ${homeTaxiIdx})" title="Indicar com foto e marca do portal" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Indicar</span></button>
+        <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+          <div class="space-y-2.5">
+            <!-- PERFIL DO CONDUTOR EM DESTAQUE -->
+            <div class="flex items-center gap-3">
+              ${fotoCondutor
+                ? `<img onclick="openTaxiLightbox('home', ${homeTaxiIdx})" src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.style.display='none'" class="cursor-pointer w-14 h-14 rounded-full object-cover object-top border-2 border-amber-400 shadow-sm bg-zinc-800 shrink-0" />`
+                : `<div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-6 h-6"></i></div>`}
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wide">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Atendimento Rápido</span>
+                </div>
+                <h2 onclick="openTaxiLightbox('home', ${homeTaxiIdx})" class="cursor-pointer text-base font-black text-zinc-900 dark:text-white leading-tight line-clamp-2 hover:text-emerald-700 dark:hover:text-emerald-400 transition">${escapeHtml(t.Nome)}</h2>
+              </div>
+            </div>
+
+            <!-- CHIPS DE VEÍCULO E PONTO/HORÁRIO -->
+            <div class="space-y-1.5">
+              ${t.Veiculo ? `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700 text-xs font-extrabold text-zinc-800 dark:text-zinc-100 max-w-full">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0"></i>
+                  <span class="truncate">${escapeHtml(t.Veiculo)}</span>
+                </div>` : ''}
+              ${t.Servicos_Ou_Ponto ? `
+                <div class="flex items-start gap-1.5 text-xs text-zinc-600 dark:text-zinc-300 leading-snug">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+                  <span class="line-clamp-2">${escapeHtml(t.Servicos_Ou_Ponto)}</span>
+                </div>` : ''}
+            </div>
+          </div>
+
+          <!-- AÇÕES PRINCIPAIS -->
+          <div class="flex items-center gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            ${waUrl ? `<a href="${waUrl}" onclick="trackTaxiByIdx('home', ${homeTaxiIdx})" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-xs transition shadow-sm"><i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i><span class="truncate">${escapeHtml(ctaLabel)}</span></a>` : ''}
+            ${telDig ? `<a href="tel:${telDig}" onclick="trackTaxiByIdx('home', ${homeTaxiIdx})" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition"><i data-lucide="phone" class="w-3.5 h-3.5"></i><span>Ligar</span></a>` : ''}
+            <button type="button" onclick="shareByIdx('taxiHome', ${homeTaxiIdx})" title="Indicar com foto e marca do portal" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-bold text-xs transition"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Indicar</span></button>
+          </div>
         </div>
       </div>
     </div>`;
@@ -2294,7 +2422,6 @@ function paintHomeProfSlide(idx) {
 
   box.innerHTML = `
     <div onmouseenter="homeProfPaused=true" onmouseleave="homeProfPaused=false" ontouchstart="homeProfPaused=true" ontouchend="setTimeout(()=>homeProfPaused=false,4500)" class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-l-4 border-l-[#065F46] overflow-hidden shadow-sm">
-      <!-- FAIXA EDITORIAL DISCRETA NO TOPO DO CARD -->
       <div class="px-3.5 sm:px-5 py-2 sm:py-2.5 bg-emerald-50/90 dark:bg-emerald-950/40 border-b border-emerald-100 dark:border-emerald-900/50 flex items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#065F46] dark:text-emerald-400">
           <i data-lucide="badge-check" class="w-4 h-4"></i>
@@ -2311,7 +2438,6 @@ function paintHomeProfSlide(idx) {
       </div>
 
       <div class="flex flex-col md:flex-row">
-        <!-- COLUNA DA FOTO: 280px COMPACTO NO CELULAR | 320x360px NO PC | ZERO CORTE + FUNDO AMBIENTE -->
         <div class="w-full md:w-[320px] shrink-0 bg-zinc-900 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 dark:border-zinc-800">
           <div onclick="openProfLightbox('home', ${homeProfIdx})" class="relative w-full h-[280px] md:h-[360px] cursor-pointer overflow-hidden">
             ${photoSlidesHtml}
@@ -2325,7 +2451,6 @@ function paintHomeProfSlide(idx) {
             </div>` : ''}
         </div>
 
-        <!-- COLUNA EDITORIAL DO ANUNCIANTE (COMPACTA NO CELULAR PARA CABER OS BOTÕES SEM ROLAR) -->
         <div class="flex-1 min-w-0 p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-5">
           <div class="space-y-2 sm:space-y-3">
             <div class="space-y-0.5 sm:space-y-1">
@@ -2403,7 +2528,7 @@ function renderTaxis() {
                 : `<div class="w-full h-full flex items-center justify-center text-amber-400"><i data-lucide="car-taxi-front" class="w-12 h-12"></i></div>`)}
             <span class="absolute top-2.5 left-2.5 z-[4] px-2 py-0.5 rounded bg-amber-400 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wide shadow">Destaque • ${escapeHtml(t.Tipo || 'Táxi')}</span>
             ${fotoCondutor && fotoVeiculo ? `
-              <img src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.style.display='none'" class="absolute bottom-2.5 left-2.5 z-[4] w-14 h-14 rounded-full object-cover border-2 border-white shadow-lg bg-zinc-800" />` : ''}
+              <img src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.style.display='none'" class="absolute bottom-2.5 left-2.5 z-[4] w-14 h-14 rounded-full object-cover object-top border-2 border-white shadow-lg bg-zinc-800" />` : ''}
           </div>
           <div class="p-4 space-y-1.5 flex-1">
             <h3 class="font-extrabold text-base text-zinc-900 dark:text-white">${escapeHtml(t.Nome)}</h3>
@@ -2422,7 +2547,7 @@ function renderTaxis() {
       <div class="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 flex flex-col justify-between gap-3 shadow-sm">
         <div class="flex items-start gap-3">
           ${fotoCondutor
-            ? `<div onclick="openTaxiLightbox('guia', ${idx})" class="cursor-pointer w-12 h-12 rounded-full overflow-hidden bg-zinc-900 shrink-0 border border-zinc-200 dark:border-zinc-700"><img src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover" /></div>`
+            ? `<div onclick="openTaxiLightbox('guia', ${idx})" class="cursor-pointer w-12 h-12 rounded-full overflow-hidden bg-zinc-900 shrink-0 border border-zinc-200 dark:border-zinc-700"><img src="${escapeHtml(fotoCondutor)}" alt="${escapeHtml(t.Nome)}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover object-top" /></div>`
             : `<div class="w-12 h-12 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center justify-center shrink-0"><i data-lucide="car-taxi-front" class="w-5 h-5"></i></div>`}
           <div class="space-y-0.5 min-w-0">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">${escapeHtml(t.Tipo || 'Táxi')}</span>
@@ -2440,12 +2565,27 @@ function renderTaxis() {
   }).join('');
 }
 
+// ==================== CONTADORES INTELIGENTES (TROCA 0 POR "+ DIVULGAR") ====================
 function updateStats() {
-  document.getElementById('stat-vagas').textContent = STATE.vagas.length;
-  document.getElementById('stat-comercios').textContent = STATE.comercios.length;
-  document.getElementById('stat-alugueis').textContent = STATE.alugueis.length;
-  const stTaxis = document.getElementById('stat-taxis');
-  if (stTaxis) stTaxis.textContent = STATE.taxis.length;
+  const applyStat = (id, count, isPrimary, subType, navAction) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (count > 0) {
+      el.textContent = count;
+      el.className = isPrimary
+        ? 'text-xl font-black text-emerald-700 dark:text-emerald-400 leading-none'
+        : 'text-xl font-black text-zinc-900 dark:text-white leading-none';
+      if (el.parentElement) el.parentElement.onclick = navAction;
+    } else {
+      el.textContent = '+ Divulgar';
+      el.className = 'text-xs font-extrabold text-emerald-700 dark:text-emerald-400 leading-tight py-1';
+      if (el.parentElement) el.parentElement.onclick = () => openSubmission(subType);
+    }
+  };
+  applyStat('stat-vagas', STATE.vagas.length, true, 'vaga', () => switchTab('vagas'));
+  applyStat('stat-comercios', STATE.comercios.length, false, 'comercio', () => { switchTab('guia'); switchGuiaSub('comercios'); });
+  applyStat('stat-alugueis', STATE.alugueis.length, false, 'aluguel', () => { switchTab('guia'); switchGuiaSub('alugueis'); });
+  applyStat('stat-taxis', STATE.taxis.length, false, 'taxi', () => { switchTab('guia'); switchGuiaSub('taxis'); });
 }
 
 function populateFilters() {
@@ -2641,7 +2781,6 @@ function paintHomeDestSlide(idx) {
 
   box.innerHTML = `
     <div onmouseenter="homeDestPaused=true" onmouseleave="homeDestPaused=false" ontouchstart="homeDestPaused=true" ontouchend="setTimeout(()=>homeDestPaused=false,4500)" class="rounded-xl bg-white dark:bg-zinc-900 border border-amber-300/80 dark:border-amber-500/35 border-l-4 border-l-amber-500 overflow-hidden shadow-sm">
-      <!-- FAIXA PREMIUM DOURADA NO TOPO DO CARD -->
       <div class="px-3.5 sm:px-5 py-2 sm:py-2.5 bg-amber-50/95 dark:bg-amber-950/35 border-b border-amber-200/80 dark:border-amber-900/50 flex items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
           <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
@@ -2662,7 +2801,6 @@ function paintHomeDestSlide(idx) {
       </div>
 
       <div class="flex flex-col md:flex-row">
-        <!-- COLUNA DA FOTO: 280px COMPACTO NO CELULAR | 320x360px NO PC | ZERO CORTE + FUNDO AMBIENTE -->
         <div class="w-full md:w-[320px] shrink-0 bg-zinc-900 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 dark:border-zinc-800">
           <div onclick="openComercioLightbox('destaque', ${homeDestIdx})" class="relative w-full h-[280px] md:h-[360px] cursor-pointer overflow-hidden">
             ${photoSlidesHtml}
@@ -2676,7 +2814,6 @@ function paintHomeDestSlide(idx) {
             </div>` : ''}
         </div>
 
-        <!-- COLUNA VITRINE DE LOJA -->
         <div class="flex-1 min-w-0 p-3.5 sm:p-6 flex flex-col justify-between gap-3 sm:gap-4">
           <div class="space-y-2.5 sm:space-y-3">
             <div class="space-y-0.5 sm:space-y-1">
@@ -3599,18 +3736,18 @@ function openTaxiLightbox(source, idx) {
     local: `${t.Tipo || 'Táxi'} • Itapetinga - BA`,
     title: t.Nome || '',
     desc: details,
-    authorText: isDestaqueAtivo(t) ? 'Motorista em Destaque' : 'Táxi & Mobilidade',
+    authorText: isDestaqueAtivo(t) ? `${t.Tipo || 'Táxi'} em Destaque` : 'Táxi & Mobilidade',
     waUrl,
     onWaClick: () => trackTaxiByIdx(source, idx),
     shareInfo: {
       branded: true,
-      categoryLabel: 'Táxi & Mobilidade',
+      categoryLabel: `${t.Tipo || 'Táxi'} & Mobilidade`,
       title: t.Nome,
       subtitle: [t.Tipo || 'Táxi', t.Veiculo].filter(Boolean).join(' • '),
       location: 'Itapetinga - BA',
       description: t.Servicos_Ou_Ponto,
       contact: t.WhatsApp || t.Telefone,
-      url: `${CFG.DOMAIN}/#taxis`
+      url: getEntityDirectUrl('taxi', t.Nome)
     }
   });
 }
@@ -3659,7 +3796,7 @@ function openComercioLightbox(source, idx) {
       location: item.Endereco || 'Itapetinga - BA',
       description: [item.Etiqueta_Oferta, item.Descricao].filter(Boolean).join(' • '),
       contact: item.WhatsApp || instaHandle,
-      url: `${CFG.DOMAIN}/#guia`
+      url: getEntityDirectUrl('loja', item.Nome)
     }
   });
 }
@@ -3807,7 +3944,7 @@ function openProfLightbox(source, idx) {
       location: p.Bairro || 'Itapetinga e região',
       description: [p.Etiqueta_Oferta, p.Descricao_Servico].filter(Boolean).join(' • '),
       contact: p.WhatsApp,
-      url: `${CFG.DOMAIN}/#profissionais`
+      url: getEntityDirectUrl('prof', p.Nome)
     }
   });
 }
@@ -4643,9 +4780,9 @@ function openDestaqueInfo() {
     <p>Coloque sua marca ou serviço na frente dos moradores de Itapetinga todos os dias:</p>
     <ul class="list-disc pl-5 space-y-1.5">
       <li><strong>Banner Master na Capa:</strong> destaque principal em carrossel rotativo com relatório de cliques individual.</li>
-      <li><strong>Vitrine de Loja (Comércio em Destaque):</strong> card em largura total na capa com até 4 fotos, quadro de ofertas e preços, WhatsApp e Instagram clicáveis.</li>
+      <li><strong>Vitrine de Loja (Comércio em Destaque):</strong> card em largura total na capa com até 4 fotos, quadro de ofertas e preços, WhatsApp, Instagram e link direto exclusivo.</li>
       <li><strong>Profissional Recomendado:</strong> vitrine exclusiva na capa + topo da aba Profissionais com até 3 fotos do seu trabalho e contador de cliques.</li>
-      <li><strong>Táxi & Mobilidade (Super Destaque):</strong> foto do veículo + foto do condutor na capa da Home e fixado no topo da lista.</li>
+      <li><strong>Táxi & Mobilidade (Super Destaque):</strong> foto do veículo + foto do condutor na capa da Home, botão direto de chamada e link próprio.</li>
     </ul>
     <a href="${url}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-3 rounded-lg bg-[#065F46] hover:bg-[#047857] text-white font-extrabold text-sm">Falar no WhatsApp Comercial</a>`);
 }
@@ -5013,7 +5150,10 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMsgVaga();
   calcChurrasco();
   handleHashRoute();
-  if (hydrateFromCache()) tryOpenPendingPhoto();
+  if (hydrateFromCache()) {
+    tryOpenPendingPhoto();
+    tryOpenPendingEntity();
+  }
   startMuralCountdownTimer();
   loadWeather();
   loadAllSheets();
